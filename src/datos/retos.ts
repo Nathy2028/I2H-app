@@ -1,24 +1,24 @@
-import { collection, doc, getDoc, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from '../servicios/firebase';
+import { useColeccion, useDocumento } from './escuchar';
 
 export type Reto = { id: string; categoria: string; nombre: string; descripcionGeneral: string; orden: number };
 
 // Si config/evento no existe, los detalles se consideran cerrados (D24).
-export async function detallesVisibles(): Promise<boolean> {
-  const snap = await getDoc(doc(db, 'config', 'evento'));
-  return snap.data()?.detallesRetosVisibles === true;
+export function useDetallesVisibles() {
+  const config = useDocumento('config/evento');
+  return { config, visibles: config.tipo === 'listo' && config.datos?.detallesRetosVisibles === true };
 }
 
-export async function leerRetos() {
-  const [snap, visibles] = await Promise.all([getDocs(query(collection(db, 'retos'), orderBy('orden'))), detallesVisibles()]);
-  return { retos: snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Reto, 'id'>) })), visibles };
+// Retos en tiempo real, ordenados por `orden`.
+export function useRetos() {
+  const lectura = useColeccion('retos');
+  const retos = lectura.tipo === 'listo' ? [...(lectura.datos as Reto[])].sort((a, b) => a.orden - b.orden) : [];
+  return { lectura, retos };
 }
 
-// Las reglas de Firestore rechazan leer retosDetalles mientras estén cerrados: solo se pide si están abiertos.
-export async function leerReto(id: string) {
-  const [snap, visibles] = await Promise.all([getDoc(doc(db, 'retos', id)), detallesVisibles()]);
-  if (!snap.exists()) throw new Error(`No existe el reto ${id}`);
-  const reto = { id: snap.id, ...(snap.data() as Omit<Reto, 'id'>) };
-  const detalles = visibles ? ((await getDoc(doc(db, 'retosDetalles', id))).data()?.detalles as string | undefined) : undefined;
-  return { reto, visibles, detalles };
+// Un reto y, solo si están abiertos, sus detalles: las reglas rechazan leer retosDetalles cerrados (D24).
+export function useReto(id: string) {
+  const reto = useDocumento(`retos/${id}`);
+  const { config, visibles } = useDetallesVisibles();
+  const detalles = useDocumento(visibles ? `retosDetalles/${id}` : null);
+  return { reto, config, visibles, detalles };
 }

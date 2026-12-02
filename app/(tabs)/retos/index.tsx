@@ -3,29 +3,38 @@ import { EncabezadoPantalla } from '../../../src/components/EncabezadoPantalla';
 import { EstadoPantalla } from '../../../src/components/EstadoPantalla';
 import { Pantalla } from '../../../src/components/Pantalla';
 import { TarjetaReto } from '../../../src/components/TarjetaReto';
-import { leerRetos } from '../../../src/datos/retos';
-import { useDatos } from '../../../src/datos/useDatos';
+import { useDetallesVisibles, useRetos } from '../../../src/datos/retos';
 import { textos } from '../../../src/textos';
 
 export default function Retos() {
-  const { estado, reintentar } = useDatos(leerRetos);
+  const { lectura, retos } = useRetos();
+  const { config, visibles } = useDetallesVisibles();
+  const reintentar = () => {
+    lectura.reintentar();
+    config.reintentar();
+  };
 
   return (
     <Pantalla>
       <EncabezadoPantalla etiqueta="Solo en la app" titulo="Retos" />
-      {estado.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.retos} />}
-      {estado.tipo === 'error' && <EstadoPantalla tipo="error" mensaje={textos.error.retos} accion={reintentar} />}
-      {estado.tipo === 'listo' &&
-        (estado.datos.retos.length === 0 ? (
+      {(lectura.tipo === 'cargando' || config.tipo === 'cargando') && (
+        <EstadoPantalla tipo="cargando" mensaje={textos.cargando.retos} />
+      )}
+      {(lectura.tipo === 'error' || config.tipo === 'error') && (
+        <EstadoPantalla tipo="error" mensaje={textos.error.retos} accion={reintentar} />
+      )}
+      {lectura.tipo === 'listo' &&
+        config.tipo === 'listo' &&
+        (retos.length === 0 ? (
           <EstadoPantalla tipo="vacio" mensaje={textos.vacio.retos} />
         ) : (
-          estado.datos.retos.map((r) => (
+          retos.map((r) => (
             <TarjetaReto
               key={r.id}
               categoria={r.categoria}
               titulo={r.nombre}
               descripcion={r.descripcionGeneral}
-              detallesAbiertos={estado.datos.visibles}
+              detallesAbiertos={visibles}
               alPresionar={() => router.push({ pathname: '/retos/[id]', params: { id: r.id } })}
             />
           ))

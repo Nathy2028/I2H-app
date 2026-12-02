@@ -4,7 +4,7 @@ Instrucciones para el agente (Claude Code) que construye la app. Léelas complet
 
 ## 1. Qué es este proyecto
 
-App móvil informativa del hackatón Interact2Hack 2027 (19–21 de febrero de 2027, campus de la USFQ). Cualquier persona crea una cuenta y ve los retos, la agenda, el mapa, los anuncios y las páginas de jueces, mentores y auspiciantes, y cuida a Nooby. Además hay un panel web de admin, aparte, en la carpeta `admin/`, para añadir y editar ese contenido (spec 07).
+App móvil informativa del hackatón Interact2Hack 2027 (19–21 de febrero de 2027, campus de la USFQ). Cualquier persona crea una cuenta y ve los retos, la agenda, el mapa, los anuncios y las páginas de jueces, mentores y auspiciantes, y cuida a Nooby. El mismo proyecto Expo, abierto en el navegador, es el panel de admin para añadir y editar ese contenido (spec 07). Los participantes usan solo la app; la web es solo para la cuenta de admin.
 
 ## 2. Fuentes de verdad (en este orden)
 
@@ -41,17 +41,18 @@ app/                         Pantallas (Expo Router)
   anuncios.tsx
   perfil.tsx
   persona/[tipo]/[id].tsx    Página de juez, mentor o auspiciante
-  _layout.tsx                Carga fuentes, revisa la sesión y decide si mostrar (auth) o (tabs)
+  (admin)/panel.tsx          Panel de admin (solo en la web y solo para admins/{uid})
+  _layout.tsx                Carga fuentes, revisa la sesión y decide si mostrar (auth), (tabs) o, en la web, (admin)
 src/
   tema/index.ts              Tokens de DESIGN.md: colores, espacio, radio, texto, toque
   components/                Componentes de DESIGN.md, sección 3
   servicios/firebase.ts      Inicialización de Firebase (Auth con sesión persistente y Firestore)
   datos/                     Funciones y hooks para leer y escribir en Firestore
   textos.ts                  Mensajes de vacío y error (DESIGN.md, sección 6)
+  admin/                     Formularios y listas del panel de admin (spec 07)
 assets/
   logo-i2h.png               Copia de docs/diseno/marca/logo-i2h.png
   nooby-pixel.png            Copia de docs/diseno/nooby-equipo/nooby-pixel.png
-admin/                       Panel web de admin (React + Vite), proyecto aparte con su propio package.json
 firestore.rules              Reglas de seguridad de Firestore (app y panel)
 ```
 
@@ -75,7 +76,7 @@ firestore.rules              Reglas de seguridad de Firestore (app y panel)
 - Los usuarios no ven perfiles de otros usuarios (D6).
 - Los detalles de un reto no se pueden leer hasta que el admin los activa (D24). Esto se protege con las reglas de seguridad de Firestore, no solo ocultándolo en pantalla.
 - Eliminar la cuenta la desactiva (`activo: false`), no la borra (D26).
-- La app móvil no tiene opciones de admin (D16). Todo lo de admin vive en `admin/` y solo funciona para la cuenta que está en `admins/{uid}` (D25).
+- La app móvil no tiene opciones de admin (D16). Todo lo de admin vive en la versión web (`app/(admin)/` y `src/admin/`) y solo funciona para la cuenta que está en `admins/{uid}` (D25). En la web no se crean cuentas y cualquier otra cuenta se rechaza.
 - Nadie fuera del admin lee `privado/mentorias`.
 
 ## 7. Cómo trabajar
@@ -94,5 +95,6 @@ npm install
 npx expo start          # abre el QR para Expo Go
 npx tsc --noEmit        # revisa tipos antes de cada commit
 
-cd admin && npm install && npm run dev   # panel de admin en el navegador
+npx expo start --web    # panel de admin en el navegador (o tecla w en expo start)
+npx firebase-tools deploy --only firestore:rules   # publica las reglas
 ```

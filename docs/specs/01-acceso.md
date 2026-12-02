@@ -61,3 +61,6 @@ Google Sign-In (H1.4), edición de perfil y eliminación de cuenta (E8).
 
 ## Dudas
 
+
+1. **Reto en el registro (pedido del equipo, 1 de diciembre de 2026).** Cambia D3: además de nombre, correo y contraseña, cada participante elige su reto. Como los retos solo se leen con sesión iniciada (D2, P10), se pide en un paso 2 (`app/elegir-reto.tsx`) justo después de crear la cuenta. `(tabs)/_layout.tsx` lleva a ese paso a cualquier usuario sin `reto` mientras haya retos cargados. Se guarda en `usuarios/{uid}.reto` (id del reto) y se puede cambiar en el perfil.
+2. **Confirmar contraseña y ojito.** El registro pide la contraseña dos veces y todos los campos de contraseña tienen el botón para mostrarla u ocultarla.

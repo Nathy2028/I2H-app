@@ -58,6 +58,7 @@ export const escalaMaximaBungee = 1.3;
 export const medida = {
   linea: 2, // bordes de tarjetas, campos y botón secundario
   lineaHuevo: 3,
+  lineaAnuncio: 6, // borde izquierdo del anuncio nuevo
   lineaIcono: 2.4,
   icono: 22,
   puntoPestana: 6,
@@ -67,6 +68,11 @@ export const medida = {
   logo: 96,
   logoSplash: 200,
   barraCarga: 180,
-  horaActividad: 64,
+  horaActividad: 72, // ancho fijo de la hora: «00:00» en Bungee 20 mide ~66
   brillo: 0.45, // opacidad del brillo morado del splash
+  velo: 0.85, // opacidad del fondo detrás de una ventana de confirmación
+  anchoMaximo: 480, // ancho máximo del contenido en pantallas grandes (web)
+  menuAdmin: 240, // ancho del menú lateral del panel de admin
+  interruptor: 48, // ancho de la pista del interruptor (sí/no)
+  anchoMenuLateral: 768, // desde este ancho, el menú del panel va a la izquierda; antes, arriba
 } as const;

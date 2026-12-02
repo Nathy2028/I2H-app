@@ -6,11 +6,12 @@
 
 ## Qué es
 
-Una página web aparte, en la carpeta `admin/` del mismo repositorio, desde la que la única cuenta de admin añade, edita y elimina el contenido de la app. La app móvil no tiene ninguna opción de admin (D16).
+La versión web de la app, desde la que la única cuenta de admin añade, edita y elimina el contenido. La app móvil no tiene ninguna opción de admin (D16), y los participantes no usan la web.
 
-- **Tecnología:** React + TypeScript con Vite, y el SDK web de Firebase, conectado al **mismo proyecto de Firebase** que la app.
-- **Estilo:** los mismos tokens de DESIGN.md (`admin/src/tema.css` con variables CSS copiadas de `src/tema/index.ts`), Bungee y DM Sans, esquinas rectas y fondo oscuro.
-- **Se ejecuta con:** `cd admin && npm install && npm run dev`.
+- **Tecnología:** el mismo proyecto Expo, abierto en el navegador (`react-native-web`). Decisión del equipo (1 de diciembre de 2026), en lugar del proyecto aparte con Vite en `admin/` que se planeó al principio: así se reutilizan el tema, los componentes y la conexión a Firebase.
+- **Código:** `app/(admin)/panel.tsx` y `src/admin/`. En la web, `app/_layout.tsx` solo deja entrar a la cuenta de `admins/{uid}` y nunca muestra las pestañas de la app.
+- **Estilo:** los mismos tokens de `src/tema/` y los mismos componentes (`CampoTexto`, `Boton`, `EstadoPantalla`).
+- **Se ejecuta con:** `npx expo start --web` (o la tecla `w` en `npx expo start`).
 
 ## Pantallas
 
@@ -50,14 +51,14 @@ Las fotos y los logos se cargan por **URL** en esta entrega. Subir archivos nece
 
 ## Criterios de aceptación
 
-- [ ] `npm run dev` dentro de `admin/` abre el panel en el navegador.
+- [ ] `npx expo start --web` abre el panel en el navegador.
 - [ ] Solo la cuenta que está en `admins` puede entrar; otra cuenta ve el mensaje de error y no entra.
 - [ ] En cada una de las 7 secciones puedo añadir, editar y eliminar, y el cambio se ve en la lista.
 - [ ] Un reto añadido desde el panel aparece en la pestaña Retos de la app al actualizar.
 - [ ] Al activar «Mostrar detalles de los retos en la app», la app muestra «● DETALLES ABIERTOS» y los detalles.
 - [ ] Una actividad añadida aparece en la agenda de la app, en su día y ordenada por hora.
-- [ ] Un usuario normal de la app no puede escribir en ninguna colección del panel (probarlo desde la app: debe fallar por permisos).
-- [ ] Nadie fuera del admin puede leer `privado/mentorias`.
+- [x] Un usuario normal de la app no puede escribir en ninguna colección del panel (probarlo desde la app: debe fallar por permisos). *(Comprobado con una cuenta de participante contra el proyecto real: escribir en `retos` y crearse en `admins` da 403.)*
+- [x] Nadie fuera del admin puede leer `privado/mentorias`. *(Participante: 403. Admin: 200.)*
 - [ ] El panel usa los colores, fuentes y esquinas rectas de DESIGN.md, y todos los campos tienen etiqueta.
 
 ## Fuera de alcance
@@ -65,4 +66,17 @@ Las fotos y los logos se cargan por **URL** en esta entrega. Subir archivos nece
 Envío de notificaciones push (E5), subir imágenes a Storage, varias cuentas de admin (D25), reservas de mentorías desde la app (E7).
 
 ## Dudas
+
+1. **Dónde vive el panel.** El equipo decidió que el panel es la versión web de la misma app Expo, no un proyecto aparte en `admin/` con Vite. Se actualizaron AGENTS.md y esta spec.
+2. **Nombres de los campos en Firestore** (la tabla dice las etiquetas, no las claves). Se usaron: `jueces` → `nombre`, `foto`, `credenciales`, `orden`; `mentores` → `nombre`, `foto`, `cargo`, `sobre`, `dia` (`vie`/`sab`/`dom`), `lugar`, `horarios` (lista); `auspiciantes` → `nombre`, `logo`, `descripcion`, `orden`. Las specs de E6 y E7 deben leer estos nombres.
+3. **Fotos y logos** son opcionales: sin foto, la app mostrará las iniciales (DESIGN.md, `TarjetaPersona`).
+5. **Imágenes como archivo (pedido del equipo).** Foto de jurado y mentores, y logo de auspiciantes, se eligen como archivo en lugar de URL. Firebase Storage exige el plan Blaze en proyectos nuevos, así que el panel reduce la imagen a 256 px en el navegador y la guarda como data URI dentro del documento de Firestore (límite 1 MB por documento; cada imagen pesa unos 20–60 KB). Si se activa Blaze, conviene pasarlas a Storage.
+6. **Mentores disponibles (pedido del equipo).** Campo `disponible` (bool) en `mentores`, con un interruptor en el formulario y otro directo en cada fila de la lista. El Inicio de la app muestra la sección «Mentores disponibles» con los que están activos.
+7. **Participantes (pedido del equipo).** Nueva sección «Participantes», solo lectura: nombre, correo, reto, estado de la cuenta, mentorías y fecha de registro, agrupados por reto. La contraseña nunca está en Firestore (la guarda Firebase Auth). Las reglas ahora dejan al admin leer `usuarios`.
+8. **Actualización en vivo.** La app escucha Firestore en tiempo real (`src/datos/escuchar.ts`): lo que se cambia en el panel aparece en la app sin recargar.
+9. **Cambio de reto con aprobación (pedido del equipo).** El participante elige su reto una vez (paso 2 del registro). Después, cambiarlo desde el perfil crea una solicitud (`usuarios/{uid}.retoSolicitado`) y la app muestra el aviso «! Cambio de reto por aprobar» en el perfil y el Inicio. En «Participantes», el admin la aprueba o la rechaza. Las reglas impiden que el participante cambie `reto` por su cuenta.
+10. **Anuncios en la app (pedido del equipo, prioridad).** Sección «Anuncios» en el Inicio (el último, con «Ver todos»), pantalla `app/anuncios.tsx` y aviso emergente en tiempo real cuando llega uno que esa persona no ha visto (se recuerda en el teléfono con AsyncStorage). Las notificaciones push siguen siendo de la entrega final (E5).
+11. **Panel en pantallas angostas.** El menú lateral pasa a un menú desplegable (hamburguesa).
+12. **Pedir mentoría (pedido del equipo; adelanta E6 y E7).** Las tarjetas de «Mentores disponibles» abren `app/persona/[tipo]/[id].tsx` con la foto, el cargo, la descripción, el día, el lugar y los horarios, y el botón «Pedir mentoría». El participante escribe la clave de mentorías y, si es correcta, ve el teléfono del mentor con «Llamar» y «Escribir por WhatsApp». Sin Cloud Functions (piden Blaze), la seguridad está en las reglas: el pedido `solicitudesMentoria/{uid}_{mentor}` solo se crea si su `clave` coincide con `privado/mentorias`, y `mentoresContacto/{mentor}` (el teléfono, que se carga en el formulario de Mentores) solo lo lee quien ya tiene un pedido. El panel tiene la sección «Pedidos de mentoría» (solo lectura, agrupada por mentor). Cada participante pide una vez por mentor; después ve el contacto directo. Esto reemplaza la idea de «reservar horario» de DESIGN.md por un contacto directo.
+4. **Proyecto de Firebase.** Se cambió al proyecto propio del equipo, `interact2hack-2027`, creado con el Firebase CLI. La cuenta de admin es `admin@interact2hack.com`.
 

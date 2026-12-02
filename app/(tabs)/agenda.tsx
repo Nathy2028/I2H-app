@@ -5,14 +5,13 @@ import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { EstadoPantalla } from '../../src/components/EstadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
 import { TarjetaActividad } from '../../src/components/TarjetaActividad';
-import { diaPorDefecto, dias, enCurso, leerAgenda, type Dia } from '../../src/datos/agenda';
-import { useDatos } from '../../src/datos/useDatos';
+import { diaPorDefecto, dias, enCurso, useAgenda, type Dia } from '../../src/datos/agenda';
 import { textos } from '../../src/textos';
 import { colores, espacio, texto } from '../../src/tema';
 
 export default function Agenda() {
   const [dia, setDia] = useState<Dia>(diaPorDefecto);
-  const { estado, reintentar } = useDatos(leerAgenda);
+  const { lectura, actividades } = useAgenda();
 
   return (
     <Pantalla>
@@ -32,11 +31,13 @@ export default function Agenda() {
       </View>
       <Text style={estilos.nota}>La agenda es la misma para todos.</Text>
 
-      {estado.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.agenda} />}
-      {estado.tipo === 'error' && <EstadoPantalla tipo="error" mensaje={textos.error.agenda} accion={reintentar} />}
-      {estado.tipo === 'listo' &&
+      {lectura.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.agenda} />}
+      {lectura.tipo === 'error' && (
+        <EstadoPantalla tipo="error" mensaje={textos.error.agenda} accion={lectura.reintentar} />
+      )}
+      {lectura.tipo === 'listo' &&
         (() => {
-          const delDia = estado.datos.filter((a) => a.dia === dia);
+          const delDia = actividades.filter((a) => a.dia === dia);
           if (delDia.length === 0) return <EstadoPantalla tipo="vacio" mensaje={textos.vacio.agenda} />;
           return delDia.map((a) => (
             <TarjetaActividad
@@ -44,7 +45,7 @@ export default function Agenda() {
               hora={a.hora}
               titulo={a.actividad}
               lugar={a.lugar}
-              ahora={enCurso(a, estado.datos)}
+              ahora={enCurso(a, actividades)}
             />
           ));
         })()}

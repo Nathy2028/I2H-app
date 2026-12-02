@@ -14,8 +14,13 @@ service cloud.firestore {
     }
 
     // Cada usuario lee y escribe solo su documento (D6). No se borra: eliminar la cuenta la desactiva (D26).
+    // El admin los lee todos (lista de participantes) y aprueba los cambios de reto.
+    // El usuario elige su reto una vez; después solo pide el cambio en retoSolicitado y el admin lo aprueba.
     match /usuarios/{uid} {
-      allow read, create, update: if conSesion() && request.auth.uid == uid;
+      allow read: if esAdmin() || (conSesion() && request.auth.uid == uid);
+      allow create: if conSesion() && request.auth.uid == uid;
+      allow update: if esAdmin() || (conSesion() && request.auth.uid == uid
+        && (!('reto' in resource.data) || request.resource.data.get('reto', null) == resource.data.reto));
       allow delete: if false;
     }
 
@@ -64,6 +69,25 @@ service cloud.firestore {
     // Nadie fuera del admin lee la clave de mentorías.
     match /privado/mentorias {
       allow read, write: if esAdmin();
+    }
+
+    // Teléfono de cada mentor (mismo id que mentores/{id}). Solo lo lee quien ya pidió mentoría
+    // con la clave correcta, o el admin.
+    match /mentoresContacto/{mentor} {
+      allow read: if esAdmin() || (conSesion() && exists(
+        /databases/$(database)/documents/solicitudesMentoria/$(request.auth.uid + '_' + mentor)));
+      allow write: if esAdmin();
+    }
+
+    // Pedido de mentoría: id = {uid}_{mentor}. Solo se crea si la clave coincide con privado/mentorias;
+    // la clave real nunca se le envía al participante. El participante lee los suyos; el admin, todos.
+    match /solicitudesMentoria/{id} {
+      allow read: if esAdmin() || (conSesion() && id.split('_')[0] == request.auth.uid);
+      allow create: if conSesion()
+        && id == request.auth.uid + '_' + request.resource.data.mentor
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.clave == get(/databases/$(database)/documents/privado/mentorias).data.clave;
+      allow delete: if esAdmin();
     }
 
     // Solo el admin la lee; nadie la escribe desde la app ni el panel.

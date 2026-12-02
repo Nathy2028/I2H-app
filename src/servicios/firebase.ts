@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth, getReactNativePersistence, initializeAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { Platform } from 'react-native';
 
 // Los valores salen de .env (ver .env.example). Nunca se escriben aquí.
 const config = {
@@ -17,9 +18,11 @@ const config = {
 const primeraVez = getApps().length === 0;
 const app = primeraVez ? initializeApp(config) : getApp();
 
-// La sesión se guarda en AsyncStorage y sigue al cerrar y abrir la app.
-export const auth = primeraVez
-  ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
-  : getAuth(app);
+// La sesión sigue al cerrar y abrir la app: en el teléfono se guarda en AsyncStorage;
+// en la web, getAuth ya la guarda en el navegador.
+export const auth =
+  primeraVez && Platform.OS !== 'web'
+    ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
+    : getAuth(app);
 
 export const db = getFirestore(app);

@@ -6,11 +6,12 @@ import { PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p/400Re
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { BarraCarga, Nooby } from '../src/components/EstadoPantalla';
+import { esAdmin, soloAdmin } from '../src/datos/admin';
 import { auth } from '../src/servicios/firebase';
 import { colores, espacio, medida } from '../src/tema';
 
@@ -31,8 +32,14 @@ export default function Raiz() {
   // undefined = todavía no sabemos si hay sesión.
   const [usuario, setUsuario] = useState<User | null | undefined>(undefined);
   const [splashListo, setSplashListo] = useState(false);
+  // En la web solo entra el admin: una cuenta que no está en admins/{uid} se cierra al momento.
+  const [adminRevisado, setAdminRevisado] = useState<string | null>(null);
 
   useEffect(() => onAuthStateChanged(auth, setUsuario), []);
+  useEffect(() => {
+    if (!soloAdmin || !usuario) return;
+    esAdmin(usuario.uid).then((si) => (si ? setAdminRevisado(usuario.uid) : signOut(auth)));
+  }, [usuario]);
   useEffect(() => {
     const t = setTimeout(() => setSplashListo(true), SPLASH_MINIMO_MS);
     return () => clearTimeout(t);
@@ -43,6 +50,9 @@ export default function Raiz() {
 
   if (!fuentes) return null;
 
+  // Mientras se revisa si es admin, sigue en la pantalla de acceso (así el error se ve ahí).
+  const dentro = !!usuario && (!soloAdmin || adminRevisado === usuario.uid);
+
   return (
     <>
       <StatusBar style="light" />
@@ -50,12 +60,18 @@ export default function Raiz() {
         <Splash />
       ) : (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}>
-          {/* Sin sesión no se ve nada (D2). */}
-          <Stack.Protected guard={!!usuario}>
+          {/* Sin sesión no se ve nada (D2). La app es para participantes; la web, solo el panel de admin (D16, D25). */}
+          <Stack.Protected guard={dentro && !soloAdmin}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="perfil" />
+            <Stack.Screen name="anuncios" />
+            <Stack.Screen name="persona/[tipo]/[id]" />
+            <Stack.Screen name="elegir-reto" options={{ gestureEnabled: false }} />
           </Stack.Protected>
-          <Stack.Protected guard={!usuario}>
+          <Stack.Protected guard={dentro && soloAdmin}>
+            <Stack.Screen name="(admin)" />
+          </Stack.Protected>
+          <Stack.Protected guard={!dentro}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>
@@ -68,7 +84,7 @@ export default function Raiz() {
 function Splash() {
   return (
     <View style={estilos.splash}>
-      <Svg style={StyleSheet.absoluteFill} accessible={false}>
+      <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <RadialGradient id="brillo" cx="50%" cy="40%" r="62%">
             <Stop offset="0" stopColor={colores.primario} stopOpacity={medida.brillo} />

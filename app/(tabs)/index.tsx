@@ -1,12 +1,17 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { Aviso } from '../../src/components/Aviso';
 import { Boton } from '../../src/components/Boton';
+import { TarjetaAnuncio } from '../../src/components/TarjetaAnuncio';
+import { haceCuanto, momento, useAnuncios, useUltimoVisto } from '../../src/datos/anuncios';
+import { useRetos } from '../../src/datos/retos';
 import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { EstadoPantalla } from '../../src/components/EstadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
 import { TarjetaActividad } from '../../src/components/TarjetaActividad';
-import { ahora, leerAgenda, proximas } from '../../src/datos/agenda';
-import { useDatos } from '../../src/datos/useDatos';
+import { TarjetaPersona } from '../../src/components/TarjetaPersona';
+import { ahora, proximas, useAgenda } from '../../src/datos/agenda';
+import { resumenMentoria, useMentoresDisponibles } from '../../src/datos/mentores';
 import { iniciales, useUsuario } from '../../src/datos/usuario';
 import { textos } from '../../src/textos';
 import { colores, escalaMaximaBungee, espacio, medida, radio, texto } from '../../src/tema';
@@ -20,7 +25,14 @@ function diasParaElEvento(hoy: Date): number | null {
 
 export default function Inicio() {
   const usuario = useUsuario();
-  const agenda = useDatos(leerAgenda);
+  const agenda = useAgenda();
+  const siguientes = proximas(agenda.actividades, 2);
+  const mentores = useMentoresDisponibles();
+  const { retos } = useRetos();
+  const anuncios = useAnuncios();
+  const ultimoAnuncio = anuncios.anuncios[0];
+  const { visto } = useUltimoVisto();
+  const nombreReto = (id?: string) => retos.find((r) => r.id === id)?.nombre ?? '';
   const faltan = diasParaElEvento(ahora());
 
   return (
@@ -32,6 +44,7 @@ export default function Inicio() {
         titulo={`Hola, ${usuario?.nombre ?? ''}`}
       />
 
+      {/* La cuenta regresiva va arriba, justo debajo del saludo. */}
       {faltan !== null && (
         <View
           style={estilos.cuenta}
@@ -49,23 +62,84 @@ export default function Inicio() {
         </View>
       )}
 
+      {usuario?.retoSolicitado && (
+        <Aviso
+          titulo="Cambio de reto por aprobar"
+          mensaje={textos.aviso.retoPendiente(nombreReto(usuario.retoSolicitado), nombreReto(usuario.reto))}
+        />
+      )}
+
+      {/* DESIGN.md, Inicio: el último anuncio, con «Ver todos». */}
+      <View style={estilos.seccion}>
+        <Text style={estilos.subtitulo} accessibilityRole="header" maxFontSizeMultiplier={escalaMaximaBungee}>
+          Anuncios
+        </Text>
+        {anuncios.lectura.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.anuncios} />}
+        {anuncios.lectura.tipo === 'error' && (
+          <EstadoPantalla tipo="error" mensaje={textos.error.anuncios} accion={anuncios.lectura.reintentar} />
+        )}
+        {anuncios.lectura.tipo === 'listo' &&
+          (ultimoAnuncio ? (
+            <TarjetaAnuncio
+              titulo={ultimoAnuncio.titulo}
+              mensaje={ultimoAnuncio.mensaje}
+              hora={haceCuanto(momento(ultimoAnuncio))}
+              nuevo={visto !== undefined && momento(ultimoAnuncio) > visto}
+            />
+          ) : (
+            <EstadoPantalla tipo="vacio" mensaje={textos.vacio.anuncios} />
+          ))}
+        {anuncios.anuncios.length > 0 && (
+          <Boton
+            variante="texto"
+            texto={`Ver todos (${anuncios.anuncios.length})`}
+            etiquetaAccesible="Ver todos los anuncios"
+            alPresionar={() => router.push('/anuncios')}
+          />
+        )}
+      </View>
+
       <View style={estilos.seccion}>
         <Text style={estilos.subtitulo} accessibilityRole="header" maxFontSizeMultiplier={escalaMaximaBungee}>
           Próximo
         </Text>
-        {agenda.estado.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.agenda} />}
-        {agenda.estado.tipo === 'error' && (
-          <EstadoPantalla tipo="error" mensaje={textos.error.agenda} accion={agenda.reintentar} />
+        {agenda.lectura.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.agenda} />}
+        {agenda.lectura.tipo === 'error' && (
+          <EstadoPantalla tipo="error" mensaje={textos.error.agenda} accion={agenda.lectura.reintentar} />
         )}
-        {agenda.estado.tipo === 'listo' &&
-          (proximas(agenda.estado.datos, 2).length === 0 ? (
+        {agenda.lectura.tipo === 'listo' &&
+          (siguientes.length === 0 ? (
             <EstadoPantalla tipo="vacio" mensaje={textos.vacio.proximo} />
           ) : (
-            proximas(agenda.estado.datos, 2).map((a) => (
-              <TarjetaActividad key={a.id} hora={a.hora} titulo={a.actividad} lugar={a.lugar} />
-            ))
+            siguientes.map((a) => <TarjetaActividad key={a.id} hora={a.hora} titulo={a.actividad} lugar={a.lugar} />)
           ))}
         <Boton variante="texto" texto="Ver agenda" alPresionar={() => router.navigate('/agenda')} />
+      </View>
+
+      <View style={estilos.seccion}>
+        <Text style={estilos.subtitulo} accessibilityRole="header" maxFontSizeMultiplier={escalaMaximaBungee}>
+          Mentores disponibles
+        </Text>
+        {mentores.lectura.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.mentores} />}
+        {mentores.lectura.tipo === 'error' && (
+          <EstadoPantalla tipo="error" mensaje={textos.error.mentores} accion={mentores.lectura.reintentar} />
+        )}
+        {mentores.lectura.tipo === 'listo' &&
+          (mentores.mentores.length === 0 ? (
+            <EstadoPantalla tipo="vacio" mensaje={textos.vacio.mentores} />
+          ) : (
+            mentores.mentores.map((m) => (
+              <TarjetaPersona
+                key={m.id}
+                tipo="mentor"
+                nombre={m.nombre}
+                detalle={m.cargo}
+                extra={resumenMentoria(m)}
+                imagen={m.foto || undefined}
+                alPresionar={() => router.push({ pathname: '/persona/[tipo]/[id]', params: { tipo: 'mentor', id: m.id } })}
+              />
+            ))
+          ))}
       </View>
 
       <View style={estilos.accesos}>
@@ -87,7 +161,8 @@ const estilos = StyleSheet.create({
     borderRadius: radio.ninguno,
   },
   etiqueta: { ...texto.etiqueta, color: colores.primario },
-  display: { ...texto.display, color: colores.acento },
+  // Bungee con interlineado 40/40 corta las tildes en Android («DÍAS»): el relleno superior les da espacio.
+  display: { ...texto.display, color: colores.acento, paddingTop: espacio.s },
   nota: { ...texto.nota, color: colores.textoSuave },
   seccion: { gap: espacio.m, marginTop: espacio.xl },
   subtitulo: { ...texto.subtitulo, color: colores.texto },

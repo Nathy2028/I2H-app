@@ -63,6 +63,6 @@ const estilos = StyleSheet.create({
     gap: espacio.xs,
   },
   texto: { ...texto.pestana },
-  punto: { width: medida.puntoPestana, height: medida.puntoPestana, borderRadius: radio.circulo },
+  punto: { width: medida.puntoPestana, height: medida.puntoPestana, borderRadius: medida.puntoPestana / 2 },
   puntoActivo: { backgroundColor: colores.acento },
 });

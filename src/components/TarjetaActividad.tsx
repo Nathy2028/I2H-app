@@ -34,7 +34,7 @@ const estilos = StyleSheet.create({
     borderRadius: radio.ninguno,
   },
   ahora: { borderColor: colores.acento },
-  hora: { ...texto.dato, color: colores.texto, minWidth: medida.horaActividad },
+  hora: { ...texto.dato, color: colores.texto, width: medida.horaActividad },
   textos: { flex: 1, gap: espacio.xs },
   titulo: { ...texto.tarjeta, color: colores.texto },
   lugar: { ...texto.nota, color: colores.textoSuave },

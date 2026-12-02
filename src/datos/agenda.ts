@@ -1,5 +1,4 @@
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../servicios/firebase';
+import { useColeccion } from './escuchar';
 
 export type Dia = 'vie' | 'sab' | 'dom';
 export type Actividad = { id: string; dia: Dia; hora: string; actividad: string; lugar: string };
@@ -18,13 +17,16 @@ export const ahora = () => FECHA_PRUEBA ?? new Date();
 
 const inicio = (a: Actividad) => new Date(`${dias.find((d) => d.id === a.dia)!.fecha}T${a.hora}:00`);
 
-// Todas las actividades, ordenadas por día y hora (S11), sin importar el orden en Firestore.
-export async function leerAgenda(): Promise<Actividad[]> {
-  const snap = await getDocs(collection(db, 'agenda'));
-  return snap.docs
-    .map((d) => ({ id: d.id, ...(d.data() as Omit<Actividad, 'id'>) }))
-    .filter((a) => dias.some((d) => d.id === a.dia))
-    .sort((a, b) => inicio(a).getTime() - inicio(b).getTime());
+// Todas las actividades, en tiempo real y ordenadas por día y hora (S11), sin importar el orden en Firestore.
+export function useAgenda() {
+  const lectura = useColeccion('agenda');
+  const actividades =
+    lectura.tipo === 'listo'
+      ? (lectura.datos as Actividad[])
+          .filter((a) => dias.some((d) => d.id === a.dia) && /^\d\d:\d\d$/.test(a.hora))
+          .sort((a, b) => inicio(a).getTime() - inicio(b).getTime())
+      : [];
+  return { lectura, actividades };
 }
 
 // Día del evento que corresponde a hoy, o el viernes si hoy no es día del evento.

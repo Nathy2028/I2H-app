@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,22 +7,33 @@ import { CampoTexto } from '../../src/components/CampoTexto';
 import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
 import { mensajeError } from '../../src/datos/acceso';
+import { soloAdmin } from '../../src/datos/admin';
 import { crearUsuario } from '../../src/datos/usuario';
 import { auth } from '../../src/servicios/firebase';
 import { textos } from '../../src/textos';
 import { colores, espacio, medida, radio, texto, toque } from '../../src/tema';
 
 export default function CrearCuenta() {
+  // En la web solo existe la cuenta de admin: no se crean cuentas.
+  if (soloAdmin) return <Redirect href="/login" />;
+  return <Formulario />;
+}
+
+function Formulario() {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
+  const [confirmar, setConfirmar] = useState('');
   const [acepta, setAcepta] = useState(false);
   const [error, setError] = useState<string>();
+  const [errorConfirmar, setErrorConfirmar] = useState<string>();
   const [cargando, setCargando] = useState(false);
 
   const crear = async () => {
     setError(undefined);
+    setErrorConfirmar(undefined);
     if (contrasena.length < 8) return setError(textos.error.contrasenaCorta);
+    if (confirmar !== contrasena) return setErrorConfirmar(textos.error.contrasenasDistintas);
     setCargando(true);
     try {
       const { user } = await createUserWithEmailAndPassword(auth, correo.trim(), contrasena);
@@ -35,7 +46,7 @@ export default function CrearCuenta() {
 
   return (
     <Pantalla conPestanas={false}>
-      <EncabezadoPantalla titulo="Crear cuenta" alVolver={() => router.back()} />
+      <EncabezadoPantalla etiqueta="Paso 1 de 2" titulo="Crear cuenta" alVolver={() => router.back()} />
       <Text style={estilos.nota}>No necesitas estar inscrito en el evento para usar la app.</Text>
       <View style={estilos.formulario}>
         <CampoTexto etiqueta="Nombre" valor={nombre} alCambiar={setNombre} />
@@ -47,6 +58,13 @@ export default function CrearCuenta() {
           alCambiar={setContrasena}
           ayuda="Mínimo 8 caracteres."
           error={error}
+        />
+        <CampoTexto
+          etiqueta="Confirmar contraseña"
+          tipo="contrasena"
+          valor={confirmar}
+          alCambiar={setConfirmar}
+          error={errorConfirmar}
         />
         <Pressable
           onPress={() => setAcepta(!acepta)}
@@ -64,7 +82,7 @@ export default function CrearCuenta() {
           texto="Crear cuenta"
           alPresionar={crear}
           cargando={cargando}
-          deshabilitado={!acepta || !nombre.trim() || !correo.trim()}
+          deshabilitado={!acepta || !nombre.trim() || !correo.trim() || !confirmar}
           anchoCompleto
         />
       </View>

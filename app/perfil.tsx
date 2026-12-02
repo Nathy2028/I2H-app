@@ -1,27 +1,221 @@
 import { router } from 'expo-router';
-import { signOut } from 'firebase/auth';
-import { StyleSheet, Text } from 'react-native';
+import {
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  signOut,
+  updatePassword,
+  verifyBeforeUpdateEmail,
+} from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../src/components/Boton';
+import { CampoTexto } from '../src/components/CampoTexto';
+import { DialogoConfirmar } from '../src/components/DialogoConfirmar';
 import { EncabezadoPantalla } from '../src/components/EncabezadoPantalla';
 import { Pantalla } from '../src/components/Pantalla';
-import { useUsuario } from '../src/datos/usuario';
+import { mensajeError } from '../src/datos/acceso';
+import { SelectorTarjetas } from '../src/components/SelectorTarjetas';
+import { useRetos } from '../src/datos/retos';
+import { Aviso } from '../src/components/Aviso';
+import {
+  cancelarCambioReto,
+  guardarNombre,
+  guardarReto,
+  solicitarCambioReto,
+  useUsuario,
+} from '../src/datos/usuario';
 import { auth } from '../src/servicios/firebase';
-import { colores, texto } from '../src/tema';
+import { textos } from '../src/textos';
+import { colores, espacio, medida, radio, texto } from '../src/tema';
 
-// Perfil mínimo de la spec 01: nombre y cerrar sesión. El resto es de la épica E8.
+type Errores = Partial<Record<'nombre' | 'correo' | 'nueva' | 'confirmar' | 'actual' | 'general', string>>;
+
 export default function Perfil() {
   const usuario = useUsuario();
+  const correoActual = auth.currentUser?.email ?? '';
+
+  const { retos } = useRetos();
+  const [nombre, setNombre] = useState('');
+  const [reto, setReto] = useState('');
+  const [correo, setCorreo] = useState(correoActual);
+  const [nueva, setNueva] = useState('');
+  const [confirmar, setConfirmar] = useState('');
+  const [actual, setActual] = useState('');
+  const [errores, setErrores] = useState<Errores>({});
+  const [exito, setExito] = useState<string>();
+  const [cargando, setCargando] = useState(false);
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
+
+  // El nombre llega de Firestore después de abrir la pantalla.
+  useEffect(() => {
+    if (usuario?.nombre) setNombre(usuario.nombre);
+  }, [usuario?.nombre]);
+  // El selector muestra el reto pedido (si hay una solicitud) o el actual.
+  const retoElegido = usuario?.retoSolicitado ?? usuario?.reto ?? '';
+  useEffect(() => {
+    if (retoElegido) setReto(retoElegido);
+  }, [retoElegido]);
+
+  const cambiaNombre = nombre.trim() !== (usuario?.nombre ?? '');
+  const cambiaReto = !!reto && reto !== retoElegido;
+  // Con un reto ya asignado, cambiarlo es una solicitud que aprueba el admin.
+  const pideAprobacion = cambiaReto && !!usuario?.reto && reto !== usuario.reto;
+  const nombreReto = (id?: string) => retos.find((r) => r.id === id)?.nombre ?? '';
+  const cambiaCorreo = correo.trim() !== correoActual;
+  const cambiaContrasena = nueva.length > 0;
+  const pideActual = cambiaCorreo || cambiaContrasena;
+
+  const guardar = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    setExito(undefined);
+    const nuevosErrores: Errores = {};
+    if (!nombre.trim()) nuevosErrores.nombre = textos.error.nombreVacio;
+    if (cambiaContrasena && nueva.length < 8) nuevosErrores.nueva = textos.error.contrasenaCorta;
+    else if (cambiaContrasena && confirmar !== nueva) nuevosErrores.confirmar = textos.error.contrasenasDistintas;
+    if (pideActual && !actual) nuevosErrores.actual = textos.error.contrasenaActual;
+    setErrores(nuevosErrores);
+    if (Object.keys(nuevosErrores).length > 0) return;
+
+    setCargando(true);
+    try {
+      // Firebase pide volver a confirmar la contraseña para cambiar correo o contraseña.
+      if (pideActual) await reauthenticateWithCredential(user, EmailAuthProvider.credential(correoActual, actual));
+      if (cambiaContrasena) await updatePassword(user, nueva);
+      // El correo cambia cuando la persona abre el enlace que le llega al correo nuevo.
+      if (cambiaCorreo) await verifyBeforeUpdateEmail(user, correo.trim());
+      if (cambiaNombre) await guardarNombre(user.uid, nombre.trim());
+      if (cambiaReto)
+        await (usuario?.reto ? solicitarCambioReto(user.uid, reto, usuario.reto) : guardarReto(user.uid, reto));
+      setExito(
+        cambiaCorreo
+          ? textos.exito.correoPendiente(correo.trim())
+          : pideAprobacion
+            ? textos.exito.retoSolicitado
+            : textos.exito.perfil,
+      );
+      setNueva('');
+      setConfirmar('');
+      setActual('');
+    } catch (e) {
+      const codigo = (e as { code?: string })?.code ?? '';
+      if (codigo === 'auth/invalid-credential' || codigo === 'auth/wrong-password')
+        setErrores({ actual: textos.error.contrasenaActualIncorrecta });
+      else if (codigo === 'auth/email-already-in-use' || codigo === 'auth/invalid-email')
+        setErrores({ correo: mensajeError(e) });
+      else setErrores({ general: mensajeError(e) });
+    }
+    setCargando(false);
+  };
+
   return (
     <Pantalla conPestanas={false}>
       <EncabezadoPantalla etiqueta="Tu cuenta" titulo="Perfil" alVolver={() => router.back()} />
       <Text style={estilos.nombre}>{usuario?.nombre ?? ''}</Text>
-      <Text style={estilos.correo}>{auth.currentUser?.email ?? ''}</Text>
-      <Boton variante="secundario" texto="Cerrar sesión" alPresionar={() => signOut(auth)} anchoCompleto />
+
+      <View style={estilos.formulario}>
+        <CampoTexto etiqueta="Nombre" valor={nombre} alCambiar={setNombre} error={errores.nombre} />
+        {usuario?.retoSolicitado && (
+          <Aviso
+            titulo="Cambio de reto por aprobar"
+            mensaje={textos.aviso.retoPendiente(nombreReto(usuario.retoSolicitado), nombreReto(usuario.reto))}
+          >
+            <Boton
+              texto="Retirar solicitud"
+              variante="texto"
+              alPresionar={() => auth.currentUser && cancelarCambioReto(auth.currentUser.uid)}
+            />
+          </Aviso>
+        )}
+        {retos.length > 0 && (
+          <SelectorTarjetas
+            etiqueta="Tu reto"
+            opciones={retos.map((r) => ({ valor: r.id, etiqueta: r.categoria, titulo: r.nombre }))}
+            valor={reto}
+            alCambiar={setReto}
+          />
+        )}
+        {pideAprobacion && <Text style={estilos.nota}>{textos.aviso.retoNecesitaAprobacion}</Text>}
+        <CampoTexto etiqueta="Correo" tipo="correo" valor={correo} alCambiar={setCorreo} error={errores.correo} />
+        <CampoTexto
+          etiqueta="Nueva contraseña"
+          tipo="contrasena"
+          valor={nueva}
+          alCambiar={setNueva}
+          ayuda="Déjala vacía si no quieres cambiarla. Mínimo 8 caracteres."
+          error={errores.nueva}
+        />
+        {cambiaContrasena && (
+          <CampoTexto
+            etiqueta="Confirmar nueva contraseña"
+            tipo="contrasena"
+            valor={confirmar}
+            alCambiar={setConfirmar}
+            error={errores.confirmar}
+          />
+        )}
+        {pideActual && (
+          <CampoTexto
+            etiqueta="Contraseña actual"
+            tipo="contrasena"
+            valor={actual}
+            alCambiar={setActual}
+            ayuda="La necesitamos para cambiar tu correo o tu contraseña."
+            error={errores.actual}
+          />
+        )}
+
+        {errores.general && (
+          <Text style={estilos.error} accessibilityLiveRegion="polite">
+            ✕ {errores.general}
+          </Text>
+        )}
+        {exito && (
+          <View style={estilos.exito} accessibilityLiveRegion="polite">
+            <Text style={estilos.textoExito}>✓ {exito}</Text>
+          </View>
+        )}
+
+        <Boton
+          texto="Guardar cambios"
+          alPresionar={guardar}
+          cargando={cargando}
+          deshabilitado={!cambiaNombre && !cambiaReto && !cambiaCorreo && !cambiaContrasena}
+          anchoCompleto
+        />
+      </View>
+
+      <View style={estilos.salir}>
+        <Boton variante="secundario" texto="Cerrar sesión" alPresionar={() => setConfirmarSalida(true)} anchoCompleto />
+      </View>
+
+      <DialogoConfirmar
+        visible={confirmarSalida}
+        titulo="¿Cerrar sesión?"
+        mensaje="¿Estás seguro? Tendrás que escribir tu correo y contraseña para volver a entrar."
+        textoConfirmar="Sí, cerrar sesión"
+        alConfirmar={() => {
+          setConfirmarSalida(false);
+          signOut(auth);
+        }}
+        alCancelar={() => setConfirmarSalida(false)}
+      />
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  nombre: { ...texto.tarjeta, color: colores.texto },
-  correo: { ...texto.nota, color: colores.textoSuave },
+  nombre: { ...texto.tarjeta, color: colores.textoSuave },
+  formulario: { gap: espacio.l, marginTop: espacio.m },
+  error: { ...texto.nota, color: colores.error },
+  nota: { ...texto.nota, color: colores.aviso },
+  exito: {
+    padding: espacio.l,
+    backgroundColor: colores.exitoFondo,
+    borderWidth: medida.linea,
+    borderColor: colores.exito,
+    borderRadius: radio.ninguno,
+  },
+  textoExito: { ...texto.cuerpo, color: colores.exito },
+  salir: { marginTop: espacio.xl },
 });

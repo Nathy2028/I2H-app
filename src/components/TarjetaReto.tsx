@@ -28,11 +28,14 @@ export function TarjetaReto({ categoria, titulo, descripcion, detallesAbiertos, 
       </Text>
       <Text style={estilos.descripcion}>{descripcion}</Text>
       <View style={estilos.pie}>
-        {detallesAbiertos ? (
-          <Pastilla texto="● Detalles abiertos" variante="acento" etiquetaAccesible="Detalles abiertos" />
-        ) : (
-          <Pastilla texto="Detalles el 19 feb" variante="borde" etiquetaAccesible="Detalles el 19 de febrero" />
-        )}
+        {/* El View centra la pastilla en la fila (la pastilla se alinea arriba por sí sola). */}
+        <View>
+          {detallesAbiertos ? (
+            <Pastilla texto="● Detalles abiertos" variante="acento" etiquetaAccesible="Detalles abiertos" />
+          ) : (
+            <Pastilla texto="Detalles el 19 feb" variante="borde" etiquetaAccesible="Detalles el 19 de febrero" />
+          )}
+        </View>
         <Text style={estilos.accion}>{accion}</Text>
       </View>
     </Pressable>
