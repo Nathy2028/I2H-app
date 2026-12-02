@@ -17,6 +17,16 @@ export const textos = {
     agenda: 'Cargando la agenda',
     mentores: 'Cargando los mentores',
     anuncios: 'Cargando los anuncios',
+    nooby: 'Cargando a Nooby',
+  },
+  // Estado de Nooby debajo de la consola (spec 06). El símbolo acompaña al texto.
+  nooby: {
+    feliz: '✓ Nooby está feliz.',
+    comida: '! Nooby tiene hambre.',
+    diversion: '! Nooby está aburrido.',
+    carino: '! Nooby quiere cariño.',
+    muerto: '✕ Nooby se fue. Cuídalo mejor la próxima vez.',
+    nuevo: 'Empezar con un Nooby nuevo',
   },
   error: {
     retos: 'No pudimos cargar los retos.',
@@ -24,6 +34,7 @@ export const textos = {
     agenda: 'No pudimos cargar la agenda.',
     mentores: 'No pudimos cargar los mentores.',
     anuncios: 'No pudimos cargar los anuncios.',
+    nooby: 'No pudimos cargar a Nooby.',
     claveMentorias: 'Esa clave no es la del evento. Revísala e inténtalo otra vez.',
     escribeClave: 'Escribe la clave de mentorías que te dio la organización.',
     mentor: 'No pudimos cargar este mentor.',
