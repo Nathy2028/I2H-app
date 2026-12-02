@@ -75,4 +75,35 @@ export const medida = {
   menuAdmin: 240, // ancho del menú lateral del panel de admin
   interruptor: 48, // ancho de la pista del interruptor (sí/no)
   anchoMenuLateral: 768, // desde este ancho, el menú del panel va a la izquierda; antes, arriba
+  // Consola de Nooby (spec 06). El cuarto y cada cuadro del sprite miden 240: se dibujan a escala 1.
+  cuarto: 240,
+  huevoAncho: 320,
+  huevoAlto: 500,
+  huevoArriba: 76, // espacio libre arriba del huevo, donde se angosta, antes de las barras
+  botonNooby: 52, // botones circulares de la consola (mínimo 48)
+  barraNoobyAncho: 36,
+  barraNoobyAlto: 8,
+  fruta: 32, // caja de cada fruta del minijuego; la imagen va abajo y al centro, a su tamaño
+  // Tamaño de las imágenes @4x de assets/nooby/, en píxeles del archivo: se dibujan así, a escala 1.
+  // (Metro lee «@4x» como densidad y sin esto las mostraría a un cuarto de su tamaño.)
+  imagenNooby: {
+    comida: { width: 24, height: 24 },
+    diversion: { width: 36, height: 32 },
+    carino: { width: 28, height: 28 },
+    arandano: { width: 24, height: 24 },
+    pina: { width: 20, height: 32 },
+    banano: { width: 28, height: 24 },
+    fresa: { width: 24, height: 24 },
+  },
+  apagado: 0.3, // opacidad de un corazón perdido en el minijuego
+  // Dónde está el dibujo de Nooby dentro de su cuadro de 240 (medido en nooby-sheet@4x.png).
+  noobyDibujo: {
+    izquierda: 80, // borde izquierdo del gato en el cuadro
+    ancho: 60, // ancho del gato parado
+    cola: 40, // lo que suma la cola al caminar de lado (el cuadro llega a 100 de ancho)
+    giro: 16, // corrimiento al mirar a la derecha, para que el cuerpo no salte al voltearse
+    patas: 152, // fila de las patas en el cuadro
+    boca: 118, // fila de la boca en el cuadro bocaAbierta
+  },
+  alfombra: 200, // altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas
 } as const;

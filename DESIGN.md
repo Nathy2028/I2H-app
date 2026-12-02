@@ -86,6 +86,23 @@ Fuentes de Google Fonts (licencia SIL OFL), cargadas con `expo-font`: **Bungee**
 
 `toque.minimo` 48: alto y ancho mínimos de botones, pestañas, filas y tarjetas tocables. Cubre los 44 que pide el curso y los 48 dp de Android que recomienda el brandboard.
 
+### 2.6 Medidas
+
+Medidas fijas de componentes en `medida` (`src/tema/index.ts`). Las de la consola de Nooby (spec 06):
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `medida.cuarto` | 240 | Lado del cuarto y de cada cuadro del sprite de Nooby; se dibujan a escala 1 para que el pixel art no se suavice |
+| `medida.huevoAncho` / `medida.huevoAlto` | 320 / 500 | Tamaño del huevo de la consola |
+| `medida.huevoArriba` | 76 | Espacio arriba del huevo, donde se angosta, antes de la fila de barras |
+| `medida.botonNooby` | 52 | Botones circulares de la consola (mínimo 48) |
+| `medida.barraNoobyAncho` / `medida.barraNoobyAlto` | 36 / 8 | Pista de cada barra |
+| `medida.fruta` | 32 | Caja de cada fruta del minijuego |
+| `medida.apagado` | 0,3 | Opacidad de un corazón perdido en el minijuego |
+| `medida.imagenNooby` | 20 a 36 | Tamaño de cada ícono y fruta @4x, en píxeles del archivo (Metro lee `@4x` como densidad y, sin esto, los mostraría a un cuarto de su tamaño) |
+| `medida.noobyDibujo` | izquierda 80 · ancho 60 · cola 40 · giro 16 · patas 152 · boca 118 | Dónde está el gato dentro de su cuadro de 240: sirve para que no salga del cuarto (contando la cola al caminar de lado) y para ubicar su boca en el minijuego |
+| `medida.alfombra` | 200 | Altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas |
+
 ## 3. Componentes
 
 Todos vivirán en `src/components/`, con props en español y estilos que usan solo tokens.
@@ -144,10 +161,11 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 - Círculo de 32 con número, fondo `primario` y texto `sobrePrimario`; seleccionado: fondo `acento`. Zona tocable de 48. La etiqueta del lugar va en un recuadro unido al punto por una línea punteada (referencia 2 del brief).
 
 ### `ConsolaNooby`
-- Props: `estado` (`'feliz' | 'normal' | 'triste'`), `comida`, `diversion`, `cuidado`, `alComer`, `alJugar`, `alCuidar`.
-- Huevo en `tinta` con borde 3 `primario` y brillo morado; dentro, un cuarto en pixel con piso `primarioSuave`. Nooby al centro, con el archivo del cliente sin modificar.
-- Tres botones circulares de 48 (Comer, Jugar, Cuidar) con su etiqueta en `texto.pixel` y `accessibilityLabel` completo («Darle de comer a Nooby»).
-- El estado de Nooby también se dice con texto debajo de la consola: «Nooby está triste. Dale de comer.»
+- Props: `barras` (`comida`, `diversion`, `carino`, de 0 a 100), `botones` (los tres, con etiqueta y acción según el modo), `deshabilitado?` y, como contenido, lo que pasa dentro del cuarto (Nooby o el minijuego). Spec 06.
+- Huevo en `tinta` con borde 3 `primario` y brillo morado (`medida.huevoAncho` × `medida.huevoAlto`); dentro, el cuarto pixel (`assets/nooby/cuarto@4x.png`, de `medida.cuarto`) con borde 3 `primario` y Nooby encima, del sprite sheet del equipo sin modificar.
+- Encima del cuarto, una fila con las tres barras (comida, diversión y cariño): cada una con su ícono pixel a la izquierda (`icono-comida`, `icono-diversion`, `icono-carino`, a su tamaño), pista con borde `texto` y relleno `texto`. Cada barra tiene `accessibilityRole="progressbar"` y `accessibilityLabel` con su valor: «Comida: 60 de 100».
+- Tres botones circulares de `medida.botonNooby` (52): Comer, Jugar y Acariciar, con su etiqueta en `texto.pixel` (COMER, JUGAR, CARIÑO; en el minijuego, ◀, SALIR y ▶) y `accessibilityLabel` completo («Darle de comer a Nooby», «Acariciar a Nooby», «Mover a Nooby a la izquierda»).
+- El estado de Nooby también se dice con texto y símbolo debajo de la consola: «✓ Nooby está feliz.», «! Nooby tiene hambre.», «✕ Nooby se fue. Cuídalo mejor la próxima vez.»
 
 ### `EstadoPantalla`
 - Props: `tipo` (`'cargando' | 'vacio' | 'error'`), `mensaje`, `accion?`.
@@ -168,7 +186,7 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 | Auspiciantes, mentores y jueces | Listas de `TarjetaPersona`. Página de cada uno: foto o logo grande, nombre, rol y datos. En la página del mentor: `CampoTexto` para la clave de mentorías (una sola vez) y la lista de horarios con `Boton` «Reservar horario» |
 | Anuncios | `EncabezadoPantalla` con volver · lista de `TarjetaAnuncio`, la más nueva arriba |
 | Perfil | `EncabezadoPantalla` con volver · nombre de usuario · `CampoTexto` para editar nombre, correo y contraseña · `Boton` secundario «Cerrar sesión» · `Boton` texto en `error` «Eliminar mi cuenta» |
-| Cuida a Nooby | `EncabezadoPantalla` · `ConsolaNooby` · texto del estado de Nooby |
+| Cuida a Nooby | `EncabezadoPantalla` · `ConsolaNooby` (barras de comida, diversión y cariño con sus íconos; cuarto; botones Comer, Jugar y Acariciar) · texto del estado de Nooby · `Boton` primario «Empezar con un Nooby nuevo», solo si Nooby murió |
 
 Toda pantalla usa `colores.fondo`, margen lateral 16 y área segura arriba y abajo. Cada pantalla que carga datos usa `EstadoPantalla` para carga, vacío y error.
 
@@ -218,7 +236,6 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 
 ## 9. Decisiones pendientes
 
-- Sprites de Nooby para sus estados (feliz, normal, triste) en la consola; por ahora hay un solo sprite.
 - Contenido de las páginas de mentores y auspiciantes (PRD, O9).
 - Si hay niveles de auspicio y cómo cambian el tamaño de los logos (PRD, O3).
 - Diseño del plano del mapa: posición de cada lugar en el campus.

@@ -1,0 +1,82 @@
+{
+  "fuente": "Nooby-Sheet.png de Aseprite (1740 x 60, 29 cuadros de 60 x 60), reordenado en cuadrícula y escalado x4. Etiquetas tomadas de Aseprite (idle, zzz, caminar de frente, caminar de lado, feli, tite, comer, Nooby muerto, nooby minijuego); los cuadros aquí empiezan en 0.",
+  "cuadro": 240,
+  "columnas": 6,
+  "totalCuadros": 29,
+  "animaciones": {
+    "idle": {
+      "cuadros": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "msPorCuadro": 150,
+      "repetir": true
+    },
+    "dormir": {
+      "cuadros": [
+        7,
+        8
+      ],
+      "msPorCuadro": 600,
+      "repetir": true
+    },
+    "caminarLado": {
+      "cuadros": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "msPorCuadro": 120,
+      "repetir": true,
+      "mira": "izquierda"
+    },
+    "feliz": {
+      "cuadros": [
+        17,
+        18,
+        19
+      ],
+      "msPorCuadro": 150,
+      "repetir": false
+    },
+    "triste": {
+      "cuadros": [
+        20,
+        21,
+        22
+      ],
+      "msPorCuadro": 200,
+      "repetir": true
+    },
+    "comer": {
+      "cuadros": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "msPorCuadro": 180,
+      "repetir": false
+    },
+    "muerto": {
+      "cuadros": [
+        27
+      ],
+      "msPorCuadro": 1000,
+      "repetir": true
+    },
+    "bocaAbierta": {
+      "cuadros": [
+        28
+      ],
+      "msPorCuadro": 1000,
+      "repetir": true
+    }
+  }
+}
