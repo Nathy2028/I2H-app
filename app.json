@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Interact2Hack 2027",
+    "slug": "i2h-app",
+    "scheme": "i2h",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icono-app-i2h.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#050307",
+    "ios": { "supportsTablet": false },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#050307",
+        "foregroundImage": "./assets/icono-app-i2h.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#050307",
+          "image": "./assets/nooby-pixel.png",
+          "imageWidth": 150
+        }
+      ],
+      "expo-status-bar"
+    ]
+  }
+}

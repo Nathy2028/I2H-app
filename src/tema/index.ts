@@ -1,0 +1,72 @@
+// Tokens de DESIGN.md, sección 2. Único lugar donde se escriben colores y medidas.
+import type { TextStyle } from 'react-native';
+
+export const colores = {
+  fondo: '#050307',
+  superficie: '#120B1B',
+  tinta: '#0B0612',
+  borde: '#28262A',
+  bordeControl: '#77757A',
+  texto: '#FFFFFF',
+  textoSuave: '#A5A4A6',
+  primario: '#A46CFB',
+  sobrePrimario: '#0B0612',
+  primarioProfundo: '#5B2BB5',
+  primarioSuave: '#281A3D',
+  acento: '#5CF000',
+  sobreAcento: '#0B0612',
+  exito: '#3DDC97',
+  exitoFondo: '#0D211B',
+  error: '#FF7A7A',
+  errorFondo: '#281417',
+  aviso: '#FFC24B',
+  avisoFondo: '#281E11',
+} as const;
+
+export const espacio = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
+
+export const radio = { ninguno: 0, circulo: 999 } as const;
+
+export const toque = { minimo: 48 } as const;
+
+const bungee = 'Bungee_400Regular';
+const dmSans = 'DMSans_400Regular';
+const dmSansSemi = 'DMSans_600SemiBold';
+const dmSansBold = 'DMSans_700Bold';
+const pixel = 'PressStart2P_400Regular';
+
+export const texto = {
+  display: { fontFamily: bungee, fontSize: 40, lineHeight: 40, textTransform: 'uppercase' },
+  titulo: { fontFamily: bungee, fontSize: 28, lineHeight: 30, textTransform: 'uppercase' },
+  subtitulo: { fontFamily: bungee, fontSize: 20, lineHeight: 24, textTransform: 'uppercase' },
+  dato: { fontFamily: bungee, fontSize: 20, lineHeight: 20, textTransform: 'uppercase' },
+  tarjeta: { fontFamily: dmSansBold, fontSize: 16, lineHeight: 21 },
+  cuerpo: { fontFamily: dmSans, fontSize: 16, lineHeight: 24 },
+  nota: { fontFamily: dmSans, fontSize: 14, lineHeight: 20 },
+  etiqueta: { fontFamily: dmSansBold, fontSize: 12, lineHeight: 16, textTransform: 'uppercase', letterSpacing: 12 * 0.14 },
+  // Etiqueta de CampoTexto (DESIGN.md, sección 3): DM Sans 700 · 13, sin mayúsculas.
+  etiquetaCampo: { fontFamily: dmSansBold, fontSize: 13, lineHeight: 16 },
+  boton: { fontFamily: dmSansBold, fontSize: 15, lineHeight: 15 },
+  pestana: { fontFamily: dmSansSemi, fontSize: 11, lineHeight: 14 },
+  pixel: { fontFamily: pixel, fontSize: 8, lineHeight: 12, textTransform: 'uppercase' },
+} satisfies Record<string, TextStyle>;
+
+// Bungee crece como máximo 1,3× con el tamaño de texto del sistema (DESIGN.md 2.4).
+export const escalaMaximaBungee = 1.3;
+
+// Medidas fijas de componentes que da el brand board (bordes, íconos, imágenes).
+export const medida = {
+  linea: 2, // bordes de tarjetas, campos y botón secundario
+  lineaHuevo: 3,
+  lineaIcono: 2.4,
+  icono: 22,
+  puntoPestana: 6,
+  avatar: 56,
+  nooby: 96,
+  noobySplash: 150,
+  logo: 96,
+  logoSplash: 200,
+  barraCarga: 180,
+  horaActividad: 64,
+  brillo: 0.45, // opacidad del brillo morado del splash
+} as const;

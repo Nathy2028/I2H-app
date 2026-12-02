@@ -2,3 +2,11 @@
 Thumbs.db
 node_modules/
 .env
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.env*.local
+*.tsbuildinfo
+/ios
+/android

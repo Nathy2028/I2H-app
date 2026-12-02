@@ -41,13 +41,13 @@ Crear `firestore.rules` con estas reglas, y un archivo `docs/specs/datos-de-prue
 
 ## Criterios de aceptación
 
-- [ ] `npx expo start` abre la app en Expo Go sin errores ni advertencias rojas.
-- [ ] `npx tsc --noEmit` no da errores.
-- [ ] Al abrir la app se ve el splash con Nooby y el logo, y después la pantalla de iniciar sesión (todavía sin funcionar).
-- [ ] La barra inferior tiene las 5 pestañas; la activa se ve con ícono lima, texto blanco y punto lima; cada pestaña mide al menos 48 de alto.
-- [ ] Ningún archivo fuera de `src/tema/` tiene colores en hexadecimal (revisar con una búsqueda de `#` en `app/` y `src/components/`).
-- [ ] Bungee, DM Sans y Press Start 2P se ven en pantalla.
-- [ ] `.env` no está en git y existe `.env.example`.
+- [ ] `npx expo start` abre la app en Expo Go sin errores ni advertencias rojas. *(Comprobado por el agente: Metro arranca y empaqueta Android sin errores ni advertencias, `npx expo export` empaqueta Android e iOS y `expo-doctor` pasa 20/20. Falta abrirla en Expo Go en un teléfono.)*
+- [x] `npx tsc --noEmit` no da errores.
+- [ ] Al abrir la app se ve el splash con Nooby y el logo, y después la pantalla de iniciar sesión (todavía sin funcionar). *(Implementado en `app/_layout.tsx`; falta verlo en el teléfono. Iniciar sesión ya funciona: ver Dudas.)*
+- [ ] La barra inferior tiene las 5 pestañas; la activa se ve con ícono lima, texto blanco y punto lima; cada pestaña mide al menos 48 de alto. *(Implementado en `BarraPestanas` con `minHeight: toque.minimo`; falta verlo en el teléfono.)*
+- [x] Ningún archivo fuera de `src/tema/` tiene colores en hexadecimal (revisar con una búsqueda de `#` en `app/` y `src/components/`). *(El único `#` es `url(#brillo)` en `app/_layout.tsx`: la referencia al degradado SVG del splash, no un color. `app.json` lleva `#050307` porque la configuración nativa no puede importar el tema.)*
+- [ ] Bungee, DM Sans y Press Start 2P se ven en pantalla. *(Se cargan con `useFonts` antes de ocultar el splash; falta verlo en el teléfono.)*
+- [x] `.env` no está en git y existe `.env.example`.
 
 ## Fuera de alcance
 
@@ -55,4 +55,13 @@ Pantallas con datos reales (specs 01 a 04), Google Sign-In, notificaciones, pane
 
 ## Dudas
 
-(El agente anota aquí lo que no esté claro.)
+Resueltas con el equipo el 1 de diciembre de 2026. La regla fue: ante la duda, seguir el brand board (`docs/diseno/brand-board.html`).
+
+1. **Pestañas.** El equipo pidió armar ya Inicio, Agenda y Retos como en el brand board, y dejar con «Muy pronto» solo Mapa y Nooby. Por eso esta entrega incluye las pantallas de las specs 05 (Inicio, versión simple), 03 (Agenda) y 02 (Retos y detalle del reto), que leen de Firestore. Sus criterios se marcan en sus propias specs, cuando haya datos de prueba cargados.
+2. **Acceso.** Sin sesión no se ve ninguna pestaña (D2), así que iniciar sesión, crear cuenta, recuperar contraseña y un perfil mínimo con «Cerrar sesión» ya funcionan, como dice la spec 01. Falta lo que la spec 01 marca aparte: el aviso de cuenta desactivada (`activo: false`) y Google.
+3. **Splash.** Como en el brand board: Nooby (150), logo (200), barra de carga con «CARGANDO…» y brillo morado radial (degradado SVG de `primario` a transparente, la «profundidad» que pide el brand board en lugar de sombras). Se muestra al menos 1,2 s (`SPLASH_MINIMO_MS`) para que no parpadee.
+4. **Medidas fuera de la escala.** Los bordes (2 y 3), los íconos (22, trazo 2,4), la etiqueta de `CampoTexto` (13), el tope de 1,3× de Bungee y los tamaños de Nooby y del logo salen del brand board y de DESIGN.md, pero no están en la tabla de tokens. Para no escribir tamaños sueltos fuera de `src/tema/`, el tema exporta además `medida`, `escalaMaximaBungee` y `texto.etiquetaCampo`. Lo que coincide con la escala usa su token (punto del mapa 32 = `espacio.xxl`, borde superior del reto 4 = `espacio.xs`).
+5. **Flecha de volver.** El brand board la pone a la derecha del título, en el mismo lugar que el botón de perfil. Se hizo así.
+6. **Nooby sin suavizado.** React Native no tiene escalado por vecino más cercano en `Image`. Como Nooby siempre se reduce (450 px → 96 o 150), no se nota; si se necesita ampliar, habrá que generar el sprite en múltiplos enteros.
+7. **Componentes extra.** `Pantalla` (fondo, área segura y margen de 16 que comparten todas) e `Iconos` (los SVG de línea del brand board) no están en DESIGN.md; se crearon para no repetir estilos en cada pantalla.
+8. **Reglas de Firestore.** `usuarios/{uid}` no se puede borrar desde la app (D26). `admins/{uid}` solo la lee el admin. Para publicarlas: `npx firebase-tools deploy --only firestore:rules` (proyecto `i2happ` en `.firebaserc`).
