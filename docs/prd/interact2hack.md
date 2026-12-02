@@ -78,7 +78,7 @@ Los **jueces** y los **auspiciantes** no tienen un rol dentro de la app: solo ap
 
 | Prioridad | Qué incluye | Fuente |
 | --- | --- | --- |
-| Imprescindible para el evento | Registro, inicio de sesión y recuperación de contraseña (D1–D4, D27). Retos (D9, D24). Agenda (D7, D8). Mapa (D11). Anuncios (D16–D18). Panel web de admin con sus formularios (D10, D16, D25). Páginas de jueces, mentores y auspiciantes (D12–D14). Edición de perfil y eliminación de cuenta (D20, D26). Reserva de mentorías (D15), con el mecanismo que propone el equipo (S8) | T1, P24, A2, A22 |
+| Imprescindible para el evento | Registro, inicio de sesión y recuperación de contraseña (D1–D4, D27). Retos (D9, D24). Agenda (D7, D8). Mapa (D11), en la entrega final y no en el avance funcional (A26). Anuncios (D16–D18). Panel web de admin con sus formularios (D10, D16, D25). Páginas de jueces, mentores y auspiciantes (D12–D14). Edición de perfil y eliminación de cuenta (D20, D26). Reserva de mentorías (D15), con el mecanismo que propone el equipo (S8) | T1, P24, A2, A22 |
 | Puede esperar al final del proyecto | Inicio de sesión con GitHub, que el cliente dejó como opcional | A2 |
 | Fuera de alcance | Pagos e inscripción al evento (A1). Gestión de equipos (N3). Calificación y votación del jurado (P22). Código QR o check-in (P20). Funcionamiento sin conexión (P14). Idiomas distintos del español (P28). Anuncios por grupo (P15). Perfiles visibles de otros usuarios (A8). Cambios de agenda durante el evento (A16). Varios tipos de admin (A15). Publicación en las tiendas, que hace la universidad (P26) | A1, A8, A15, A16, N3, P14, P15, P20, P22, P26, P28 |
 | Propuestas del equipo (dentro de la libertad creativa que dio el cliente) | Pestaña «Cuida a Nooby», tipo Tamagotchi: el usuario alimenta, juega y cuida a Nooby, que se pone triste si no lo atiende. Cuenta regresiva al evento en el Home | P1, A23, A25 |
@@ -126,7 +126,7 @@ Los **jueces** y los **auspiciantes** no tienen un rol dentro de la app: solo ap
 | O3 | ¿Cuál es la lista completa de auspiciantes? ¿Hay niveles de auspicio? | Cliente | P16 | Abierto |
 | O4 | ¿Cómo se reserva una mentoría? ¿El mentor tiene una cuenta especial en la app? | Cliente y equipo | P17, A10 | Parcial: el equipo propone la clave del evento (S8); falta que el cliente la valide y definir la cuenta del mentor |
 | O5 | ¿La agenda se actualiza desde la página web de admin o igual que los retos? | Cliente | P7, A4 | Resuelto: A14, A16 |
-| O6 | ¿Cuándo se entregan los archivos de Nooby? | Cliente | P1, P25 | Abierto |
+| O6 | ¿Cuándo se entregan los archivos de Nooby? | Cliente | P1, P25 | Resuelto: el cliente entregó el original; el equipo hizo una versión en pixel art dentro de la libertad creativa (P1, A23) |
 | O7 | ¿Qué pasa con los datos personales después del evento y cuánto tiempo se guardan? | Organización | P27, A11 | Abierto |
 | O8 | ¿Cuántas descargas y registros se considerarían un éxito? | Cliente | P29, A22 | Abierto |
 | O9 | ¿Qué información se muestra en la página de cada mentor y de cada auspiciante? | Cliente | P17, T2 | Abierto |

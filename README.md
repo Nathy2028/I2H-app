@@ -11,10 +11,14 @@ Documentos del Avance 2 del proyecto final: el PRD, que define qué se construye
 
 ```
 README.md                  Este archivo
+AGENTS.md                  Instrucciones para el agente que construye la app
 DESIGN.md                  Sistema de diseño escrito para el agente
 docs/
   cliente/
     respuestas.md          Preguntas del Avance 1 con las respuestas del cliente
+  historias/
+    epicas.md              Épicas e historias de usuario, con criterios de aceptación
+  specs/                   Una spec por parte de la app, en el orden en que se construye
   prd/
     interact2hack.md       PRD: qué se construye, para quién y con qué reglas
     revision.md            Revisión del PRD: huecos encontrados y cómo se corrigieron
@@ -22,7 +26,6 @@ docs/
     BRIEF.md               Personalidad, usuarios, sensaciones y qué se toma de cada referencia
     referencias/           5 referencias visuales (una no es una app: el plano isométrico)
     brand-board.html       Sistema de diseño para personas, se abre en el navegador
-    Interact2HackAppWireframes.html   Bocetos de las pantallas de la exploración, se abren en el navegador
     marca/                 Logo, ícono de la app y Nooby, tal como los entregó el cliente
     nooby-equipo/          Nooby en pixel art, hecho por el equipo
 ```

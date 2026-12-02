@@ -81,12 +81,32 @@ Puntos que el equipo aclaró con el cliente después de la sesión.
 | A12 | Tecnología | Se puede usar Firebase si el equipo quiere. | N7 |
 | A13 | Fechas y duración | El evento es el 19, 20 y 21 de febrero de 2027: tres días, 32 horas en total. No se preguntó en la sesión; coincide con las fechas del brandboard. | P25 |
 
-## 4. Material entregado por el cliente
+## 4. Aclaraciones de la revisión del PRD (24 de noviembre de 2026)
+
+Puntos que surgieron al revisar el PRD y que el equipo confirmó con el cliente.
+
+| # | Tema | Aclaración | Aclara a |
+| --- | --- | --- | --- |
+| A14 | Panel de admin | El panel es una página web aparte con un formulario por sección: anuncios, retos, agenda, jueces, mentores y auspiciantes. Lo que el admin envía en cada formulario se guarda y aparece en la app. | P7, P23, T3, A3, A4 |
+| A15 | Admin | Hay un solo tipo de admin y una sola cuenta de admin. Desde ahí se controlan los anuncios y la activación de los detalles de los retos. | T2, T3 |
+| A16 | Agenda | La agenda es fija: no tiene cambios durante el evento. Se carga desde el formulario de agenda del panel. | P7 |
+| A17 | Retos | La descripción general de los retos está visible siempre. El día que comienza el hackatón se muestran los detalles de cada reto; el admin los activa desde el panel. | P10, A5 |
+| A18 | Jueces | De cada juez se ve su foto, su nombre y por qué es importante (credenciales). La información de los jueces se puede ver desde siempre. | P8 |
+| A19 | Perfil | El correo no se muestra en el perfil. El usuario puede editar su nombre de usuario, su correo y su contraseña, nada más, y puede eliminar su cuenta. | P21 |
+| A20 | Eliminar cuenta | Eliminar la cuenta no borra los datos: la cuenta queda marcada como inactiva. Si la persona vuelve a registrarse con el mismo correo, la cuenta se marca como activa otra vez y se actualizan sus datos; no se crea una cuenta nueva. | P21 |
+| A21 | Contraseña | Si el usuario olvida su contraseña, debe poder recuperarla por correo. | — |
+| A22 | Prioridades | También son imprescindibles, no para el final: anuncios y panel web de admin, páginas de jueces, mentores y auspiciantes, edición de perfil y eliminación de cuenta, y la reserva de mentorías cuando se defina cómo funciona. Lo importante del proyecto es saber cuántas personas se registraron en la app. | T1, P24, P29 |
+| A23 | Nooby | El equipo puede hacer lo que quiera con Nooby mientras respete su diseño original. | P1 |
+| A24 | Lugar | El Interact2Hack se realiza en el campus de la USFQ, en los lugares mencionados en P13. | P13 |
+| A26 | Mapa | El mapa interactivo se entrega en la entrega final, no en el avance funcional del 3 de diciembre. | T1, P24 |
+| A25 | Libertad creativa | El cliente dio libertad creativa al equipo: las ideas propias del equipo, como la pestaña «Cuida a Nooby» y la cuenta regresiva, entran dentro de esa libertad. | P1 |
+
+## 5. Material entregado por el cliente
 
 | Material | Estado |
 | --- | --- |
 | Brandboard «Señal Neón» v1.0 (colores, tipografía, componentes, app móvil) | Entregado |
 | Logos del Interact2Hack, USFQ Medios Interactivos y NESTLab (versiones blancas) | Entregados dentro del brandboard |
-| Archivos de Nooby | Pendiente |
+| Archivos de Nooby | Entregados (el equipo hizo además una versión en pixel art, dentro de la libertad creativa de P1 y A23) |
 | Lista de retos | Pendiente (P9) |
 | Lista completa de auspiciantes | Pendiente (P16) |
