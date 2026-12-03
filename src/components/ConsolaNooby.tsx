@@ -3,13 +3,10 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { Barras } from '../datos/nooby';
 import { colores, espacio, medida, radio, texto } from '../tema';
+import { dibujos, PixelArt } from './PixelArt';
 
-const cuarto = require('../../assets/nooby/cuarto.png');
-const iconos = {
-  comida: require('../../assets/nooby/icono-comida.png'),
-  diversion: require('../../assets/nooby/icono-diversion.png'),
-  carino: require('../../assets/nooby/icono-carino.png'),
-};
+// Ampliado ×4 sin suavizar (scripts/pixel-art.cjs).
+const cuarto = require('../../assets/nooby/cuarto-nitido.png');
 const nombres: Record<keyof Barras, string> = { comida: 'Comida', diversion: 'Diversión', carino: 'Cariño' };
 
 export type BotonConsola = {
@@ -85,7 +82,7 @@ export function ConsolaNooby({ barras, botones, deshabilitado = false, children 
               accessibilityLabel={`${nombres[campo]}: ${valor} de 100`}
               accessibilityValue={{ min: 0, max: 100, now: valor }}
             >
-              <Image source={iconos[campo]} fadeDuration={0} style={medida.imagenNooby[campo]} />
+              <PixelArt dibujo={dibujos[campo]} pixel={medida.pixelNooby} />
               <View style={estilos.pista}>
                 <View style={[estilos.relleno, { width: `${valor}%` }]} />
               </View>

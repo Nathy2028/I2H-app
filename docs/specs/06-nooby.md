@@ -21,7 +21,7 @@ Todo en `assets/nooby/`, en escala ×4, para que el pixel art se vea nítido sin
 | `banano@4x.png`, `pina@4x.png`, `fresa@4x.png`, `arandano@4x.png` | Las frutas del minijuego, con fondo transparente |
 | `icono-comida@4x.png`, `icono-diversion@4x.png`, `icono-carino@4x.png` | Los íconos pixel de las tres barras (24 × 24, 36 × 32 y 28 × 28). El de cariño también es el corazón de las vidas del minijuego |
 
-En el código se piden sin el `@4x` (`require('…/nooby-sheet.png')`): Metro lee `@4x` como densidad de pantalla y elige ese archivo solo. Por lo mismo, su tamaño en pantalla se fija con `medida.imagenNooby` (los píxeles del archivo); si no, se verían a un cuarto de su tamaño.
+La app no muestra estos PNG directamente, porque `Image` los suaviza al adaptarlos a la pantalla. `node scripts/pixel-art.cjs` los convierte en `pixeles.json` (Nooby, frutas e íconos) y `cuarto-nitido@4x.png`. **Hay que ejecutarlo cada vez que cambie un PNG.**
 
 El sprite sheet original es `Nooby-Sheet.png` de Aseprite: una sola fila de 1740 × 60 sin etiquetas de animación (su JSON no tiene `frameTags`). Por eso las animaciones se definen en `nooby-animaciones.json`. No se usa el sheet original en la app: una imagen de 6960 px de ancho (×4) puede no cargar en algunos Android.
 
@@ -40,12 +40,10 @@ El sprite sheet original es `Nooby-Sheet.png` de Aseprite: una sola fila de 1740
 
 ### Cómo dibujar un cuadro
 
-Un componente `SpriteNooby` en `src/components/` con props `animacion`, `escala?` y `mirandoDerecha?`:
+Un componente `SpriteNooby` en `src/components/` con props `animacion` y `mirandoDerecha?`:
 
-- Un `View` de 240 × 240 (por la escala) con `overflow: 'hidden'`.
-- Dentro, un `Image` con `nooby-sheet@4x.png` en tamaño completo (1440 × 1200) y posición absoluta `left = -x`, `top = -y` del cuadro actual.
+- Un `View` de 240 × 240 con el cuadro actual dibujado por `PixelArt` (`react-native-svg`): cada píxel del dibujo es un rectángulo de 4 puntos con los bordes ajustados a píxeles reales de la pantalla.
 - Un temporizador avanza los cuadros según `msPorCuadro`. Las animaciones que no se repiten avisan al terminar (`alTerminar`) para volver a `idle` o a `triste`.
-- Para que no se suavice, se dibuja a escala 1 (240 × 240) o a la mitad (120 × 120). No se escala a tamaños que no sean múltiplos de 60.
 - No se usan librerías de animación nuevas: `useEffect` con `setInterval` o `requestAnimationFrame` alcanza.
 
 ## Las tres barras
@@ -148,5 +146,6 @@ Decisiones tomadas con el equipo al implementar (diciembre de 2026):
 - **Nombres:** se sigue esta spec («Acariciar», barra `carino`); DESIGN.md se actualizó para decir lo mismo.
 - **Corazones de las vidas:** se usa `icono-carino@4x.png`; el que se pierde parpadea y queda con opacidad `medida.apagado`.
 - **Estado con símbolo:** el texto de abajo lleva ✓, ! o ✕ delante, como pide AGENTS.md («los estados se dicen con texto y símbolo»).
+- **Nitidez (2 de diciembre de 2026):** mostrar los PNG `@4x` «a escala 1» no evitaba el suavizado, porque el teléfono tiene de 2 a 3,5 píxeles reales por punto y amplía la imagen mezclando colores. Por eso se dibujan con `PixelArt`. Comprobado en un emulador Android de densidad 2,625; falta verlo en un iPhone.
 - **Abierto:** DESIGN.md, sección 5, pide que Nooby mida al menos 96 de alto; en la consola, a escala 1, el gato mide unos 72 (el cuadro de 240 tiene aire alrededor). Se dejó así para no escalar a un tamaño que no sea múltiplo; si el equipo lo quiere más grande, habría que cambiar el sheet.
 - **Abierto:** el huevo mide 320 de ancho; en teléfonos de menos de 352 de ancho se corta por los lados.

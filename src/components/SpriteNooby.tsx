@@ -1,21 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Image, View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import datos from '../../assets/nooby/nooby-animaciones.json';
-
-const hoja = require('../../assets/nooby/nooby-sheet.png');
+import { medida } from '../tema';
+import { cuadrosNooby, PixelArt } from './PixelArt';
 
 export type Animacion = keyof typeof datos.animaciones;
 type Definicion = { cuadros: number[]; msPorCuadro: number; repetir: boolean };
 
-// Medidas del sheet en cuadrícula, tomadas del JSON: 6 columnas de cuadros de 240.
-const CUADRO = datos.cuadro;
-const ANCHO_HOJA = CUADRO * datos.columnas;
-const ALTO_HOJA = CUADRO * Math.ceil(datos.totalCuadros / datos.columnas);
-
 type Props = {
   animacion: Animacion;
-  /** 1 (240 × 240) o 0,5 (120 × 120): así el pixel art no se suaviza. */
-  escala?: 1 | 0.5;
   /** El dibujo de caminarLado mira a la izquierda; con esto se voltea. */
   mirandoDerecha?: boolean;
   /** Solo para animaciones que no se repiten (comer, feliz). */
@@ -26,7 +19,7 @@ type Props = {
   quieto?: boolean;
 };
 
-export function SpriteNooby({ animacion, escala = 1, mirandoDerecha = false, alTerminar, veces = 1, quieto = false }: Props) {
+export function SpriteNooby({ animacion, mirandoDerecha = false, alTerminar, veces = 1, quieto = false }: Props) {
   const def: Definicion = datos.animaciones[animacion];
   const [paso, setPaso] = useState({ animacion, n: 0 });
   const terminar = useRef(alTerminar);
@@ -58,32 +51,18 @@ export function SpriteNooby({ animacion, escala = 1, mirandoDerecha = false, alT
   // Si la animación acaba de cambiar, todavía no corrió el efecto: se muestra su primer cuadro.
   const n = paso.animacion === animacion ? paso.n : 0;
   const cuadro = def.cuadros[n % def.cuadros.length];
-  const x = (cuadro % datos.columnas) * CUADRO;
-  const y = Math.floor(cuadro / datos.columnas) * CUADRO;
-  const lado = CUADRO * escala;
 
   return (
     <View
       style={{
-        width: lado,
-        height: lado,
-        overflow: 'hidden',
+        width: datos.cuadro,
+        height: datos.cuadro,
         // Siempre un arreglo: si pasa de arreglo a undefined, Fabric recibe null y falla.
         transform: [{ scaleX: mirandoDerecha ? -1 : 1 }],
       }}
       pointerEvents="none"
     >
-      <Image
-        source={hoja}
-        fadeDuration={0}
-        style={{
-          position: 'absolute',
-          width: ANCHO_HOJA * escala,
-          height: ALTO_HOJA * escala,
-          left: -x * escala,
-          top: -y * escala,
-        }}
-      />
+      <PixelArt dibujo={cuadrosNooby[cuadro]} pixel={medida.pixelNooby} />
     </View>
   );
 }

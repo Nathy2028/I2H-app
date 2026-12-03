@@ -1,7 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { PixelRatio, StyleSheet, Text, View } from 'react-native';
 import { colores, espacio, medida, radio, texto } from '../tema';
 import { Boton } from './Boton';
+import { dibujos, PixelArt } from './PixelArt';
 
 type Props = { tipo: 'cargando' | 'vacio' | 'error'; mensaje: string; accion?: () => void };
 
@@ -47,19 +48,24 @@ export function BarraCarga() {
   );
 }
 
-// Nooby del equipo, sin modificar. ponytail: RN no permite escalar sin suavizado; aquí siempre se reduce, así que casi no se nota.
+// Nooby del equipo, sin modificar. Cada píxel del dibujo mide un número entero de píxeles de la pantalla.
 export function Nooby({ tamano }: { tamano: number }) {
+  const densidad = PixelRatio.get();
+  const pixel = Math.floor((tamano / dibujos.nooby.alto) * densidad) / densidad;
   return (
-    <Image
-      source={require('../../assets/nooby-pixel.png')}
-      style={{ width: tamano, height: tamano }}
-      resizeMode="contain"
+    <View
+      style={[estilos.nooby, { width: tamano, height: tamano }]}
+      accessible
+      accessibilityRole="image"
       accessibilityLabel="Nooby"
-    />
+    >
+      <PixelArt dibujo={dibujos.nooby} pixel={pixel} />
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
+  nooby: { alignItems: 'center', justifyContent: 'center' },
   caja: {
     alignItems: 'center',
     gap: espacio.m,

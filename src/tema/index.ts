@@ -84,17 +84,7 @@ export const medida = {
   barraNoobyAncho: 36,
   barraNoobyAlto: 8,
   fruta: 32, // caja de cada fruta del minijuego; la imagen va abajo y al centro, a su tamaño
-  // Tamaño de las imágenes @4x de assets/nooby/, en píxeles del archivo: se dibujan así, a escala 1.
-  // (Metro lee «@4x» como densidad y sin esto las mostraría a un cuarto de su tamaño.)
-  imagenNooby: {
-    comida: { width: 24, height: 24 },
-    diversion: { width: 36, height: 32 },
-    carino: { width: 28, height: 28 },
-    arandano: { width: 24, height: 24 },
-    pina: { width: 20, height: 32 },
-    banano: { width: 28, height: 24 },
-    fresa: { width: 24, height: 24 },
-  },
+  pixelNooby: 4, // cada píxel del dibujo de Nooby, las frutas y los íconos mide 4 puntos
   apagado: 0.3, // opacidad de un corazón perdido en el minijuego
   // Dónde está el dibujo de Nooby dentro de su cuadro de 240 (medido en nooby-sheet@4x.png).
   noobyDibujo: {

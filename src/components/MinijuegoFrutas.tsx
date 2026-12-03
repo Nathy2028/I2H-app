@@ -1,20 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SUBE_POR_FRUTA } from '../datos/nooby';
 import { colores, espacio, medida, texto } from '../tema';
 import { ARRIBA_NOOBY } from './CuartoNooby';
+import { dibujos, PixelArt } from './PixelArt';
 import { SpriteNooby } from './SpriteNooby';
 
 // Minijuego «atrapa las frutas» (spec 06).
-const frutas = {
-  arandano: require('../../assets/nooby/arandano.png'),
-  pina: require('../../assets/nooby/pina.png'),
-  banano: require('../../assets/nooby/banano.png'),
-  fresa: require('../../assets/nooby/fresa.png'),
-};
-type TipoFruta = keyof typeof frutas;
-const TIPOS = Object.keys(frutas) as TipoFruta[];
-const corazon = require('../../assets/nooby/icono-carino.png');
+const TIPOS = ['arandano', 'pina', 'banano', 'fresa'] as const;
+type TipoFruta = (typeof TIPOS)[number];
 
 const VIDAS = 3;
 const NOOBY_PX_POR_SEGUNDO = 120;
@@ -175,7 +169,7 @@ export function MinijuegoFrutas({ juego }: { juego: Juego }) {
 
       {juego.frutas.map((f) => (
         <View key={f.id} style={[estilos.fruta, { left: f.x, top: f.y }]}>
-          <Image source={frutas[f.tipo]} fadeDuration={0} style={medida.imagenNooby[f.tipo]} />
+          <PixelArt dibujo={dibujos[f.tipo]} pixel={medida.pixelNooby} />
         </View>
       ))}
 
@@ -211,7 +205,9 @@ export function MinijuegoFrutas({ juego }: { juego: Juego }) {
               opacidad = encendido ? 1 : medida.apagado;
             }
             return (
-              <Image key={i} source={corazon} fadeDuration={0} style={[medida.imagenNooby.carino, { opacity: opacidad }]} />
+              <View key={i} style={{ opacity: opacidad }}>
+                <PixelArt dibujo={dibujos.carino} pixel={medida.pixelNooby} />
+              </View>
             );
           })}
         </View>
