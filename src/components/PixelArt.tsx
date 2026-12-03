@@ -6,10 +6,11 @@ import pixeles from '../../assets/nooby/pixeles.json';
 // `Image` siempre suaviza al escalar y embarra el pixel art. Aquí cada píxel del dibujo es un rectángulo cuyos
 // bordes caen justo en un píxel real de la pantalla: no hay nada que suavizar, en ninguna densidad.
 // Los datos salen de los PNG originales con scripts/pixel-art.cjs.
-type Dibujo = { ancho: number; alto: number; capas: [string, number[]][] };
+export type Dibujo = { ancho: number; alto: number; capas: [string, number[]][] };
 
 export const dibujos = pixeles.dibujos as unknown as Record<keyof typeof pixeles.dibujos, Dibujo>;
-export const cuadrosNooby = pixeles.cuadros as unknown as Dibujo[];
+/** Cuadros de nooby-final@2x.png, por su nombre en nooby-final.json («Nooby final #idle 0.aseprite»). */
+export const cuadrosNooby = pixeles.cuadros as unknown as Record<string, Dibujo>;
 
 /** `pixel`: puntos que mide cada píxel del dibujo. */
 export const PixelArt = memo(function PixelArt({ dibujo, pixel }: { dibujo: Dibujo; pixel: number }) {

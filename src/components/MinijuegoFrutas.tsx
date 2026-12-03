@@ -2,11 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SUBE_POR_FRUTA } from '../datos/nooby';
 import { colores, espacio, medida, texto } from '../tema';
-import { ARRIBA_NOOBY } from './CuartoNooby';
 import { dibujos, PixelArt } from './PixelArt';
-import { SpriteNooby } from './SpriteNooby';
+import { arribaDe, cajas, SpriteNooby } from './SpriteNooby';
 
-// Minijuego «atrapa las frutas» (spec 06).
+// Minijuego «atrapa las frutas» (spec 06). Las frutas salen del mismo sheet de Nooby.
 const TIPOS = ['arandano', 'pina', 'banano', 'fresa'] as const;
 type TipoFruta = (typeof TIPOS)[number];
 
@@ -22,11 +21,14 @@ const MS_UN_PARPADEO = 150;
 const MS_RESULTADO = 2000;
 const MS_MAXIMO_POR_PASO = 50;
 
-const d = medida.noobyDibujo;
-// En el juego, Nooby (borde izquierdo de su dibujo) va de pared a pared.
+// En el juego, x es el borde izquierdo del dibujo de Nooby (no del cuadro), que va de pared a pared.
+// La colisión usa el ancho del dibujo.
+const gato = cajas.bocaAbierta;
+const ANCHO_GATO = gato.derecha - gato.izquierda;
+const ARRIBA_NOOBY = arribaDe('bocaAbierta');
 const MIN = 0;
-const MAX = medida.cuarto - d.ancho;
-const BOCA = ARRIBA_NOOBY + d.boca;
+const MAX = medida.cuarto - ANCHO_GATO;
+const BOCA = ARRIBA_NOOBY + medida.bocaNooby;
 const PISO = medida.alfombra;
 const BORDE_BOCA = espacio.xs; // la fruta entra si su centro cae sobre el gato, sin contar este borde
 
@@ -47,7 +49,7 @@ type Juego = {
 export const nuevoJuego = (): Juego => ({
   fin: false,
   reloj: 0,
-  x: (medida.cuarto - d.ancho) / 2,
+  x: (medida.cuarto - ANCHO_GATO) / 2,
   frutas: [],
   atrapadas: 0,
   vidas: VIDAS,
@@ -80,7 +82,7 @@ export function avanzar(j: Juego, dt: number, direccion: number) {
     if (!f.pasoBoca && abajo >= BOCA) {
       f.pasoBoca = true;
       const centro = f.x + medida.fruta / 2;
-      if (centro >= j.x + BORDE_BOCA && centro <= j.x + d.ancho - BORDE_BOCA) {
+      if (centro >= j.x + BORDE_BOCA && centro <= j.x + ANCHO_GATO - BORDE_BOCA) {
         j.atrapadas += 1;
         j.masUno.push({ id: f.id, x: j.x, t: j.reloj });
         continue;
@@ -163,7 +165,7 @@ export function MinijuegoFrutas({ juego }: { juego: Juego }) {
   const perdidaEn = (i: number) => juego.perdidas[VIDAS - 1 - i];
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <View style={{ position: 'absolute', left: juego.x - d.izquierda, top: ARRIBA_NOOBY }}>
+      <View style={{ position: 'absolute', left: juego.x - gato.izquierda, top: ARRIBA_NOOBY }}>
         <SpriteNooby animacion="bocaAbierta" />
       </View>
 
@@ -206,7 +208,7 @@ export function MinijuegoFrutas({ juego }: { juego: Juego }) {
             }
             return (
               <View key={i} style={{ opacity: opacidad }}>
-                <PixelArt dibujo={dibujos.carino} pixel={medida.pixelNooby} />
+                <PixelArt dibujo={dibujos.carino} pixel={medida.pixelIcono} />
               </View>
             );
           })}
@@ -237,7 +239,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
-  masUno: { ...texto.pixel, position: 'absolute', width: medida.noobyDibujo.ancho, textAlign: 'center', color: colores.texto },
+  masUno: { ...texto.pixel, position: 'absolute', width: ANCHO_GATO, textAlign: 'center', color: colores.texto },
   marcador: {
     position: 'absolute',
     top: espacio.s,
