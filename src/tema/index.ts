@@ -75,7 +75,7 @@ export const medida = {
   menuAdmin: 240, // ancho del menú lateral del panel de admin
   interruptor: 48, // ancho de la pista del interruptor (sí/no)
   anchoMenuLateral: 768, // desde este ancho, el menú del panel va a la izquierda; antes, arriba
-  // Consola de Nooby (spec 06). El cuarto y cada cuadro del sprite miden 240: se dibujan a escala 1.
+  // Consola de Nooby (spec 06). El cuarto (240) y cada cuadro del sprite (130 × 120) se dibujan a escala 1 de los @2x.
   cuarto: 240,
   huevoAncho: 320,
   huevoAlto: 500,
@@ -83,17 +83,12 @@ export const medida = {
   botonNooby: 52, // botones circulares de la consola (mínimo 48)
   barraNoobyAncho: 36,
   barraNoobyAlto: 8,
-  fruta: 32, // caja de cada fruta del minijuego; la imagen va abajo y al centro, a su tamaño
-  pixelNooby: 4, // cada píxel del dibujo de Nooby, las frutas y los íconos mide 4 puntos
+  fruta: 32, // caja de cada fruta del minijuego; el dibujo va abajo y al centro, a su tamaño
+  pixelNooby: 2, // cada píxel del dibujo de Nooby y las frutas mide 2 puntos: escala 1 de nooby-final@2x.png
+  pixelIcono: 4, // cada píxel de los íconos de diversión y cariño mide 4 puntos (icono-*@4x.png)
   apagado: 0.3, // opacidad de un corazón perdido en el minijuego
-  // Dónde está el dibujo de Nooby dentro de su cuadro de 240 (medido en nooby-sheet@4x.png).
-  noobyDibujo: {
-    izquierda: 80, // borde izquierdo del gato en el cuadro
-    ancho: 60, // ancho del gato parado
-    cola: 40, // lo que suma la cola al caminar de lado (el cuadro llega a 100 de ancho)
-    giro: 16, // corrimiento al mirar a la derecha, para que el cuerpo no salte al voltearse
-    patas: 152, // fila de las patas en el cuadro
-    boca: 118, // fila de la boca en el cuadro bocaAbierta
-  },
-  alfombra: 200, // altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas
+  // Fila de la boca abierta en el cuadro «nooby minijuego» de 130 × 120 (medida en nooby-final@2x.png).
+  // El resto de medidas del dibujo (ancho, patas) se calculan de los cuadros en SpriteNooby.
+  bocaNooby: 72,
+  alfombra: 208, // altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas
 } as const;

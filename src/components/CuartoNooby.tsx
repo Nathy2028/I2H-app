@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { EstadoNooby } from '../datos/nooby';
 import { medida } from '../tema';
-import { SpriteNooby, type Animacion } from './SpriteNooby';
+import { arribaDe, cajas, cuadroNooby, SpriteNooby, type Animacion } from './SpriteNooby';
 
 export type AccionNooby = 'comer' | 'feliz';
 
@@ -11,16 +11,18 @@ const PAUSA_MIN_MS = 4000;
 const PAUSA_MAX_MS = 8000;
 const DORMIR_MS = 30000;
 
-const d = medida.noobyDibujo;
-// Nooby se ubica por el borde izquierdo de su dibujo. No sale del cuarto, contando la cola:
-// mirando a la izquierda la cola queda a la derecha; mirando a la derecha (volteado), a la izquierda.
-const COLA_VOLTEADA = medida.cuarto - d.izquierda - d.ancho - d.cola; // borde izquierdo del dibujo volteado
-const MIN = d.izquierda + d.giro - COLA_VOLTEADA;
-const MAX = medida.cuarto - d.ancho - d.cola;
-const CENTRO = (medida.cuarto - d.ancho) / 2;
-const DISTANCIA_MINIMA = d.ancho / 2;
-// Patas sobre la alfombra.
-export const ARRIBA_NOOBY = medida.alfombra - d.patas;
+// x es el borde izquierdo del cuadro (130 × 120) en el cuarto. Los límites usan el ancho del dibujo, no el del
+// cuadro: juntando todas las animaciones (la cola al caminar, el corazón de feliz), el dibujo no sale del cuarto.
+const todas = Object.values(cajas);
+const MIN = -Math.min(...todas.map((c) => c.izquierda));
+const MAX = medida.cuarto - Math.max(...todas.map((c) => c.derecha));
+const parado = cajas.idle;
+const CENTRO = (medida.cuarto - (parado.derecha - parado.izquierda)) / 2 - parado.izquierda;
+const DISTANCIA_MINIMA = (parado.derecha - parado.izquierda) / 2;
+// Al voltear caminarLado (mirando a la derecha), el cuadro se refleja sobre su centro. Este corrimiento deja el
+// dibujo volteado en el mismo lugar que el sin voltear, para que no salte ni salga del cuarto.
+const caminar = cajas.caminarLado;
+const GIRO = caminar.izquierda - (cuadroNooby.ancho - caminar.derecha);
 
 type Props = {
   estado: EstadoNooby;
@@ -104,10 +106,10 @@ export function CuartoNooby({ estado, accion, alTerminarAccion, ultimoToque, act
   else if (destino !== null) animacion = 'caminarLado';
 
   const volteado = animacion === 'caminarLado' && mirandoDerecha;
-  const izquierda = x - d.izquierda - (volteado ? d.giro : 0);
+  const izquierda = x + (volteado ? GIRO : 0);
 
   return (
-    <View style={{ position: 'absolute', left: izquierda, top: ARRIBA_NOOBY }} pointerEvents="none">
+    <View style={{ position: 'absolute', left: izquierda, top: arribaDe(animacion) }} pointerEvents="none">
       <SpriteNooby
         animacion={animacion}
         mirandoDerecha={volteado}

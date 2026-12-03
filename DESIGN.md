@@ -162,8 +162,8 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 
 ### `ConsolaNooby`
 - Props: `barras` (`comida`, `diversion`, `carino`, de 0 a 100), `botones` (los tres, con etiqueta y acción según el modo), `deshabilitado?` y, como contenido, lo que pasa dentro del cuarto (Nooby o el minijuego). Spec 06.
-- Huevo en `tinta` con borde 3 `primario` y brillo morado (`medida.huevoAncho` × `medida.huevoAlto`); dentro, el cuarto pixel (`assets/nooby/cuarto@4x.png`, de `medida.cuarto`) con borde 3 `primario` y Nooby encima, del sprite sheet del equipo sin modificar.
-- Encima del cuarto, una fila con las tres barras (comida, diversión y cariño): cada una con su ícono pixel a la izquierda (`icono-comida`, `icono-diversion`, `icono-carino`, a su tamaño), pista con borde `texto` y relleno `texto`. Cada barra tiene `accessibilityRole="progressbar"` y `accessibilityLabel` con su valor: «Comida: 60 de 100».
+- Huevo en `tinta` con borde 3 `primario` y brillo morado (`medida.huevoAncho` × `medida.huevoAlto`); dentro, el cuarto pixel (`assets/nooby/cuarto@2x.png`, de `medida.cuarto`) con borde 3 `primario` y Nooby encima, del sprite sheet del equipo sin modificar (`assets/nooby/nooby-final@2x.png`), a escala 1 de los `@2x` y sin suavizar.
+- Encima del cuarto, una fila con las tres barras (comida, diversión y cariño): cada una con su ícono pixel a la izquierda (la fresa del sprite sheet para comida, `icono-diversion` e `icono-carino`, a su tamaño), pista con borde `texto` y relleno `texto`. Cada barra tiene `accessibilityRole="progressbar"` y `accessibilityLabel` con su valor: «Comida: 60 de 100».
 - Tres botones circulares de `medida.botonNooby` (52): Comer, Jugar y Acariciar, con su etiqueta en `texto.pixel` (COMER, JUGAR, CARIÑO; en el minijuego, ◀, SALIR y ▶) y `accessibilityLabel` completo («Darle de comer a Nooby», «Acariciar a Nooby», «Mover a Nooby a la izquierda»).
 - El estado de Nooby también se dice con texto y símbolo debajo de la consola: «✓ Nooby está feliz.», «! Nooby tiene hambre.», «✕ Nooby se fue. Cuídalo mejor la próxima vez.»
 

@@ -1,0 +1,256 @@
+{ "frames": {
+   "Nooby final #idle 0.aseprite": {
+    "frame": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #idle 1.aseprite": {
+    "frame": { "x": 65, "y": 0, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #idle 2.aseprite": {
+    "frame": { "x": 130, "y": 0, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #idle 3.aseprite": {
+    "frame": { "x": 195, "y": 0, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #idle 4.aseprite": {
+    "frame": { "x": 260, "y": 0, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #idle 5.aseprite": {
+    "frame": { "x": 325, "y": 0, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #zzz 0.aseprite": {
+    "frame": { "x": 0, "y": 60, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #zzz 1.aseprite": {
+    "frame": { "x": 65, "y": 60, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Caminar de lado 0.aseprite": {
+    "frame": { "x": 0, "y": 120, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Caminar de lado 1.aseprite": {
+    "frame": { "x": 65, "y": 120, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Caminar de lado 2.aseprite": {
+    "frame": { "x": 130, "y": 120, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Caminar de lado 3.aseprite": {
+    "frame": { "x": 195, "y": 120, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Feli 0.aseprite": {
+    "frame": { "x": 0, "y": 180, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Feli 1.aseprite": {
+    "frame": { "x": 65, "y": 180, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Feli 2.aseprite": {
+    "frame": { "x": 130, "y": 180, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #tite 0.aseprite": {
+    "frame": { "x": 0, "y": 240, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #tite 1.aseprite": {
+    "frame": { "x": 65, "y": 240, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #tite 2.aseprite": {
+    "frame": { "x": 130, "y": 240, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #comer 0.aseprite": {
+    "frame": { "x": 0, "y": 300, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #comer 1.aseprite": {
+    "frame": { "x": 65, "y": 300, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #comer 2.aseprite": {
+    "frame": { "x": 130, "y": 300, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #comer 3.aseprite": {
+    "frame": { "x": 195, "y": 300, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #Nooby muerto.aseprite": {
+    "frame": { "x": 0, "y": 360, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #nooby minijuego.aseprite": {
+    "frame": { "x": 0, "y": 420, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #banano.aseprite": {
+    "frame": { "x": 0, "y": 480, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #blueberry.aseprite": {
+    "frame": { "x": 0, "y": 540, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #fresa.aseprite": {
+    "frame": { "x": 0, "y": 600, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   },
+   "Nooby final #pina.aseprite": {
+    "frame": { "x": 0, "y": 660, "w": 65, "h": 60 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
+    "sourceSize": { "w": 65, "h": 60 },
+    "duration": 200
+   }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.6-x64",
+  "image": "Nooby final.png",
+  "format": "RGBA8888",
+  "size": { "w": 512, "h": 1024 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "idle", "from": 1, "to": 6, "direction": "forward", "color": "#000000ff" },
+   { "name": "zzz", "from": 7, "to": 8, "direction": "forward", "color": "#d186dfff" },
+   { "name": "Caminar de lado", "from": 9, "to": 12, "direction": "forward", "color": "#57b9f2ff" },
+   { "name": "Feli", "from": 13, "to": 15, "direction": "forward", "color": "#fe5b59ff" },
+   { "name": "tite", "from": 16, "to": 18, "direction": "forward", "color": "#f7a547ff" },
+   { "name": "comer", "from": 19, "to": 22, "direction": "forward", "color": "#a5a5a7ff" },
+   { "name": "Nooby muerto", "from": 23, "to": 23, "direction": "forward", "color": "#6acd5bff" },
+   { "name": "nooby minijuego", "from": 24, "to": 24, "direction": "forward", "color": "#f3ce52ff" },
+   { "name": "banano", "from": 25, "to": 25, "direction": "forward", "color": "#000000ff" },
+   { "name": "blueberry", "from": 26, "to": 26, "direction": "forward", "color": "#5711f2ff" },
+   { "name": "fresa", "from": 27, "to": 27, "direction": "forward", "color": "#fe0c59ff" },
+   { "name": "pina", "from": 28, "to": 28, "direction": "forward", "color": "#000000ff" }
+  ],
+  "layers": [
+   { "name": "Cuerpo", "opacity": 255, "blendMode": "normal" },
+   { "name": "Cabeza NOOBIE", "opacity": 255, "blendMode": "normal" },
+   { "name": "Layer 1", "opacity": 255, "blendMode": "normal" }
+  ],
+  "slices": [
+  ]
+ }
+}

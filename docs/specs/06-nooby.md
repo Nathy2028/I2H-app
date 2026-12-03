@@ -11,40 +11,43 @@ La pestaña Nooby es un Tamagotchi dentro de una consola en forma de huevo. Noob
 
 ## Recursos (ya están en el repo)
 
-Todo en `assets/nooby/`, en escala ×4, para que el pixel art se vea nítido sin escalar en el teléfono:
+Todo en `assets/nooby/`. Nooby, las frutas y el cuarto vienen en escala ×2 (`@2x`) y se dibujan a escala 1 de esos archivos: un píxel del `@2x` mide 1 punto. Así el cuarto mide 240 y cada cuadro de Nooby, 130 × 120.
 
 | Archivo | Qué es |
 | --- | --- |
-| `nooby-sheet@4x.png` | Las 29 animaciones de Nooby. Cuadrícula de **6 columnas**, cada cuadro de **240 × 240** (60 × 60 original × 4). El cuadro `i` está en `x = (i % 6) × 240`, `y = floor(i / 6) × 240` |
-| `nooby-animaciones.json` | Qué cuadros forman cada animación y cuánto dura cada cuadro (tabla de abajo) |
-| `cuarto@4x.png` | El fondo del cuarto, 240 × 240 |
-| `banano@4x.png`, `pina@4x.png`, `fresa@4x.png`, `arandano@4x.png` | Las frutas del minijuego, con fondo transparente |
-| `icono-comida@4x.png`, `icono-diversion@4x.png`, `icono-carino@4x.png` | Los íconos pixel de las tres barras (24 × 24, 36 × 32 y 28 × 28). El de cariño también es el corazón de las vidas del minijuego |
+| `nooby-final.png` | Sprite sheet exportado de Aseprite (390 × 720). Cada cuadro mide **65 × 60** |
+| `nooby-final@2x.png` | El mismo sheet al doble (780 × 1440). Cada cuadro mide **130 × 120**. Es el que se usa |
+| `nooby-final.json` | Datos del sheet: posición (`frame`, en el sheet original) y duración (`duration`, en ms) de cada cuadro, por su nombre |
+| `cuarto.png` / `cuarto@2x.png` | El fondo del cuarto (120 × 120 y 240 × 240). Se usa el `@2x` |
+| `icono-diversion@4x.png`, `icono-carino@4x.png` | Los íconos pixel de diversión y cariño (36 × 32 y 28 × 28). El de cariño también es el corazón de las vidas del minijuego |
 
-La app no muestra estos PNG directamente, porque `Image` los suaviza al adaptarlos a la pantalla. `node scripts/pixel-art.cjs` los convierte en `pixeles.json` (Nooby, frutas e íconos) y `cuarto-nitido@4x.png`. **Hay que ejecutarlo cada vez que cambie un PNG.**
+El sheet también trae las frutas del minijuego (`banano`, `blueberry`, `fresa` y `pina`); la fresa es además el ícono de la barra de comida.
 
-El sprite sheet original es `Nooby-Sheet.png` de Aseprite: una sola fila de 1740 × 60 sin etiquetas de animación (su JSON no tiene `frameTags`). Por eso las animaciones se definen en `nooby-animaciones.json`. No se usa el sheet original en la app: una imagen de 6960 px de ancho (×4) puede no cargar en algunos Android.
+La app no muestra estos PNG con `Image`, porque `Image` los suaviza al adaptarlos a la pantalla (en iOS, React Native fija el filtro en `kCAFilterTrilinear`). `node scripts/pixel-art.cjs` los convierte en `pixeles.json` (cuadros de Nooby, frutas e íconos) y en `cuarto-nitido@4x.png` (`cuarto@2x.png` ampliado ×4 sin suavizar). **Hay que ejecutarlo cada vez que cambie un PNG o el JSON.** El script toma la posición de cada cuadro del campo `frame` y la multiplica por 2 para leerlo del `@2x`, y comprueba que cada bloque de 2 × 2 sea de un solo color.
 
 ### Animaciones
 
-| Nombre | Cuadros | ms por cuadro | Se repite | Cuándo se usa |
-| --- | --- | --- | --- | --- |
-| `idle` | 0–6 | 150 | Sí | Estado normal, parado |
-| `dormir` | 7–8 | 600 | Sí | Nooby se duerme (zzz) si pasan 30 segundos sin que nadie toque un botón |
-| `caminarLado` | 13–16 | 120 | Sí | De vez en cuando pasea por el cuarto, para que se vea vivo. El dibujo mira a la **izquierda**; para ir a la derecha se voltea horizontalmente (`transform: [{ scaleX: -1 }]`) |
-| `comer` | 23–26 | 180 | No | Al tocar «Comer» |
-| `feliz` | 17–19 | 150 | No (se reproduce 2 veces) | Al tocar «Acariciar»: Nooby con el corazoncito |
-| `triste` | 20–22 | 200 | Sí | Reemplaza a `idle` cuando está triste |
-| `muerto` | 27 | — | Sí | Cuando muere |
-| `bocaAbierta` | 28 | — | Sí | En el minijuego: es la pose de Nooby mientras juega, con la boca abierta para atrapar las frutas |
+Cada animación se arma con los **nombres** de los cuadros de `nooby-final.json` («Nooby final #idle 0.aseprite», «#idle 1»…), en el orden de su número. No se usan `from`/`to` de `frameTags`, porque esos números están corridos en uno. Cada cuadro dura su `duration` del JSON. Los cuadros que venían de Aseprite con 100 ms (`idle`, `zzz`, `Nooby muerto`, `nooby minijuego` y las frutas) se cambiaron a mano a 200 en `nooby-final.json`, para que Nooby no se mueva tan rápido sin volver a exportar. Si se vuelve a exportar el sheet, hay que poner 200 en Aseprite.
+
+| Nombre | Etiqueta en Aseprite | Cuadros | ms por cuadro | Se repite | Cuándo se usa |
+| --- | --- | --- | --- | --- | --- |
+| `idle` | `idle` | 0–5 | 200 | Sí | Estado normal, parado |
+| `dormir` | `zzz` | 0–1 | 200 | Sí | Nooby se duerme (zzz) si pasan 30 segundos sin que nadie toque un botón |
+| `caminarLado` | `Caminar de lado` | 0–3 | 200 | Sí | De vez en cuando pasea por el cuarto, para que se vea vivo. El dibujo mira a la **izquierda**; para ir a la derecha se voltea horizontalmente (`transform: [{ scaleX: -1 }]`) |
+| `comer` | `comer` | 0–3 | 200 | No | Al tocar «Comer» |
+| `feliz` | `Feli` | 0–2 | 200 | No (se reproduce 2 veces) | Al tocar «Acariciar»: Nooby con el corazoncito |
+| `triste` | `tite` | 0–2 | 200 | Sí | Reemplaza a `idle` cuando está triste |
+| `muerto` | `Nooby muerto` | 1 cuadro | — | Sí | Cuando muere |
+| `bocaAbierta` | `nooby minijuego` | 1 cuadro | — | Sí | En el minijuego: es la pose de Nooby mientras juega, con la boca abierta para atrapar las frutas |
 
 ### Cómo dibujar un cuadro
 
 Un componente `SpriteNooby` en `src/components/` con props `animacion` y `mirandoDerecha?`:
 
-- Un `View` de 240 × 240 con el cuadro actual dibujado por `PixelArt` (`react-native-svg`): cada píxel del dibujo es un rectángulo de 4 puntos con los bordes ajustados a píxeles reales de la pantalla.
-- Un temporizador avanza los cuadros según `msPorCuadro`. Las animaciones que no se repiten avisan al terminar (`alTerminar`) para volver a `idle` o a `triste`.
-- No se usan librerías de animación nuevas: `useEffect` con `setInterval` o `requestAnimationFrame` alcanza.
+- Un `View` de 130 × 120 con el cuadro actual dibujado por `PixelArt` (`react-native-svg`): cada píxel del dibujo original es un rectángulo de 2 puntos (`medida.pixelNooby`) con los bordes ajustados a píxeles reales de la pantalla.
+- Un temporizador avanza los cuadros según la `duration` de cada uno. Las animaciones que no se repiten avisan al terminar (`alTerminar`) para volver a `idle` o a `triste`.
+- No se usan librerías de animación nuevas: `useEffect` con `setTimeout` o `requestAnimationFrame` alcanza.
+- `SpriteNooby` calcula de los cuadros dónde está el dibujo dentro del cuadro (borde izquierdo, borde derecho y fila de abajo) para cada animación. Con eso se apoyan las patas en la alfombra y se calculan los límites y la colisión.
 
 ## Las tres barras
 
@@ -78,8 +81,7 @@ Valores en `src/datos/nooby.ts`, como constantes fáciles de cambiar:
 - Nooby empieza parado en el centro del piso con `idle`.
 - De vez en cuando, para que se vea vivo: cada 4 a 8 segundos (al azar) elige un punto del piso, a la izquierda o a la derecha, y camina hasta allí con `caminarLado`, mirando hacia donde va, a unos 40 px por segundo. Al llegar, vuelve a `idle`.
 - **Dormir:** si pasan 30 segundos sin que se toque ningún botón, Nooby deja de caminar y reproduce `dormir`. Al tocar cualquier botón se despierta y hace lo que pide el botón. Dormir no cambia las barras.
-- Los cuadros 9–12 del sheet («caminar de frente») no se usan.
-- No sale del piso: los límites horizontales son el ancho del cuarto menos el ancho de Nooby.
+- No sale del piso: los límites horizontales usan el ancho del **dibujo**, no el del cuadro de 130. Se juntan los dibujos de todas las animaciones del cuarto (la cola al caminar, el corazón de `feliz`), así no sale del cuarto en ninguna pose ni mirando a ningún lado.
 - Mientras come o está feliz, se queda quieto.
 
 ## Botones de la consola
@@ -98,10 +100,10 @@ Las etiquetas debajo de cada botón cambian según el modo (COMER / JUGAR / CARI
 
 Se juega dentro de la pantalla de la consola, sobre el mismo cuarto.
 
-- Nooby está abajo, en el piso, con `bocaAbierta` durante toda la partida, y se desliza a la izquierda o a la derecha con los botones (unos 120 px por segundo).
-- Desde arriba caen frutas al azar: **arándano, piña, banano y fresa**. Todas valen 1.
+- Nooby está abajo, en el piso, con `bocaAbierta` durante toda la partida, y se desliza a la izquierda o a la derecha con los botones (unos 120 px por segundo), de pared a pared según el ancho de su dibujo (60).
+- Desde arriba caen frutas al azar: **arándano (`blueberry` en el sheet), piña, banano y fresa**, tomadas del sheet de Nooby y recortadas a su dibujo. Todas valen 1.
 - Sale una fruta nueva cada 1,2 segundos, en una posición horizontal al azar. Caen a 60 px por segundo, y cada 5 frutas atrapadas caen un 10 % más rápido.
-- **Atrapar:** si la fruta llega a la boca de Nooby, desaparece, suma 1 y aparece un «+1» en `texto.pixel` que sube y se desvanece sobre Nooby.
+- **Atrapar:** si la fruta llega a la boca de Nooby (el centro de la fruta cae sobre el ancho del dibujo del gato), desaparece, suma 1 y aparece un «+1» en `texto.pixel` que sube y se desvanece sobre Nooby.
 - **Perder una vida:** si la fruta llega al piso sin que Nooby la atrape, se pierde una vida y uno de los corazones de arriba parpadea y se apaga.
 - **Vidas:** 3, dibujadas arriba como tres corazones pixel. El marcador de frutas va al lado, en Press Start 2P.
 - **Fin:** al perder las 3 vidas (o al tocar «Salir»), aparece «FIN · [n] frutas» y «+[n × 5] diversión» durante 2 segundos. La diversión sube `n × SUBE_POR_FRUTA` (sin pasar de 100), se guarda y se vuelve al cuarto.
@@ -110,7 +112,7 @@ Se juega dentro de la pantalla de la consola, sobre el mismo cuarto.
 ## Pantalla
 
 - `EncabezadoPantalla` con la etiqueta «Tu mascota» y el título «Cuida a Nooby».
-- `ConsolaNooby` como en DESIGN.md y en los bocetos: huevo en `colores.tinta` con borde morado y brillo, la pantalla con el cuarto (`cuarto@4x.png`) y Nooby encima, las tres barras pequeñas en una fila encima del cuarto (en lugar del texto «NOOBY» del boceto), cada una con su ícono pixel a la izquierda (`icono-comida`, `icono-diversion`, `icono-carino`, a su tamaño, sin escalar) y los tres botones debajo. Cada barra tiene `accessibilityLabel` con su nombre y valor, por ejemplo «Comida: 60 de 100».
+- `ConsolaNooby` como en DESIGN.md y en los bocetos: huevo en `colores.tinta` con borde morado y brillo, la pantalla con el cuarto (`cuarto@2x.png`) y Nooby encima, las tres barras pequeñas en una fila encima del cuarto (en lugar del texto «NOOBY» del boceto), cada una con su ícono pixel a la izquierda (la fresa del sheet para comida, `icono-diversion` e `icono-carino`, a su tamaño, sin escalar) y los tres botones debajo. Cada barra tiene `accessibilityLabel` con su nombre y valor, por ejemplo «Comida: 60 de 100».
 - Debajo de la consola, el estado en texto normal (DM Sans): «Nooby está feliz.», el texto de tristeza o el de muerte.
 - Todos los colores salen de `src/tema/`. Las imágenes de `assets/nooby/` no se recolorean.
 
@@ -135,17 +137,18 @@ Notificación cuando Nooby está triste, cambio de día a noche, sonidos, récor
 
 ## Dudas
 
-- Las frutas venían en JPG con fondo negro y se convirtieron a PNG transparente; si el equipo tiene los PNG originales, reemplazarlos en `assets/nooby/` con los mismos nombres.
+- `nooby-final.json` dice que el sheet mide 512 × 1024 (`meta.size`), pero `nooby-final.png` mide 390 × 720. Las posiciones de los cuadros sí coinciden con el PNG, así que el script compara con el PNG y no con `meta.size`.
 
 Decisiones tomadas con el equipo al implementar (diciembre de 2026):
 
-- **Ancho de Nooby:** los límites usan el ancho del dibujo del gato (60), no el del cuadro de 240, y suman la cola al caminar de lado (el cuadro llega a 100 de ancho). Así no sale del cuarto mirando a ningún lado. Medidas en `medida.noobyDibujo`.
-- **Altura:** Nooby está parado sobre la alfombra, con las patas en y ≈ 200 del cuarto (`medida.alfombra`). En el minijuego, el piso para las frutas es esa misma altura; la boca está en la fila 118 del cuadro `bocaAbierta`.
+- **Sprites y cuarto nuevos (2 de diciembre de 2026):** se reemplazaron `nooby-sheet@4x.png`, `nooby-animaciones.json`, `cuarto@4x.png`, los PNG de frutas sueltos e `icono-comida@4x.png` por `nooby-final@2x.png` + `nooby-final.json` y `cuarto@2x.png`. Se siguen dibujando con `PixelArt` (no con `Image`) para que no se suavicen.
+- **Ancho de Nooby:** los límites al caminar y la colisión usan el ancho del dibujo, no el del cuadro de 130. `SpriteNooby` lo calcula de los cuadros: el gato parado va de 42 a 102 del cuadro (60 de ancho); al caminar de lado, de 18 a 118 (con la cola); con `feliz`, hasta 122 (el corazón). Al voltear `caminarLado` se corre 6 para que el dibujo quede en el mismo lugar y no salte.
+- **Altura:** Nooby se para con las patas sobre la alfombra, en y = 208 del cuarto de 240 (`medida.alfombra`). Cada animación apoya la fila de abajo de su dibujo en esa altura, porque en el sheet `Caminar de lado` y `zzz` están dibujados más arriba que `idle` (filas 100 y 96 en vez de 108); si no, Nooby saltaría al caminar. En el minijuego, el piso para las frutas es esa misma altura y la boca empieza en la fila 72 del cuadro `nooby minijuego` (`medida.bocaNooby`).
 - **Barras:** van en una fila encima del cuarto, dentro del huevo, en lugar del texto «NOOBY» del boceto, con los íconos pixel en vez de las etiquetas COM / DIV / CAR. Se rellenan en `colores.texto` (blanco, como en el boceto) y no en lima, para respetar «un solo dato en lima por pantalla».
 - **Reducir movimiento:** Nooby se queda en el primer cuadro de su animación y no pasea; el minijuego sigue funcionando.
 - **Nombres:** se sigue esta spec («Acariciar», barra `carino`); DESIGN.md se actualizó para decir lo mismo.
 - **Corazones de las vidas:** se usa `icono-carino@4x.png`; el que se pierde parpadea y queda con opacidad `medida.apagado`.
 - **Estado con símbolo:** el texto de abajo lleva ✓, ! o ✕ delante, como pide AGENTS.md («los estados se dicen con texto y símbolo»).
 - **Nitidez (2 de diciembre de 2026):** mostrar los PNG `@4x` «a escala 1» no evitaba el suavizado, porque el teléfono tiene de 2 a 3,5 píxeles reales por punto y amplía la imagen mezclando colores. Por eso se dibujan con `PixelArt`. Comprobado en un emulador Android de densidad 2,625; falta verlo en un iPhone.
-- **Abierto:** DESIGN.md, sección 5, pide que Nooby mida al menos 96 de alto; en la consola, a escala 1, el gato mide unos 72 (el cuadro de 240 tiene aire alrededor). Se dejó así para no escalar a un tamaño que no sea múltiplo; si el equipo lo quiere más grande, habría que cambiar el sheet.
+- **Abierto:** DESIGN.md, sección 5, pide que Nooby mida al menos 96 de alto; en la consola, a escala 1, el gato mide 72 (el cuadro de 130 × 120 tiene aire alrededor). Se dejó así para no escalar a un tamaño que no sea múltiplo; si el equipo lo quiere más grande, habría que cambiar el sheet.
 - **Abierto:** el huevo mide 320 de ancho; en teléfonos de menos de 352 de ancho se corta por los lados.
