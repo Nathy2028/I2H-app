@@ -8,11 +8,14 @@
     "icon": "./assets/icono-app-i2h.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#050307",
-    "ios": { "supportsTablet": false },
+    "ios": {
+      "supportsTablet": false
+    },
     "android": {
+      "package": "com.interact2hack.app",
       "adaptiveIcon": {
         "backgroundColor": "#050307",
-        "foregroundImage": "./assets/icono-app-i2h.png"
+        "foregroundImage": "./assets/icono-android.png"
       }
     },
     "plugins": [
@@ -27,6 +30,12 @@
         }
       ],
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e0c60530-5ad5-4a97-8986-dd96e9265623"
+      }
+    },
+    "owner": "w4730"
   }
 }
