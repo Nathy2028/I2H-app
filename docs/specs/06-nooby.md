@@ -27,12 +27,12 @@ La app no muestra estos PNG con `Image`, porque `Image` los suaviza al adaptarlo
 
 ### Animaciones
 
-Cada animación se arma con los **nombres** de los cuadros de `nooby-final.json` («Nooby final #idle 0.aseprite», «#idle 1»…), en el orden de su número. No se usan `from`/`to` de `frameTags`, porque esos números están corridos en uno. Cada cuadro dura su `duration` del JSON.
+Cada animación se arma con los **nombres** de los cuadros de `nooby-final.json` («Nooby final #idle 0.aseprite», «#idle 1»…), en el orden de su número. No se usan `from`/`to` de `frameTags`, porque esos números están corridos en uno. Cada cuadro dura su `duration` del JSON. Los cuadros que venían de Aseprite con 100 ms (`idle`, `zzz`, `Nooby muerto`, `nooby minijuego` y las frutas) se cambiaron a mano a 200 en `nooby-final.json`, para que Nooby no se mueva tan rápido sin volver a exportar. Si se vuelve a exportar el sheet, hay que poner 200 en Aseprite.
 
 | Nombre | Etiqueta en Aseprite | Cuadros | ms por cuadro | Se repite | Cuándo se usa |
 | --- | --- | --- | --- | --- | --- |
-| `idle` | `idle` | 0–5 | 100 | Sí | Estado normal, parado |
-| `dormir` | `zzz` | 0–1 | 100 | Sí | Nooby se duerme (zzz) si pasan 30 segundos sin que nadie toque un botón |
+| `idle` | `idle` | 0–5 | 200 | Sí | Estado normal, parado |
+| `dormir` | `zzz` | 0–1 | 200 | Sí | Nooby se duerme (zzz) si pasan 30 segundos sin que nadie toque un botón |
 | `caminarLado` | `Caminar de lado` | 0–3 | 200 | Sí | De vez en cuando pasea por el cuarto, para que se vea vivo. El dibujo mira a la **izquierda**; para ir a la derecha se voltea horizontalmente (`transform: [{ scaleX: -1 }]`) |
 | `comer` | `comer` | 0–3 | 200 | No | Al tocar «Comer» |
 | `feliz` | `Feli` | 0–2 | 200 | No (se reproduce 2 veces) | Al tocar «Acariciar»: Nooby con el corazoncito |

@@ -5,7 +5,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #idle 1.aseprite": {
     "frame": { "x": 65, "y": 0, "w": 65, "h": 60 },
@@ -13,7 +13,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #idle 2.aseprite": {
     "frame": { "x": 130, "y": 0, "w": 65, "h": 60 },
@@ -21,7 +21,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #idle 3.aseprite": {
     "frame": { "x": 195, "y": 0, "w": 65, "h": 60 },
@@ -29,7 +29,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #idle 4.aseprite": {
     "frame": { "x": 260, "y": 0, "w": 65, "h": 60 },
@@ -37,7 +37,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #idle 5.aseprite": {
     "frame": { "x": 325, "y": 0, "w": 65, "h": 60 },
@@ -45,7 +45,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #zzz 0.aseprite": {
     "frame": { "x": 0, "y": 60, "w": 65, "h": 60 },
@@ -53,7 +53,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #zzz 1.aseprite": {
     "frame": { "x": 65, "y": 60, "w": 65, "h": 60 },
@@ -61,7 +61,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #Caminar de lado 0.aseprite": {
     "frame": { "x": 0, "y": 120, "w": 65, "h": 60 },
@@ -181,7 +181,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #nooby minijuego.aseprite": {
     "frame": { "x": 0, "y": 420, "w": 65, "h": 60 },
@@ -189,7 +189,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #banano.aseprite": {
     "frame": { "x": 0, "y": 480, "w": 65, "h": 60 },
@@ -197,7 +197,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #blueberry.aseprite": {
     "frame": { "x": 0, "y": 540, "w": 65, "h": 60 },
@@ -205,7 +205,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #fresa.aseprite": {
     "frame": { "x": 0, "y": 600, "w": 65, "h": 60 },
@@ -213,7 +213,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    },
    "Nooby final #pina.aseprite": {
     "frame": { "x": 0, "y": 660, "w": 65, "h": 60 },
@@ -221,7 +221,7 @@
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 65, "h": 60 },
     "sourceSize": { "w": 65, "h": 60 },
-    "duration": 100
+    "duration": 200
    }
  },
  "meta": {
