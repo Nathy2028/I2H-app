@@ -1,6 +1,6 @@
 // Autoprueba de las rutas del mapa (spec 04).  npm run prueba:mapa
 // Sin framework: cada caso lanza un error si falla y al final imprime cuántos pasaron.
-import { construirGrafo, edificios, grafo, leerEdificios, type Grafo } from './campus';
+import { construirGrafo, edificios, grafo, leerEdificios, revisarDirecciones, type Grafo } from './campus';
 import { esLugar, infoLugares, lugares } from './lugares';
 import { avisoPantalla, minutosAPie, nodoMasCercano, origenRuta, pasos, ruta } from './rutas';
 
@@ -36,15 +36,16 @@ const cuadrado = (nombre: string, e: number, n: number) => ({
   },
 });
 
-// A (0,0) → B (0,50) → C (30,50) caminando; gradas C → D (50,50) subiendo 4 m; puente D → E (90,50).
+// A (0,0) → B (0,50) → C (30,50) caminando en el nivel 0; gradas C → D (50,50) hasta el puente (nivel 3); puente D → E (90,50).
 const edificiosPrueba = leerEdificios({ type: 'FeatureCollection', features: [cuadrado('Galileo', 25, 25)] });
 const g: Grafo = construirGrafo(
   {
     type: 'FeatureCollection',
     features: [
       linea({ tipo: 'camino' }, [0, 0], [0, 50], [30, 50]),
-      linea({ tipo: 'gradas', altInicio: 0, altFin: 4 }, [30, 50], [50, 50]),
+      linea({ tipo: 'gradas' }, [30, 50], [50, 50]),
       linea({ tipo: 'puente' }, [50, 50], [90, 50]),
+      punto({ altura: 0, direccion: 3, tipo: 'escalera' }, 30, 50),
       punto({ lugar: 'Shakespeare' }, 90, 50),
       punto({ principal: true }, 0, 0),
     ],
@@ -126,6 +127,69 @@ const curva = construirGrafo(
 const pasosCurva = pasos(curva, ruta(curva, 0, curva.entradas.Shakespeare!)!, 'Shakespeare');
 afirmar(igual(pasosCurva, ['Camina 100 m', 'Llegaste al Shakespeare']), `curva: ${JSON.stringify(pasosCurva)}`);
 
+// Niveles (esquema de Mateo): puntos con altura/direccion/tipo, líneas con altura, puente = 3.
+const red = (...features: object[]) => construirGrafo({ type: 'FeatureCollection', features }, []);
+const en = (gr: Grafo, e: number, n: number) => {
+  const [lng, lat] = enGrados(e, n);
+  return nodoMasCercano(gr, { lat, lng });
+};
+const nivel = (gr: Grafo, e: number, n: number) => gr.nodos[en(gr, e, n).nodo].alt;
+const tipoEntre = (gr: Grafo, a: [number, number], b: [number, number]) => {
+  const [x, y] = [en(gr, ...a).nodo, en(gr, ...b).nodo];
+  return gr.tramos.find((t) => (t.desde === x && t.hasta === y) || (t.desde === y && t.hasta === x))?.tipo;
+};
+
+// Una marca a mitad de tramo corta el camino justo ahí.
+const cortada = red(linea({}, [0, 0], [0, 100]), punto({ altura: 1 }, 0.5, 40));
+afirmar(en(cortada, 0, 40).distancia < 0.1, 'la marca crea un nodo sobre el camino');
+afirmar(nivel(cortada, 0, 40) === 1 && cortada.nodos[en(cortada, 0, 40).nodo].fijo, 'el nodo de la marca toma su nivel');
+afirmar(cortada.tramos.length === 2, `la línea queda en dos tramos: ${cortada.tramos.length}`);
+// Una marca lejos de todo camino no se pega a cualquier sitio: queda como problema.
+const lejana = red(linea({}, [0, 0], [0, 100]), punto({ altura: 1 }, 10, 40));
+afirmar(lejana.problemas.length === 1 && lejana.nodos.length === 2, `marca lejos: ${JSON.stringify(lejana.problemas)}`);
+// Entre dos niveles conocidos, el nivel se reparte según la distancia.
+const reparto = red(linea({}, [0, 0], [0, 50], [0, 100]), punto({ principal: true, altura: 0 }, 0, 0), punto({ altura: 2 }, 0, 100));
+afirmar(Math.abs(nivel(reparto, 0, 50) - 1) < 0.01 && !reparto.nodos[en(reparto, 0, 50).nodo].fijo, `reparto: ${nivel(reparto, 0, 50)}`);
+// Un camino largo que sube un nivel (3 m en 100 m, 3 %) es caminar, no una rampa.
+const suave = red(linea({}, [0, 0], [0, 50], [0, 100]), punto({ principal: true, altura: 0 }, 0, 0), punto({ altura: 1 }, 0, 100));
+afirmar(suave.tramos.every((t) => t.tipo === 'camino'), `subida suave: ${suave.tramos.map((t) => t.tipo)}`);
+// Sin ninguna marca, todo queda en 0.
+afirmar(red(linea({}, [0, 0], [0, 50])).nodos.every((n) => n.alt === 0), 'sin marcas queda en 0');
+// Una línea con altura deja toda la línea en ese nivel.
+afirmar(red(linea({ altura: 1 }, [0, 0], [0, 20], [0, 40])).nodos.every((n) => n.alt === 1 && n.fijo), 'línea con altura');
+// La altura puede venir como texto ("-1"); la basura se ignora.
+afirmar(nivel(red(linea({}, [0, 0], [0, 100]), punto({ altura: '-1' }, 0, 40)), 0, 40) === -1, 'altura como texto');
+const basura = red(linea({}, [0, 0], [0, 100]), punto({ altura: 'abc' }, 0, 40));
+afirmar(basura.nodos.every((n) => !n.fijo), 'altura basura no fija nada');
+// Un lugar con altura manda sobre la línea con altura.
+const precedencia = red(linea({ altura: 1 }, [0, 0], [0, 20]), punto({ lugar: 'Shakespeare', altura: 2 }, 0, 20));
+afirmar(precedencia.nodos[precedencia.entradas.Shakespeare!].alt === 2, 'el lugar manda sobre la línea');
+// Escalera en zigzag: arriba y abajo quedan a menos de 2 m en planta, pero no se unen.
+const zigzagGradas = red(
+  linea({ tipo: 'puente' }, [0, 30], [0, 0]),
+  linea({}, [0, 0], [-10, 0], [1.5, 1]),
+  linea({}, [1.5, 1], [20, 1]),
+  punto({ altura: 0, direccion: -1, tipo: 'escalera' }, -10, 0),
+);
+afirmar(zigzagGradas.nodos.length === 5, `zigzag: ${zigzagGradas.nodos.length} nodos`);
+const porLaEscalera = ruta(zigzagGradas, en(zigzagGradas, 0, 30).nodo, en(zigzagGradas, 20, 1).nodo);
+afirmar(!!porLaEscalera?.includes(en(zigzagGradas, -10, 0).nodo), 'la ruta del zigzag pasa por la escalera');
+// El tipo del cambio de nivel sale de las marcas de sus extremos.
+const cambio = (tipo: string | undefined, direccion = 1) =>
+  red(
+    linea({}, [0, 0], [0, 10], [0, 20], [0, 30]),
+    punto(tipo ? { altura: 0, direccion, tipo } : { altura: 0, direccion }, 0, 10),
+    punto({ altura: 1 }, 0, 20),
+  );
+afirmar(tipoEntre(cambio('escalera'), [0, 10], [0, 20]) === 'gradas', 'escalera marcada');
+afirmar(tipoEntre(cambio('escalera'), [0, 0], [0, 10]) === 'camino', 'antes de la escalera sigue camino');
+afirmar(tipoEntre(cambio('escalera'), [0, 20], [0, 30]) === 'camino', 'después de la escalera sigue camino');
+afirmar(tipoEntre(cambio('rampa'), [0, 10], [0, 20]) === 'rampa', 'rampa marcada');
+afirmar(tipoEntre(cambio(undefined), [0, 10], [0, 20]) === 'rampa', 'sin tipo es subida suave');
+// La direccion de cada marca tiene que llevar a ese nivel.
+afirmar(revisarDirecciones(cambio('escalera')).length === 0, 'direcciones bien');
+afirmar(revisarDirecciones(cambio('escalera', 2)).length === 1, 'direccion que no se alcanza');
+
 // Qué aviso ve la persona: con permiso pero sin la primera lectura del GPS, se dice que se está buscando.
 afirmar(avisoPantalla('sinPedir', 'sinUbicacion') === 'pedir', 'aviso: sin pedir');
 afirmar(avisoPantalla('negado', 'sinUbicacion') === 'negado', 'aviso: negado');
@@ -145,5 +209,15 @@ afirmar(pasos(grafo, alShakespeare, 'Shakespeare').includes('Cruza el puente'), 
 afirmar(grafo.nodos.every((n) => (grafo.vecinos.get(n.id)?.length ?? 0) > 0), 'hay nodos sin ningún camino');
 for (const l of lugares)
   afirmar(edificios.some((e) => e.id === infoLugares[l].edificio), `el edificio de ${l} no está en campus-edificios.json`);
+afirmar(grafo.problemas.length === 0, `marcas sin camino: ${grafo.problemas.join(' | ')}`);
+const direccionesMal = revisarDirecciones(grafo);
+afirmar(direccionesMal.length === 0, `direcciones: ${direccionesMal.join(' | ')}`);
+afirmar(grafo.nodos[grafo.entradas['Calderón de la Barca']!].alt === 2, 'el Calderón está en el nivel 2');
+afirmar(grafo.nodos[grafo.entradas.Shakespeare!].alt === -1, 'el Shakespeare está en el nivel −1');
+afirmar(grafo.tramos.some((t) => t.tipo === 'gradas') && grafo.tramos.some((t) => t.tipo === 'rampa'), 'hay gradas y rampas');
+afirmar(
+  pasos(grafo, alShakespeare, 'Shakespeare').some((p) => p.startsWith('Baja las gradas')),
+  `al Shakespeare se bajan gradas: ${JSON.stringify(pasos(grafo, alShakespeare, 'Shakespeare'))}`,
+);
 
 console.log(`✓ rutas: ${casos} casos`);
