@@ -101,4 +101,29 @@ const unidas = construirGrafo(
 );
 afirmar(unidas.nodos.length === 3, `nodos unidos: ${unidas.nodos.length}`);
 
+// Los senderos de OSM zigzaguean: un zigzag de 10 m que avanza en diagonal no son seis giros.
+const zigzag = construirGrafo(
+  {
+    type: 'FeatureCollection',
+    features: [
+      linea({ tipo: 'camino' }, [0, 0], [10, 0], [10, 10], [20, 10], [20, 20], [30, 20], [30, 30]),
+      punto({ lugar: 'Shakespeare' }, 30, 30),
+    ],
+  },
+  [],
+);
+const pasosZigzag = pasos(zigzag, ruta(zigzag, 0, zigzag.entradas.Shakespeare!)!, 'Shakespeare');
+afirmar(igual(pasosZigzag, ['Camina 60 m', 'Llegaste al Shakespeare']), `zigzag: ${JSON.stringify(pasosZigzag)}`);
+
+// Una curva suave (unos 22°) no es un giro: dos tramos de camino seguidos se dicen en un solo paso.
+const curva = construirGrafo(
+  {
+    type: 'FeatureCollection',
+    features: [linea({ tipo: 'camino' }, [0, 0], [0, 50], [20, 100]), punto({ lugar: 'Shakespeare' }, 20, 100)],
+  },
+  [],
+);
+const pasosCurva = pasos(curva, ruta(curva, 0, curva.entradas.Shakespeare!)!, 'Shakespeare');
+afirmar(igual(pasosCurva, ['Camina 100 m', 'Llegaste al Shakespeare']), `curva: ${JSON.stringify(pasosCurva)}`);
+
 console.log(`✓ rutas: ${casos} casos`);

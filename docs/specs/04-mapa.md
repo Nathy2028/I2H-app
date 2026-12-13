@@ -146,10 +146,10 @@ No se usa `drei` salvo que la prueba técnica muestre que una pieza concreta fun
 - [ ] Sin permiso, o fuera del campus, la ruta sale de la entrada principal y se ve el aviso correspondiente.
 - [ ] La ruta al Shakespeare pasa por el puente y lo dice en los pasos; las gradas dicen «Sube» o «Baja» según el sentido.
 - [ ] Desde «Cómo llegar» en la agenda, el mapa abre con ese lugar elegido y su ruta.
-- [ ] Cada punto tiene una zona tocable de al menos 48 y `accessibilityLabel` con el nombre del lugar.
-- [ ] La autoprueba de rutas pasa.
-- [ ] El mapa no pide datos a Firestore.
-- [ ] `npx tsc --noEmit` pasa y `npx expo export --platform web` sigue funcionando.
+- [x] Cada punto tiene una zona tocable de al menos 48 y `accessibilityLabel` con el nombre del lugar.
+- [x] La autoprueba de rutas pasa.
+- [x] El mapa no pide datos a Firestore.
+- [x] `npx tsc --noEmit` pasa y `npx expo export --platform web` sigue funcionando.
 - [ ] Fluido (sin tirones visibles al mover el plano) en un Android de gama media.
 
 ## Orden de trabajo sugerido
@@ -177,3 +177,5 @@ Pisos dentro de los edificios, navegación por voz, ubicación en segundo plano,
 
 - Coordenadas exactas de la entrada de cada lugar y de la entrada principal: se toman de la vista satelital y se confirman caminando el campus (paso 7).
 - Si el cliente quiere validar el cambio a 3D con rutas (S12) antes de la entrega final.
+- **Pendiente (13-12-2026):** la red de caminos de `src/datos/campus-caminos.json` sigue siendo la de OpenStreetMap (43 senderos, una sola grada y sin alturas). Ya une los 5 lugares con la entrada principal y la ruta al Shakespeare cruza el puente, pero faltan gradas, rampas y alturas, y los puntos de entrada están en el centro de cada edificio (Salón Azul y Da Vinci caen en el mismo nodo). Hay que completarla en geojson.io. Los criterios sin marcar se revisan en Expo Go y caminando el campus.
+- En OpenStreetMap, Da Vinci son dos piezas sin hueco: el patio interno no se ve como hueco en 3D; lo marca su punto 3. El Calderón de la Barca está dentro de Cicerón (no de Eugenio Espejo) y el Shakespeare dentro de Hayek: esos son los edificios que se resaltan.

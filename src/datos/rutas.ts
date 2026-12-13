@@ -9,6 +9,7 @@ const VELOCIDAD_M_S = 1.2;
 const FACTOR_GRADAS = 2;
 const GIRO_GRADOS = 35;
 const DESNIVEL_M = 0.5;
+const SIMPLIFICAR_M = 8; // desvíos menores que esto no son un giro (por debajo del error del GPS)
 
 // Dijkstra con el largo de cada tramo como costo. ponytail: cola lineal, O(n²); un montículo si la red crece mucho.
 export function ruta(g: Grafo, desde: number, hasta: number): number[] | null {
@@ -57,57 +58,107 @@ export function origenRuta(g: Grafo, u: Ubicacion | null): { nodo: number; aviso
   return { nodo: cerca.nodo, aviso: null };
 }
 
-type Segmento = { desde: number; hasta: number; tramo: Tramo; este: number; norte: number };
+type Segmento = { desde: number; hasta: number; tramo: Tramo };
+type Vector = { este: number; norte: number };
 
 function segmentos(g: Grafo, camino: number[]): Segmento[] {
   return camino.slice(1).map((hasta, i) => {
     const desde = camino[i];
-    const tramo = g.vecinos.get(desde)!.find((v) => v.nodo === hasta)!.tramo;
-    const a = g.nodos[desde];
-    const b = g.nodos[hasta];
-    return {
-      desde,
-      hasta,
-      tramo,
-      este: (b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180),
-      norte: b.lat - a.lat,
-    };
+    return { desde, hasta, tramo: g.vecinos.get(desde)!.find((v) => v.nodo === hasta)!.tramo };
   });
 }
 
+// Metros (este, norte) de un nodo respecto de otro.
+function enMetros(g: Grafo, base: number, nodo: number): Vector {
+  const a = g.nodos[base];
+  const b = g.nodos[nodo];
+  return { este: (b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180) * 111320, norte: (b.lat - a.lat) * 110574 };
+}
+
+const entre = (a: Vector, b: Vector): Vector => ({ este: b.este - a.este, norte: b.norte - a.norte });
+
 // Grados del giro de a hacia b: positivo a la izquierda, negativo a la derecha.
-function giro(a: Segmento, b: Segmento): number {
+function giro(a: Vector, b: Vector): number {
   const cruz = a.este * b.norte - a.norte * b.este;
   const punto = a.este * b.este + a.norte * b.norte;
   return (Math.atan2(cruz, punto) * 180) / Math.PI;
 }
 
-export function pasos(g: Grafo, camino: number[], destino: Lugar): string[] {
+// Douglas-Peucker: índices de los puntos que quedan al simplificar la línea con la tolerancia dada.
+function simplificar(puntos: Vector[], tolerancia: number, i = 0, j = puntos.length - 1): number[] {
+  const a = puntos[i];
+  const ab = entre(a, puntos[j]);
+  const largo = Math.hypot(ab.este, ab.norte) || 1;
+  let lejos = -1;
+  let maxima = tolerancia;
+  for (let k = i + 1; k < j; k++) {
+    const ak = entre(a, puntos[k]);
+    const distancia = Math.abs(ab.este * ak.norte - ab.norte * ak.este) / largo;
+    if (distancia > maxima) [lejos, maxima] = [k, distancia];
+  }
+  if (lejos < 0) return [i, j];
+  return [...simplificar(puntos, tolerancia, i, lejos), ...simplificar(puntos, tolerancia, lejos, j).slice(1)];
+}
+
+// Un trozo de la ruta que se dice en un solo paso.
+type Pieza = { tipo: Tramo['tipo']; desde: number; hasta: number; largo: number; entrada: Vector; salida: Vector };
+
+function piezas(g: Grafo, camino: number[]): Pieza[] {
   const grupos: Segmento[][] = [];
   for (const s of segmentos(g, camino)) {
     const ultimo = grupos[grupos.length - 1];
-    const previo = ultimo?.[ultimo.length - 1];
-    const sigue = previo && previo.tramo.tipo === s.tramo.tipo && (s.tramo.tipo !== 'camino' || Math.abs(giro(previo, s)) <= GIRO_GRADOS);
-    if (sigue) ultimo.push(s);
+    if (ultimo && ultimo[0].tramo.tipo === s.tramo.tipo) ultimo.push(s);
     else grupos.push([s]);
   }
+  const base = camino[0];
+  const todas = grupos.flatMap((grupo) => {
+    const nodos = [grupo[0].desde, ...grupo.map((s) => s.hasta)];
+    const puntos = nodos.map((n) => enMetros(g, base, n));
+    const largos = grupo.map((s) => s.tramo.largo);
+    // Los senderos zigzaguean: en los caminos, solo cuenta como giro lo que sobrevive a la simplificación.
+    const cortes = grupo[0].tramo.tipo === 'camino' ? simplificar(puntos, SIMPLIFICAR_M) : [0, nodos.length - 1];
+    return cortes.slice(1).map((fin, k) => {
+      const inicio = cortes[k];
+      const tramoRecto = entre(puntos[inicio], puntos[fin]);
+      const esCamino = grupo[0].tramo.tipo === 'camino';
+      return {
+        tipo: grupo[0].tramo.tipo,
+        desde: nodos[inicio],
+        hasta: nodos[fin],
+        largo: largos.slice(inicio, fin).reduce((s, x) => s + x, 0),
+        entrada: esCamino ? tramoRecto : entre(puntos[0], puntos[1]),
+        salida: esCamino ? tramoRecto : entre(puntos[puntos.length - 2], puntos[puntos.length - 1]),
+      };
+    });
+  });
+  // Dos trozos de camino seguidos sin un giro entre ellos se dicen en un solo paso.
+  const unidas: Pieza[] = [];
+  for (const p of todas) {
+    const previa = unidas[unidas.length - 1];
+    if (previa?.tipo === 'camino' && p.tipo === 'camino' && Math.abs(giro(previa.salida, p.entrada)) <= GIRO_GRADOS) {
+      unidas[unidas.length - 1] = { ...previa, hasta: p.hasta, largo: previa.largo + p.largo, salida: p.salida };
+    } else {
+      unidas.push(p);
+    }
+  }
+  return unidas;
+}
 
+export function pasos(g: Grafo, camino: number[], destino: Lugar): string[] {
   const frases: string[] = [];
-  grupos.forEach((grupo, i) => {
+  piezas(g, camino).forEach((pieza, i, todas) => {
     if (i > 0) {
-      const anterior = grupos[i - 1];
-      const angulo = giro(anterior[anterior.length - 1], grupo[0]);
+      const angulo = giro(todas[i - 1].salida, pieza.entrada);
       if (Math.abs(angulo) > GIRO_GRADOS) frases.push(angulo > 0 ? 'Gira a la izquierda' : 'Gira a la derecha');
     }
-    const tipo = grupo[0].tramo.tipo;
-    const final = g.nodos[grupo[grupo.length - 1].hasta];
-    const inicial = g.nodos[grupo[0].desde];
+    const { tipo } = pieza;
+    const final = g.nodos[pieza.hasta];
+    const inicial = g.nodos[pieza.desde];
     const ref = final.referencia;
     if (tipo === 'puente') {
       frases.push('Cruza el puente');
     } else if (tipo === 'camino') {
-      const largo = grupo.reduce((s, x) => s + x.tramo.largo, 0);
-      const metros = Math.max(10, Math.round(largo / 10) * 10);
+      const metros = Math.max(10, Math.round(pieza.largo / 10) * 10);
       frases.push(ref ? `Camina ${metros} m hasta ${ref}` : `Camina ${metros} m`);
     } else {
       const desnivel = final.alt !== null && inicial.alt !== null ? final.alt - inicial.alt : 0;
