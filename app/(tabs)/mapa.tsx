@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Aviso } from '../../src/components/Aviso';
@@ -10,7 +10,7 @@ import { Pantalla } from '../../src/components/Pantalla';
 import { PuntoMapa } from '../../src/components/PuntoMapa';
 import { edificios, grafo, origen } from '../../src/datos/campus';
 import { esLugar, infoLugares, lugares, type Lugar } from '../../src/datos/lugares';
-import { minutosAPie, origenRuta, pasos, ruta, type Aviso as AvisoRuta } from '../../src/datos/rutas';
+import { avisoPantalla, minutosAPie, origenRuta, pasos, ruta, type Aviso as AvisoRuta } from '../../src/datos/rutas';
 import { useUbicacion } from '../../src/datos/ubicacion';
 import { textos } from '../../src/textos';
 import { colores, espacio, medida, texto } from '../../src/tema';
@@ -40,8 +40,11 @@ export default function Mapa() {
   const { lugar } = useLocalSearchParams<{ lugar?: string }>();
   const [elegido, setElegido] = useState<Lugar | null>(esLugar(lugar) ? lugar : null);
   // Desde «Cómo llegar» con la pestaña ya abierta: el parámetro cambia sin volver a montar la pantalla.
+  // Se borra al leerlo para que un segundo «Cómo llegar» al mismo lugar vuelva a elegirlo.
   useEffect(() => {
-    if (esLugar(lugar)) setElegido(lugar);
+    if (!esLugar(lugar)) return;
+    setElegido(lugar);
+    router.setParams({ lugar: undefined });
   }, [lugar]);
   const { estado, posicion, pedir } = useUbicacion();
   const [intento, setIntento] = useState(0);
@@ -54,6 +57,7 @@ export default function Mapa() {
     }
   }, [estado, posicion]);
 
+  const aviso = avisoPantalla(estado, salida.aviso);
   const destino = elegido ? grafo.entradas[elegido] : undefined;
   const camino = useMemo(
     () => (salida.nodo === null || destino === undefined ? null : ruta(grafo, salida.nodo, destino)),
@@ -79,18 +83,19 @@ export default function Mapa() {
       </LimiteMapa>
 
       <ScrollView style={estilos.debajo} contentContainerStyle={estilos.lista}>
-        {estado === 'sinPedir' && (
+        {aviso === 'pedir' && (
           <Aviso titulo={textos.mapa.tuUbicacion} mensaje={textos.mapa.explicacion}>
             <Boton texto={textos.mapa.usarUbicacion} variante="secundario" alPresionar={pedir} />
           </Aviso>
         )}
-        {estado === 'negado' && (
+        {aviso === 'negado' && (
           <Aviso titulo={textos.mapa.sinUbicacion} mensaje={textos.mapa.desdePrincipal}>
             <Boton texto={textos.mapa.activarUbicacion} variante="texto" alPresionar={() => Linking.openSettings()} />
           </Aviso>
         )}
-        {salida.aviso === 'fueraDelCampus' && <Aviso titulo={textos.mapa.fuera} mensaje={textos.mapa.desdePrincipal} />}
-        {salida.aviso === 'aproximada' && <Aviso titulo={textos.mapa.aproximada} mensaje={textos.mapa.mejorar} />}
+        {aviso === 'buscando' && <Aviso titulo={textos.mapa.buscando} mensaje={textos.mapa.desdePrincipal} />}
+        {aviso === 'fueraDelCampus' && <Aviso titulo={textos.mapa.fuera} mensaje={textos.mapa.desdePrincipal} />}
+        {aviso === 'aproximada' && <Aviso titulo={textos.mapa.aproximada} mensaje={textos.mapa.mejorar} />}
 
         {elegido && (
           <View style={estilos.tarjeta}>

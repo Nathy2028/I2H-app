@@ -1,7 +1,8 @@
 import { Canvas, useThree } from '@react-three/fiber/native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { aLocal, PRECISION_MALA_M, type Edificio, type Grafo, type LatLng } from '../datos/campus';
 import { infoLugares, lugares, type Lugar } from '../datos/lugares';
 import type { Ubicacion } from '../datos/rutas';
@@ -108,7 +109,13 @@ function EdificioBloque({ edificio, origen, resaltado }: { edificio: Edificio; o
   );
 }
 
-// ponytail: una malla por tramo; fusionar si pasa de ~500 tramos
+// Caja plana de a a b, ya colocada en el mundo (para fusionar toda la red en una sola malla).
+function franjaGeometria(a: Punto, b: Punto, ancho: number, alto: number) {
+  return new THREE.BoxGeometry(Math.hypot(b.x - a.x, b.z - a.z), 0.2, ancho)
+    .rotateY(-Math.atan2(b.z - a.z, b.x - a.x))
+    .translate((a.x + b.x) / 2, alto, (a.z + b.z) / 2);
+}
+
 function Franja({ a, b, ancho, alto, color }: { a: Punto; b: Punto; ancho: number; alto: number; color: string }) {
   const largo = Math.hypot(b.x - a.x, b.z - a.z);
   return (
@@ -118,6 +125,60 @@ function Franja({ a, b, ancho, alto, color }: { a: Punto; b: Punto; ancho: numbe
     </mesh>
   );
 }
+
+type PropsEscena = {
+  edificios: Edificio[];
+  origen: LatLng;
+  destacado: string | null;
+  caja: { x0: number; x1: number; z0: number; z1: number };
+  red: THREE.BufferGeometry | null;
+  local: Punto[];
+  camino: number[] | null;
+  usuario: Ubicacion | null;
+};
+
+// Todo lo que se dibuja. Memorizado: mover o acercar el plano solo cambia la cámara, no vuelve a armar la escena.
+const Escena = memo(function Escena({ edificios, origen, destacado, caja, red, local, camino, usuario }: PropsEscena) {
+  const usuarioLocal = usuario ? aLocal(usuario, origen) : null;
+  const radioError =
+    usuario && (usuario.precision === null || usuario.precision > PRECISION_MALA_M) ? usuario.precision ?? PRECISION_MALA_M : 0;
+  return (
+    <>
+      <color attach="background" args={[colores.tinta]} />
+      <ambientLight intensity={0.8} />
+      <directionalLight position={[100, 200, 50]} intensity={1.5} />
+      <mesh rotation-x={-Math.PI / 2} position={[(caja.x0 + caja.x1) / 2, 0, (caja.z0 + caja.z1) / 2]}>
+        <planeGeometry args={[caja.x1 - caja.x0 + MARGEN_SUELO, caja.z1 - caja.z0 + MARGEN_SUELO]} />
+        <meshBasicMaterial color={colores.superficie} />
+      </mesh>
+      {edificios.map((e) => (
+        <EdificioBloque key={e.id} edificio={e} origen={origen} resaltado={e.id === destacado} />
+      ))}
+      {red && (
+        <mesh geometry={red}>
+          <meshBasicMaterial color={colores.textoSuave} />
+        </mesh>
+      )}
+      {camino?.slice(1).map((n, i) => (
+        <Franja key={`r${i}`} a={local[camino[i]]} b={local[n]} ancho={ANCHO_RUTA} alto={ALTO_RUTA} color={colores.acento} />
+      ))}
+      {usuarioLocal && (
+        <group position={[usuarioLocal.x, 0, usuarioLocal.z]}>
+          <mesh position-y={1}>
+            <cylinderGeometry args={[RADIO_USUARIO, RADIO_USUARIO, 1, 24]} />
+            <meshBasicMaterial color={colores.primario} />
+          </mesh>
+          {radioError > 0 && (
+            <mesh rotation-x={-Math.PI / 2} position-y={0.5}>
+              <circleGeometry args={[radioError, 48]} />
+              <meshBasicMaterial color={colores.primario} transparent opacity={medida.mapaVelo} />
+            </mesh>
+          )}
+        </group>
+      )}
+    </>
+  );
+});
 
 export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alElegir }: Props) {
   const { height: altoVentana } = useWindowDimensions();
@@ -134,6 +195,15 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
     const zs = campus.map((p) => p.z);
     return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
   }, [campus]);
+  // Toda la red de caminos en una sola malla: una llamada de dibujo en vez de una por tramo.
+  const red = useMemo(
+    () =>
+      grafo.tramos.length
+        ? mergeGeometries(grafo.tramos.map((t) => franjaGeometria(local[t.desde], local[t.hasta], ANCHO_RED, ALTO_RED)))
+        : null,
+    [grafo, local],
+  );
+  useEffect(() => () => red?.dispose(), [red]); // fiber no libera geometrías pasadas como prop
 
   const camara = useMemo(() => Object.assign(new THREE.OrthographicCamera(), { manual: true }), []);
   const [estado, setEstado] = useState<Estado | null>(null);
@@ -141,11 +211,11 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
     const puntos = camino && camino.length > 1 ? camino.map((n) => local[n]) : campus;
     return encuadrar(puntos.length ? puntos : [{ x: 0, z: 0 }], ancho, alto);
   };
-  // Solo al conocer el tamaño o cambiar de ruta (por su contenido): el resto lo mueve la persona.
-  const llaveRuta = camino?.join(',') ?? '';
+  // Solo al conocer el tamaño o elegir otro lugar. Las lecturas del GPS cambian la ruta pero no mueven la vista
+  // que la persona acomodó; «Centrar» vuelve a encuadrar la ruta actual.
   useEffect(() => {
     if (ancho > 0) setEstado(encuadre());
-  }, [ancho, alto, llaveRuta]);
+  }, [ancho, alto, elegido]);
 
   // Posición en pantalla de cada lugar, recalculada solo cuando se mueve la cámara.
   const puntos = useMemo(() => {
@@ -163,8 +233,8 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
 
   // Gestos: un dedo mueve el plano, dos dedos acercan. Incremental, para que no salte al cambiar de dedos.
   const gesto = useRef<{ x: number; y: number; distancia: number; dedos: number } | null>(null);
-  const vivo = useRef({ estado, ancho, alto });
-  vivo.current = { estado, ancho, alto };
+  const vivo = useRef({ ancho, alto });
+  vivo.current = { ancho, alto };
   const responder = useMemo(
     () =>
       PanResponder.create({
@@ -176,8 +246,8 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
         },
         onPanResponderMove: (e: GestureResponderEvent) => {
           const toques = e.nativeEvent.touches;
-          const { estado: actual, ancho: w, alto: h } = vivo.current;
-          if (!actual || toques.length === 0) return;
+          const { ancho: w, alto: h } = vivo.current;
+          if (toques.length === 0) return;
           const x = toques.reduce((s, t) => s + t.pageX, 0) / toques.length;
           const y = toques.reduce((s, t) => s + t.pageY, 0) / toques.length;
           const distancia =
@@ -185,15 +255,20 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
           const previo = gesto.current;
           gesto.current = { x, y, distancia, dedos: toques.length };
           if (!previo || previo.dedos !== toques.length) return;
+          // Actualizaciones funcionales: varios movimientos antes de un render no se pisan entre sí.
           if (toques.length > 1 && previo.distancia > 0) {
-            setEstado({ ...actual, zoom: limitar((actual.zoom * distancia) / previo.distancia, ZOOM_MIN, ZOOM_MAX) });
+            const factor = distancia / previo.distancia;
+            setEstado((a) => a && { ...a, zoom: limitar(a.zoom * factor, ZOOM_MIN, ZOOM_MAX) });
             return;
           }
-          const c = new THREE.OrthographicCamera();
-          ajustarCamara(c, actual, w, h);
-          const antes = sueloEn(c, 0, 0);
-          const despues = sueloEn(c, (2 * (x - previo.x)) / w, (-2 * (y - previo.y)) / h);
-          setEstado({ ...actual, centro: { x: actual.centro.x - (despues.x - antes.x), z: actual.centro.z - (despues.z - antes.z) } });
+          setEstado((a) => {
+            if (!a) return a;
+            const c = new THREE.OrthographicCamera();
+            ajustarCamara(c, a, w, h);
+            const antes = sueloEn(c, 0, 0);
+            const despues = sueloEn(c, (2 * (x - previo.x)) / w, (-2 * (y - previo.y)) / h);
+            return { ...a, centro: { x: a.centro.x - (despues.x - antes.x), z: a.centro.z - (despues.z - antes.z) } };
+          });
         },
         onPanResponderRelease: () => {
           gesto.current = null;
@@ -203,8 +278,6 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
   );
 
   const destacado = elegido ? infoLugares[elegido].edificio : null;
-  const usuarioLocal = usuario ? aLocal(usuario, origen) : null;
-  const radioError = usuario && (usuario.precision === null || usuario.precision > PRECISION_MALA_M) ? usuario.precision ?? PRECISION_MALA_M : 0;
 
   return (
     <View style={[estilos.marco, { height: alto }]} onLayout={(e) => setAncho(e.nativeEvent.layout.width)} {...responder.panHandlers}>
@@ -213,36 +286,16 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
         <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible accessibilityLabel="Plano 3D del campus">
           <Canvas camera={camara} frameloop="demand" flat>
             <Repintar llave={puntos} />
-            <color attach="background" args={[colores.tinta]} />
-            <ambientLight intensity={0.8} />
-            <directionalLight position={[100, 200, 50]} intensity={1.5} />
-            <mesh rotation-x={-Math.PI / 2} position={[(caja.x0 + caja.x1) / 2, 0, (caja.z0 + caja.z1) / 2]}>
-              <planeGeometry args={[caja.x1 - caja.x0 + MARGEN_SUELO, caja.z1 - caja.z0 + MARGEN_SUELO]} />
-              <meshBasicMaterial color={colores.superficie} />
-            </mesh>
-            {edificios.map((e) => (
-              <EdificioBloque key={e.id} edificio={e} origen={origen} resaltado={e.id === destacado} />
-            ))}
-            {grafo.tramos.map((t, i) => (
-              <Franja key={i} a={local[t.desde]} b={local[t.hasta]} ancho={ANCHO_RED} alto={ALTO_RED} color={colores.textoSuave} />
-            ))}
-            {camino?.slice(1).map((n, i) => (
-              <Franja key={`r${i}`} a={local[camino[i]]} b={local[n]} ancho={ANCHO_RUTA} alto={ALTO_RUTA} color={colores.acento} />
-            ))}
-            {usuarioLocal && (
-              <group position={[usuarioLocal.x, 0, usuarioLocal.z]}>
-                <mesh position-y={1}>
-                  <cylinderGeometry args={[RADIO_USUARIO, RADIO_USUARIO, 1, 24]} />
-                  <meshBasicMaterial color={colores.primario} />
-                </mesh>
-                {radioError > 0 && (
-                  <mesh rotation-x={-Math.PI / 2} position-y={0.5}>
-                    <circleGeometry args={[radioError, 48]} />
-                    <meshBasicMaterial color={colores.primario} transparent opacity={medida.mapaVelo} />
-                  </mesh>
-                )}
-              </group>
-            )}
+            <Escena
+              edificios={edificios}
+              origen={origen}
+              destacado={destacado}
+              caja={caja}
+              red={red}
+              local={local}
+              camino={camino}
+              usuario={usuario}
+            />
           </Canvas>
         </View>
       )}

@@ -58,6 +58,16 @@ export function origenRuta(g: Grafo, u: Ubicacion | null): { nodo: number; aviso
   return { nodo: cerca.nodo, aviso: null };
 }
 
+/** El aviso que ve la persona: primero el permiso; con permiso pero sin lectura, que se está buscando. */
+export function avisoPantalla(
+  permiso: 'sinPedir' | 'negado' | 'activo',
+  aviso: Aviso,
+): 'pedir' | 'negado' | 'buscando' | Exclude<Aviso, 'sinUbicacion'> {
+  if (permiso === 'sinPedir') return 'pedir';
+  if (permiso === 'negado') return 'negado';
+  return aviso === 'sinUbicacion' ? 'buscando' : aviso;
+}
+
 type Segmento = { desde: number; hasta: number; tramo: Tramo };
 type Vector = { este: number; norte: number };
 

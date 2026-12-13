@@ -35,6 +35,7 @@ export const textos = {
     explicacion: 'Usamos tu ubicación solo para trazar la ruta hasta el lugar.',
     usarUbicacion: 'Usar mi ubicación',
     sinUbicacion: 'Sin tu ubicación',
+    buscando: 'Buscando tu ubicación',
     desdePrincipal: 'La ruta sale de la entrada principal.',
     activarUbicacion: 'Activar ubicación',
     fuera: 'Estás fuera del campus',

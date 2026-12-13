@@ -2,6 +2,7 @@
 import * as Location from 'expo-location';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import type { Ubicacion } from './rutas';
 
 type Estado = 'sinPedir' | 'negado' | 'activo';
@@ -12,19 +13,27 @@ const aEstado = (p: Location.LocationPermissionResponse): Estado =>
 export function useUbicacion(): { estado: Estado; posicion: Ubicacion | null; pedir: () => void } {
   const [estado, setEstado] = useState<Estado>('sinPedir');
   const [posicion, setPosicion] = useState<Ubicacion | null>(null);
+  const [enUso, setEnUso] = useState(AppState.currentState === 'active');
 
+  // Al volver a la app (por ejemplo, desde Ajustes tras «Activar ubicación») se vuelve a leer el permiso.
   useEffect(() => {
-    Location.getForegroundPermissionsAsync().then((p) => setEstado(aEstado(p)));
+    const leer = () => Location.getForegroundPermissionsAsync().then((p) => setEstado(aEstado(p)));
+    leer();
+    const sub = AppState.addEventListener('change', (s) => {
+      setEnUso(s === 'active');
+      if (s === 'active') leer();
+    });
+    return () => sub.remove();
   }, []);
 
   const pedir = useCallback(() => {
     Location.requestForegroundPermissionsAsync().then((p) => setEstado(aEstado(p)));
   }, []);
 
-  // Se escucha el GPS solo mientras la pestaña está enfocada; al salir se detiene (batería).
+  // Se escucha el GPS solo con la pestaña enfocada y la app en primer plano; si no, se detiene (batería).
   useFocusEffect(
     useCallback(() => {
-      if (estado !== 'activo') return;
+      if (estado !== 'activo' || !enUso) return;
       let suscripcion: Location.LocationSubscription | null = null;
       let vigente = true;
       Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 5 }, ({ coords }) =>
@@ -36,7 +45,7 @@ export function useUbicacion(): { estado: Estado; posicion: Ubicacion | null; pe
         vigente = false;
         suscripcion?.remove();
       };
-    }, [estado]),
+    }, [estado, enUso]),
   );
 
   return { estado, posicion, pedir };

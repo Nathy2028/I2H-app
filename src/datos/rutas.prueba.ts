@@ -2,7 +2,7 @@
 // Sin framework: cada caso lanza un error si falla y al final imprime cuántos pasaron.
 import { construirGrafo, edificios, grafo, leerEdificios, type Grafo } from './campus';
 import { esLugar, infoLugares, lugares } from './lugares';
-import { minutosAPie, nodoMasCercano, origenRuta, pasos, ruta } from './rutas';
+import { avisoPantalla, minutosAPie, nodoMasCercano, origenRuta, pasos, ruta } from './rutas';
 
 let casos = 0;
 function afirmar(condicion: boolean, mensaje: string) {
@@ -125,6 +125,14 @@ const curva = construirGrafo(
 );
 const pasosCurva = pasos(curva, ruta(curva, 0, curva.entradas.Shakespeare!)!, 'Shakespeare');
 afirmar(igual(pasosCurva, ['Camina 100 m', 'Llegaste al Shakespeare']), `curva: ${JSON.stringify(pasosCurva)}`);
+
+// Qué aviso ve la persona: con permiso pero sin la primera lectura del GPS, se dice que se está buscando.
+afirmar(avisoPantalla('sinPedir', 'sinUbicacion') === 'pedir', 'aviso: sin pedir');
+afirmar(avisoPantalla('negado', 'sinUbicacion') === 'negado', 'aviso: negado');
+afirmar(avisoPantalla('activo', 'sinUbicacion') === 'buscando', 'aviso: activo sin lectura');
+afirmar(avisoPantalla('activo', 'fueraDelCampus') === 'fueraDelCampus', 'aviso: fuera');
+afirmar(avisoPantalla('activo', 'aproximada') === 'aproximada', 'aviso: aproximada');
+afirmar(avisoPantalla('activo', null) === null, 'aviso: ninguno');
 
 // Datos reales (campus-caminos.json): si una edición en geojson.io desconecta algo, esto lo dice.
 afirmar(grafo.principal !== null, 'falta el punto principal en campus-caminos.json');
