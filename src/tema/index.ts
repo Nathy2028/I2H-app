@@ -95,4 +95,5 @@ export const medida = {
   // Mapa 3D (spec 04).
   mapaAlto: 0.55, // fracción del alto de la ventana que ocupa el plano
   mapaVelo: 0.2, // opacidad del círculo de error del GPS
+  mapaVidrio: 0.25, // opacidad de los edificios del plano: se ve la ruta por dentro y por detrás
 } as const;

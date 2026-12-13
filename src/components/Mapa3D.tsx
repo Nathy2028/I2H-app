@@ -1,11 +1,11 @@
 import { Canvas, useThree } from '@react-three/fiber/native';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
+import { PanResponder, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { aLocal, PRECISION_MALA_M, type Edificio, type Grafo, type LatLng } from '../datos/campus';
+import { ALTO_NIVEL_M, aLocal, PRECISION_MALA_M, type Edificio, type Grafo, type LatLng } from '../datos/campus';
 import { infoLugares, lugares, type Lugar } from '../datos/lugares';
-import type { Ubicacion } from '../datos/rutas';
+import { baseEdificio, flechas, nodoMasCercano, type Ubicacion } from '../datos/rutas';
 import { colores, espacio, medida, texto, toque } from '../tema';
 import { Boton } from './Boton';
 import { PuntoMapa } from './PuntoMapa';
@@ -27,13 +27,21 @@ const DIRECCION = new THREE.Vector3(1, 1.2, 1).normalize(); // vista isométrica
 const DISTANCIA_CAMARA = 500;
 const ANCHO_RED = 1.5;
 const ANCHO_RUTA = 3;
-const ALTO_RED = 0.1;
-const ALTO_RUTA = 0.3;
+const GROSOR = 0.2;
+const SOBRE_RUTA = 0.3; // la ruta va un poco sobre la red para que no parpadee
+const ALTO_PELDANO = 0.5; // al dibujar; los peldaños reales son más bajos, pero se verían como una rampa
+const ANCHO_PUENTE = 2.5;
+const ALTO_BARANDA = 1;
+const PASO_PILARES = 10;
+const LADO_PILAR = 0.5;
+const ALTO_FLECHA = 3;
+const RADIO_FLECHA = 1.5;
 const RADIO_USUARIO = 4;
 const MARGEN_SUELO = 200;
 const RELLENO_ENCUADRE = 0.85;
 
 type Punto = { x: number; z: number };
+type Punto3 = Punto & { y: number };
 type Estado = { centro: Punto; zoom: number };
 
 const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -92,15 +100,16 @@ function figuras(e: Edificio, origen: LatLng) {
   });
 }
 
-function EdificioBloque({ edificio, origen, resaltado }: { edificio: Edificio; origen: LatLng; resaltado: boolean }) {
+// Vidrio: se ve la ruta por dentro y por detrás del edificio; las aristas siguen opacas para leer la forma.
+function EdificioBloque({ edificio, origen, base, resaltado }: { edificio: Edificio; origen: LatLng; base: number; resaltado: boolean }) {
   const { volumen, aristas } = useMemo(() => {
     const geometria = new THREE.ExtrudeGeometry(figuras(edificio, origen), { depth: edificio.altura, bevelEnabled: false });
     return { volumen: geometria, aristas: new THREE.EdgesGeometry(geometria) };
   }, [edificio, origen]);
   return (
-    <group rotation-x={-Math.PI / 2}>
+    <group rotation-x={-Math.PI / 2} position-y={base}>
       <mesh geometry={volumen}>
-        <meshLambertMaterial color={colores.superficie} />
+        <meshLambertMaterial color={colores.superficie} transparent opacity={medida.mapaVidrio} depthWrite={false} />
       </mesh>
       <lineSegments geometry={aristas}>
         <lineBasicMaterial color={resaltado ? colores.primario : colores.borde} />
@@ -109,37 +118,74 @@ function EdificioBloque({ edificio, origen, resaltado }: { edificio: Edificio; o
   );
 }
 
-// Caja plana de a a b, ya colocada en el mundo (para fusionar toda la red en una sola malla).
-function franjaGeometria(a: Punto, b: Punto, ancho: number, alto: number) {
-  return new THREE.BoxGeometry(Math.hypot(b.x - a.x, b.z - a.z), 0.2, ancho)
-    .rotateY(-Math.atan2(b.z - a.z, b.x - a.x))
-    .translate((a.x + b.x) / 2, alto, (a.z + b.z) / 2);
+// Caja de a a b, inclinada si cambian de altura, ya colocada en el mundo (para fusionarla con las demás).
+function franjaGeometria(a: Punto3, b: Punto3, ancho: number, grosor: number, sobre = 0, lado = 0) {
+  const [dx, dy, dz] = [b.x - a.x, b.y - a.y, b.z - a.z];
+  const plano = Math.hypot(dx, dz);
+  const [px, pz] = plano > 0 ? [-dz / plano, dx / plano] : [0, 0]; // perpendicular en planta, para las barandas
+  return new THREE.BoxGeometry(Math.max(Math.hypot(plano, dy), 0.01), grosor, ancho)
+    .rotateZ(Math.atan2(dy, plano))
+    .rotateY(-Math.atan2(dz, dx))
+    .translate((a.x + b.x) / 2 + px * lado, (a.y + b.y) / 2 + sobre, (a.z + b.z) / 2 + pz * lado);
 }
 
-function Franja({ a, b, ancho, alto, color }: { a: Punto; b: Punto; ancho: number; alto: number; color: string }) {
-  const largo = Math.hypot(b.x - a.x, b.z - a.z);
-  return (
-    <mesh position={[(a.x + b.x) / 2, alto, (a.z + b.z) / 2]} rotation-y={-Math.atan2(b.z - a.z, b.x - a.x)}>
-      <boxGeometry args={[largo, 0.2, ancho]} />
-      <meshBasicMaterial color={color} />
-    </mesh>
-  );
+// Escalera: bloques que suben (o bajan) de a a b, uno por peldaño dibujado.
+function peldanosGeometria(a: Punto3, b: Punto3, ancho: number) {
+  const n = Math.max(2, Math.round(Math.abs(b.y - a.y) / ALTO_PELDANO));
+  const largo = Math.hypot(b.x - a.x, b.z - a.z) / n;
+  const alto = Math.max(Math.abs(b.y - a.y) / n, GROSOR);
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n;
+    return new THREE.BoxGeometry(Math.max(largo, 0.01), alto, ancho)
+      .rotateY(-Math.atan2(b.z - a.z, b.x - a.x))
+      .translate(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+  });
 }
+
+// Puente: tablero, dos barandas y pilares hasta el suelo cada PASO_PILARES metros.
+function puenteGeometria(a: Punto3, b: Punto3, suelo: number) {
+  const tablero = [
+    franjaGeometria(a, b, ANCHO_PUENTE, GROSOR * 2),
+    franjaGeometria(a, b, GROSOR, ALTO_BARANDA, ALTO_BARANDA / 2, ANCHO_PUENTE / 2),
+    franjaGeometria(a, b, GROSOR, ALTO_BARANDA, ALTO_BARANDA / 2, -ANCHO_PUENTE / 2),
+  ];
+  const cuantos = Math.floor(Math.hypot(b.x - a.x, b.z - a.z) / PASO_PILARES);
+  const pilares = Array.from({ length: cuantos + 1 }, (_, i) => {
+    const t = cuantos === 0 ? 0.5 : i / cuantos;
+    const [x, y, z] = [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t];
+    return y - suelo > LADO_PILAR ? [new THREE.BoxGeometry(LADO_PILAR, y - suelo, LADO_PILAR).translate(x, (y + suelo) / 2, z)] : [];
+  }).flat();
+  return { tablero, pilares };
+}
+
+const fusionar = (partes: THREE.BufferGeometry[]) => {
+  if (partes.length === 0) return null;
+  const junta = mergeGeometries(partes);
+  for (const p of partes) p.dispose();
+  return junta;
+};
 
 type PropsEscena = {
   edificios: Edificio[];
   origen: LatLng;
+  grafo: Grafo;
   destacado: string | null;
+  bases: Map<string, number>;
   caja: { x0: number; x1: number; z0: number; z1: number };
+  suelo: number;
   red: THREE.BufferGeometry | null;
-  local: Punto[];
+  pilares: THREE.BufferGeometry | null;
+  ruta: THREE.BufferGeometry | null;
+  local: Punto3[];
   camino: number[] | null;
   usuario: Ubicacion | null;
 };
 
 // Todo lo que se dibuja. Memorizado: mover o acercar el plano solo cambia la cámara, no vuelve a armar la escena.
-const Escena = memo(function Escena({ edificios, origen, destacado, caja, red, local, camino, usuario }: PropsEscena) {
+const Escena = memo(function Escena(props: PropsEscena) {
+  const { edificios, origen, grafo, destacado, bases, caja, suelo, red, pilares, ruta, local, camino, usuario } = props;
   const usuarioLocal = usuario ? aLocal(usuario, origen) : null;
+  const usuarioAlto = usuario && grafo.nodos.length ? local[nodoMasCercano(grafo, usuario).nodo].y : 0;
   const radioError =
     usuario && (usuario.precision === null || usuario.precision > PRECISION_MALA_M) ? usuario.precision ?? PRECISION_MALA_M : 0;
   return (
@@ -147,23 +193,45 @@ const Escena = memo(function Escena({ edificios, origen, destacado, caja, red, l
       <color attach="background" args={[colores.tinta]} />
       <ambientLight intensity={0.8} />
       <directionalLight position={[100, 200, 50]} intensity={1.5} />
-      <mesh rotation-x={-Math.PI / 2} position={[(caja.x0 + caja.x1) / 2, 0, (caja.z0 + caja.z1) / 2]}>
+      <mesh rotation-x={-Math.PI / 2} position={[(caja.x0 + caja.x1) / 2, suelo, (caja.z0 + caja.z1) / 2]}>
         <planeGeometry args={[caja.x1 - caja.x0 + MARGEN_SUELO, caja.z1 - caja.z0 + MARGEN_SUELO]} />
         <meshBasicMaterial color={colores.superficie} />
       </mesh>
-      {edificios.map((e) => (
-        <EdificioBloque key={e.id} edificio={e} origen={origen} resaltado={e.id === destacado} />
-      ))}
       {red && (
         <mesh geometry={red}>
           <meshBasicMaterial color={colores.textoSuave} />
         </mesh>
       )}
-      {camino?.slice(1).map((n, i) => (
-        <Franja key={`r${i}`} a={local[camino[i]]} b={local[n]} ancho={ANCHO_RUTA} alto={ALTO_RUTA} color={colores.acento} />
+      {pilares && (
+        <mesh geometry={pilares}>
+          <meshBasicMaterial color={colores.borde} />
+        </mesh>
+      )}
+      {ruta && (
+        <mesh geometry={ruta}>
+          <meshBasicMaterial color={colores.acento} />
+        </mesh>
+      )}
+      {camino &&
+        flechas(grafo, camino).map(({ desde, hasta, sube }) => {
+          const [a, b] = [local[desde], local[hasta]];
+          return (
+            <mesh
+              key={`${desde}-${hasta}`}
+              position={[(a.x + b.x) / 2, Math.max(a.y, b.y) + ALTO_FLECHA, (a.z + b.z) / 2]}
+              rotation-x={sube ? 0 : Math.PI}
+            >
+              <coneGeometry args={[RADIO_FLECHA, ALTO_FLECHA, 12]} />
+              <meshBasicMaterial color={colores.acento} />
+            </mesh>
+          );
+        })}
+      {/* Los edificios van al final: son translúcidos y se dibujan sobre lo opaco. */}
+      {edificios.map((e) => (
+        <EdificioBloque key={e.id} edificio={e} origen={origen} base={bases.get(e.id) ?? 0} resaltado={e.id === destacado} />
       ))}
       {usuarioLocal && (
-        <group position={[usuarioLocal.x, 0, usuarioLocal.z]}>
+        <group position={[usuarioLocal.x, usuarioAlto, usuarioLocal.z]}>
           <mesh position-y={1}>
             <cylinderGeometry args={[RADIO_USUARIO, RADIO_USUARIO, 1, 24]} />
             <meshBasicMaterial color={colores.primario} />
@@ -181,11 +249,14 @@ const Escena = memo(function Escena({ edificios, origen, destacado, caja, red, l
 });
 
 export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alElegir }: Props) {
-  const { height: altoVentana } = useWindowDimensions();
-  const alto = Math.round(altoVentana * medida.mapaAlto);
-  const [ancho, setAncho] = useState(0);
+  const [{ ancho, alto }, setTamano] = useState({ ancho: 0, alto: 0 });
 
-  const local = useMemo(() => grafo.nodos.map((n) => aLocal(n, origen)), [grafo, origen]);
+  // Cada nodo en metros del mundo, a la altura de su nivel.
+  const local = useMemo(
+    () => grafo.nodos.map((n): Punto3 => ({ ...aLocal(n, origen), y: n.alt * ALTO_NIVEL_M })),
+    [grafo, origen],
+  );
+  const suelo = useMemo(() => Math.min(0, ...local.map((p) => p.y)) - GROSOR, [local]);
   const campus = useMemo(
     () => edificios.flatMap((e) => e.contornos.flatMap((c) => c.exterior.map((p) => aLocal(p, origen)))),
     [edificios, origen],
@@ -195,15 +266,37 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
     const zs = campus.map((p) => p.z);
     return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
   }, [campus]);
-  // Toda la red de caminos en una sola malla: una llamada de dibujo en vez de una por tramo.
-  const red = useMemo(
-    () =>
-      grafo.tramos.length
-        ? mergeGeometries(grafo.tramos.map((t) => franjaGeometria(local[t.desde], local[t.hasta], ANCHO_RED, ALTO_RED)))
-        : null,
-    [grafo, local],
+  const bases = useMemo(
+    () => new Map(edificios.map((e) => [e.id, baseEdificio(e, grafo) * ALTO_NIVEL_M])),
+    [edificios, grafo],
   );
+
+  // La red entera en dos mallas (caminos, gradas y puente; pilares): dos llamadas de dibujo, no una por tramo.
+  const { red, pilares } = useMemo(() => {
+    const partes: THREE.BufferGeometry[] = [];
+    const soportes: THREE.BufferGeometry[] = [];
+    for (const t of grafo.tramos) {
+      const [a, b] = [local[t.desde], local[t.hasta]];
+      if (t.tipo === 'gradas') partes.push(...peldanosGeometria(a, b, ANCHO_RED));
+      else if (t.tipo === 'puente') {
+        const { tablero, pilares } = puenteGeometria(a, b, suelo);
+        partes.push(...tablero);
+        soportes.push(...pilares);
+      } else partes.push(franjaGeometria(a, b, ANCHO_RED, GROSOR));
+    }
+    return { red: fusionar(partes), pilares: fusionar(soportes) };
+  }, [grafo, local, suelo]);
   useEffect(() => () => red?.dispose(), [red]); // fiber no libera geometrías pasadas como prop
+  useEffect(() => () => pilares?.dispose(), [pilares]);
+
+  const ruta = useMemo(
+    () =>
+      camino && camino.length > 1
+        ? fusionar(camino.slice(1).map((n, i) => franjaGeometria(local[camino[i]], local[n], ANCHO_RUTA, GROSOR, SOBRE_RUTA)))
+        : null,
+    [camino, local],
+  );
+  useEffect(() => () => ruta?.dispose(), [ruta]);
 
   const camara = useMemo(() => Object.assign(new THREE.OrthographicCamera(), { manual: true }), []);
   const [estado, setEstado] = useState<Estado | null>(null);
@@ -214,17 +307,17 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
   // Solo al conocer el tamaño o elegir otro lugar. Las lecturas del GPS cambian la ruta pero no mueven la vista
   // que la persona acomodó; «Centrar» vuelve a encuadrar la ruta actual.
   useEffect(() => {
-    if (ancho > 0) setEstado(encuadre());
+    if (ancho > 0 && alto > 0) setEstado(encuadre());
   }, [ancho, alto, elegido]);
 
-  // Posición en pantalla de cada lugar, recalculada solo cuando se mueve la cámara.
+  // Posición en pantalla de cada lugar (a la altura de su nivel), recalculada solo cuando se mueve la cámara.
   const puntos = useMemo(() => {
     if (!estado) return [];
     ajustarCamara(camara, estado, ancho, alto);
     return lugares.flatMap((lugar) => {
       const nodo = grafo.entradas[lugar];
       if (nodo === undefined) return [];
-      const p = new THREE.Vector3(local[nodo].x, 0, local[nodo].z).project(camara);
+      const p = new THREE.Vector3(local[nodo].x, local[nodo].y, local[nodo].z).project(camara);
       const x = ((p.x + 1) / 2) * ancho;
       const y = ((1 - p.y) / 2) * alto;
       return x < 0 || x > ancho || y < 0 || y > alto ? [] : [{ lugar, x, y }];
@@ -280,7 +373,11 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
   const destacado = elegido ? infoLugares[elegido].edificio : null;
 
   return (
-    <View style={[estilos.marco, { height: alto }]} onLayout={(e) => setAncho(e.nativeEvent.layout.width)} {...responder.panHandlers}>
+    <View
+      style={estilos.marco}
+      onLayout={(e) => setTamano({ ancho: e.nativeEvent.layout.width, alto: e.nativeEvent.layout.height })}
+      {...responder.panHandlers}
+    >
       {/* pointerEvents none: los gestos los maneja este componente, no el Canvas. */}
       {ancho > 0 && estado && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible accessibilityLabel="Plano 3D del campus">
@@ -289,9 +386,14 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
             <Escena
               edificios={edificios}
               origen={origen}
+              grafo={grafo}
               destacado={destacado}
+              bases={bases}
               caja={caja}
+              suelo={suelo}
               red={red}
+              pilares={pilares}
+              ruta={ruta}
               local={local}
               camino={camino}
               usuario={usuario}
@@ -319,7 +421,7 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
 }
 
 const estilos = StyleSheet.create({
-  marco: { backgroundColor: colores.tinta, borderWidth: medida.linea, borderColor: colores.borde, overflow: 'hidden' },
+  marco: { flex: 1, backgroundColor: colores.tinta, borderWidth: medida.linea, borderColor: colores.borde, overflow: 'hidden' },
   punto: { position: 'absolute' },
   creditos: { ...texto.nota, color: colores.textoSuave, position: 'absolute', left: espacio.s, bottom: espacio.xs },
   centrar: { position: 'absolute', right: espacio.s, bottom: espacio.s },
