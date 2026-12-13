@@ -8,7 +8,9 @@
     "icon": "./assets/icono-app-i2h.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#050307",
-    "ios": { "supportsTablet": false },
+    "ios": {
+      "supportsTablet": false
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#050307",
@@ -26,7 +28,8 @@
           "imageWidth": 150
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-asset"
     ]
   }
 }

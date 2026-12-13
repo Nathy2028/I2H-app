@@ -11,6 +11,8 @@ export type Dibujo = { ancho: number; alto: number; capas: [string, number[]][] 
 export const dibujos = pixeles.dibujos as unknown as Record<keyof typeof pixeles.dibujos, Dibujo>;
 /** Cuadros de nooby-final@2x.png, por su nombre en nooby-final.json («Nooby final #idle 0.aseprite»). */
 export const cuadrosNooby = pixeles.cuadros as unknown as Record<string, Dibujo>;
+/** Splash art de Nooby (nooby-splash.png), recortado al dibujo: cada cuadro con su duración en ms, en orden. */
+export const cuadrosSplash = pixeles.splash as unknown as { dibujo: Dibujo; ms: number }[];
 
 /** `pixel`: puntos que mide cada píxel del dibujo. */
 export const PixelArt = memo(function PixelArt({ dibujo, pixel }: { dibujo: Dibujo; pixel: number }) {

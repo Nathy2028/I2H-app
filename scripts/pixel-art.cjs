@@ -96,7 +96,47 @@ for (const [nombre, { frame: f }] of Object.entries(hojaJson.frames)) {
 }
 for (const n of Object.values(FRUTAS)) assert(dibujos[n], `Falta la fruta ${n} en el sheet`);
 
-fs.writeFileSync(path.join(assets, 'nooby/pixeles.json'), JSON.stringify({ dibujos, cuadros }));
+// Splash art de Nooby (nooby-splash.json + nooby-splash.png, 1 píxel de archivo por píxel de arte): 5 cuadros de
+// 80 × 64 con su duración (pestañeo). Cada cuadro se recorta al dibujo (x 21–58, y 2–62, la misma caja en todos),
+// para que la app centre el dibujo y no el cuadro completo. Se guardan en orden: [{ dibujo, ms }, …].
+const RECORTE_SPLASH = { x: 21, y: 2, ancho: 38, alto: 61 };
+const splashJson = JSON.parse(fs.readFileSync(path.join(assets, 'nooby/nooby-splash.json'), 'utf8'));
+const splashPng = leer('nooby/nooby-splash.png');
+// El panel web (NoobySplash.web.tsx) usa meta.size del JSON para escalar el sheet: debe coincidir con el PNG.
+assert(
+  splashJson.meta.size.w === splashPng.width && splashJson.meta.size.h === splashPng.height,
+  'meta.size de nooby-splash.json no coincide con el PNG',
+);
+const splashCuadros = Object.values(splashJson.frames);
+const splash = splashCuadros.map(({ frame: f, duration }) => {
+  const completo = cuadricula(splashPng, 1, f.x, f.y, f.w, f.h);
+  // Comprueba que todo el dibujo quede dentro del recorte.
+  completo.forEach((fila, y) =>
+    fila.forEach((c, x) => {
+      const dentro =
+        x >= RECORTE_SPLASH.x && x < RECORTE_SPLASH.x + RECORTE_SPLASH.ancho &&
+        y >= RECORTE_SPLASH.y && y < RECORTE_SPLASH.y + RECORTE_SPLASH.alto;
+      assert(dentro || c === null, `El splash se sale del recorte en (${x}, ${y})`);
+    }),
+  );
+  const celdas = completo
+    .slice(RECORTE_SPLASH.y, RECORTE_SPLASH.y + RECORTE_SPLASH.alto)
+    .map((fila) => fila.slice(RECORTE_SPLASH.x, RECORTE_SPLASH.x + RECORTE_SPLASH.ancho));
+  return { dibujo: dibujo(celdas), ms: duration };
+});
+// La caja de los 5 cuadros juntos es exactamente el recorte.
+const unidos = Array.from({ length: RECORTE_SPLASH.alto }, (_, y) =>
+  Array.from({ length: RECORTE_SPLASH.ancho }, (_, x) =>
+    splashCuadros.some(({ frame: f }) => {
+      const i = ((f.y + RECORTE_SPLASH.y + y) * splashPng.width + f.x + RECORTE_SPLASH.x + x) * 4;
+      return splashPng.data[i + 3] !== 0;
+    }) ? '#' : null,
+  ),
+);
+assert.deepStrictEqual(recortar(unidos).length, RECORTE_SPLASH.alto, 'El recorte del splash no es el alto del dibujo');
+assert.deepStrictEqual(recortar(unidos)[0].length, RECORTE_SPLASH.ancho, 'El recorte del splash no es el ancho del dibujo');
+
+fs.writeFileSync(path.join(assets, 'nooby/pixeles.json'), JSON.stringify({ dibujos, cuadros, splash, splashRecorte: RECORTE_SPLASH }));
 
 // El cuarto tiene cientos de colores: se queda como imagen, ampliada ×4 sin suavizar (960 px = 240 puntos a @4x).
 const cuarto = leer('nooby/cuarto@2x.png');

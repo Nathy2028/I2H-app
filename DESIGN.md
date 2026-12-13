@@ -103,6 +103,12 @@ Medidas fijas de componentes en `medida` (`src/tema/index.ts`). Las de la consol
 | `medida.noobyDibujo` | izquierda 80 · ancho 60 · cola 40 · giro 16 · patas 152 · boca 118 | Dónde está el gato dentro de su cuadro de 240: sirve para que no salga del cuarto (contando la cola al caminar de lado) y para ubicar su boca en el minijuego |
 | `medida.alfombra` | 200 | Altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas |
 
+Y la del splash:
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `medida.pixelSplash` | 3 | Puntos (o px CSS en la web) por cada píxel del splash art de Nooby (`assets/nooby/nooby-splash.png`): el dibujo de 38 × 61 queda de 114 × 183 |
+
 ## 3. Componentes
 
 Todos vivirán en `src/components/`, con props en español y estilos que usan solo tokens.
@@ -177,7 +183,7 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 
 | Pantalla | Componentes |
 | --- | --- |
-| Splash | Nooby y logo centrados sobre `fondo` con brillo morado; barra de carga de `EstadoPantalla`. Sin más texto |
+| Splash | Nooby (splash art pestañeando, `NoobySplash` a `medida.pixelSplash`) y logo centrados sobre `fondo` con brillo morado; barra de carga de `EstadoPantalla`. Sin más texto. En la web también es la carga del panel de admin (spec 07) |
 | Registro e inicio de sesión | Logo · `CampoTexto` (nombre, correo, contraseña) · `Boton` primario «Crear cuenta» o «Entrar» · `Boton` secundario «Continuar con Google» · `Boton` texto «¿Olvidaste tu contraseña?» |
 | Inicio | `EncabezadoPantalla` con logo y perfil · `TarjetaAnuncio` (el último, con «Ver todos») · cuenta regresiva en `texto.display` · `TarjetaActividad` (próximas) · acceso a `ConsolaNooby` · `FilaAvatares` de jueces y de mentores · `TarjetaPersona` de auspiciantes |
 | Agenda | `EncabezadoPantalla` · selector de día con tres `Boton` (Vie 19, Sáb 20, Dom 21; el día elegido en primario) · lista de `TarjetaActividad` ordenada por hora |
@@ -200,7 +206,8 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 - Nooby mide al menos 96 de alto y deja 16 libres alrededor. Va sobre `fondo`, `tinta`, `superficie` o el brillo morado del splash; nunca sobre `acento`, sobre `primario` sólido ni sobre fotos. Aparece en el splash, en «Cuida a Nooby» y en los estados vacíos y de error. Nunca encima de tarjetas, anuncios o retos.
 - El estilo pixel del equipo se aplica al entorno de Nooby (consola, cuarto, botones), nunca a su figura.
 - La app usa la versión pixel art de Nooby hecha por el equipo (`docs/diseno/nooby-equipo/nooby-pixel.png`), que respeta el diseño original del cliente (`docs/diseno/marca/`) dentro de la libertad creativa que dio (PRD, P1 y A23). No se redibuja ni se recolorea más.
-- Se escala sin suavizado, en múltiplos enteros cuando se pueda, para que los píxeles queden nítidos.
+- En el splash va el splash art del equipo (`assets/nooby/nooby-splash.png`, con su `nooby-splash.json` de Aseprite): 5 cuadros de 80 × 64 en los que Nooby pestañea (2000 ms quieto y cuatro cuadros de 100 ms, en bucle). Se centra por el dibujo (x 21–58, y 2–62), no por el cuadro completo, y se muestra a escala 3 (114 × 183).
+- Se escala sin suavizado, en múltiplos enteros cuando se pueda, para que los píxeles queden nítidos. En la app se dibuja con `PixelArt`, nunca con `Image`; en la web (panel), con CSS `image-rendering: pixelated`.
 
 ## 6. Voz y textos
 
@@ -218,7 +225,7 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 - Todo control mide al menos 48 × 48, tiene `accessibilityRole` y una etiqueta que se entiende sin ver la pantalla.
 - «Ahora», «Nuevo», «Detalles abiertos» y los estados se dicen con texto, no solo con color.
 - Lo que se muestra en Press Start 2P también está en su etiqueta accesible.
-- Con «reducir movimiento» activado, Nooby y las transiciones aparecen sin animación.
+- Con «reducir movimiento» activado, Nooby y las transiciones aparecen sin animación. En el splash, Nooby se queda en el cuadro 0 (ojos abiertos); en la web se lee `prefers-reduced-motion`.
 
 ## 8. Sí y no
 

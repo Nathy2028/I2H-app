@@ -15,6 +15,11 @@ La versión web de la app, desde la que la única cuenta de admin añade, edita 
 
 ## Pantallas
 
+### Carga
+- Mientras cargan las fuentes y Firebase revisa la sesión, el panel muestra el mismo splash de la app (`Splash` en `app/_layout.tsx`): Nooby pestañeando, el logo y la barra de carga sobre el brillo morado.
+- Nooby es el splash art del equipo (`assets/nooby/nooby-splash.png` y `nooby-splash.json`, el mismo archivo que usa la app, sin copiarlo). En la web lo dibuja `src/components/NoobySplash.web.tsx`, sin PixelArt: el sheet va de fondo de un `div` con `image-rendering: pixelated`, a escala 3 (`medida.pixelSplash`: el dibujo mide 114 × 183 px), y solo se ve el dibujo de cada cuadro (x 21–58, y 2–62), que es lo que se centra.
+- Cambia de cuadro con la `duration` de cada cuadro del JSON (2000, 100, 100, 100 y 100 ms), en bucle. Con `prefers-reduced-motion: reduce` se queda quieto en el cuadro 0.
+
 ### Ingreso
 - Logo, título «Panel de admin», `Usuario` (el correo de la cuenta admin) y `Clave`, y el botón primario «Entrar al panel».
 - Si la cuenta no es admin: «✕ Esta cuenta no tiene acceso al panel.» y se cierra la sesión.
@@ -60,6 +65,9 @@ Las fotos y los logos se cargan por **URL** en esta entrega. Subir archivos nece
 - [x] Un usuario normal de la app no puede escribir en ninguna colección del panel (probarlo desde la app: debe fallar por permisos). *(Comprobado con una cuenta de participante contra el proyecto real: escribir en `retos` y crearse en `admins` da 403.)*
 - [x] Nadie fuera del admin puede leer `privado/mentorias`. *(Participante: 403. Admin: 200.)*
 - [ ] El panel usa los colores, fuentes y esquinas rectas de DESIGN.md, y todos los campos tienen etiqueta.
+- [x] La carga del panel usa el splash art de Nooby con CSS (`image-rendering: pixelated`, escala 3, recorte x 21–58, y 2–62) y no PixelArt. *(Comprobado con `npx expo export --platform web`: Metro usa `NoobySplash.web.tsx` y publica el mismo `assets/nooby/nooby-splash.png`. `npx tsc --noEmit` sin errores.)*
+- [x] Los cuadros cambian con la `duration` del JSON, en bucle, y con `prefers-reduced-motion` se ve el cuadro 0 quieto. *(Revisado en el código: `useCuadroSplash` en `src/components/cuadroSplash.ts` lee las duraciones de `nooby-splash.json`.)*
+- [ ] En el navegador, Nooby se ve nítido y pestañea cada 2 s. *(Falta verlo con `npx expo start --web`.)*
 
 ## Fuera de alcance
 
@@ -79,4 +87,5 @@ Envío de notificaciones push (E5), subir imágenes a Storage, varias cuentas de
 11. **Panel en pantallas angostas.** El menú lateral pasa a un menú desplegable (hamburguesa).
 12. **Pedir mentoría (pedido del equipo; adelanta E6 y E7).** Las tarjetas de «Mentores disponibles» abren `app/persona/[tipo]/[id].tsx` con la foto, el cargo, la descripción, el día, el lugar y los horarios, y el botón «Pedir mentoría». El participante escribe la clave de mentorías y, si es correcta, ve el teléfono del mentor con «Llamar» y «Escribir por WhatsApp». Sin Cloud Functions (piden Blaze), la seguridad está en las reglas: el pedido `solicitudesMentoria/{uid}_{mentor}` solo se crea si su `clave` coincide con `privado/mentorias`, y `mentoresContacto/{mentor}` (el teléfono, que se carga en el formulario de Mentores) solo lo lee quien ya tiene un pedido. El panel tiene la sección «Pedidos de mentoría» (solo lectura, agrupada por mentor). Cada participante pide una vez por mentor; después ve el contacto directo. Esto reemplaza la idea de «reservar horario» de DESIGN.md por un contacto directo.
 4. **Proyecto de Firebase.** Se cambió al proyecto propio del equipo, `interact2hack-2027`, creado con el Firebase CLI. La cuenta de admin es `admin@interact2hack.com`.
+13. **Carga del panel con el splash art (pedido del equipo, 12 de diciembre de 2026).** El pedido hablaba de una carpeta `admin/` con Vite, pero el panel es Expo web (ver «Qué es»). Su pantalla de carga ya era el `Splash` de la app, así que no se creó otra: el mismo componente `NoobySplash` tiene una versión web (`NoobySplash.web.tsx`, que Metro elige solo en el navegador) con CSS en lugar de PixelArt. La URL del PNG sale de `expo-asset`, que se declaró en `package.json` (ya venía instalado con Expo; `npx expo install` también lo agregó a los plugins de `app.json`). Los datos del sheet (cuadros, duraciones y recorte) los comparten la app y el panel en `src/components/cuadroSplash.ts`.
 

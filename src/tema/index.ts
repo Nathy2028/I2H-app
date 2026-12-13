@@ -64,7 +64,7 @@ export const medida = {
   puntoPestana: 6,
   avatar: 56,
   nooby: 96,
-  noobySplash: 150,
+  pixelSplash: 3, // cada píxel del splash art de Nooby (nooby-splash.png) mide 3 puntos: el dibujo queda de 114 × 183
   logo: 96,
   logoSplash: 200,
   barraCarga: 180,

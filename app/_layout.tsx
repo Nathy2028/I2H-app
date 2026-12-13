@@ -10,7 +10,8 @@ import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { BarraCarga, Nooby } from '../src/components/EstadoPantalla';
+import { BarraCarga } from '../src/components/EstadoPantalla';
+import { NoobySplash } from '../src/components/NoobySplash';
 import { esAdmin, soloAdmin } from '../src/datos/admin';
 import { auth } from '../src/servicios/firebase';
 import { colores, espacio, medida } from '../src/tema';
@@ -80,7 +81,8 @@ export default function Raiz() {
   );
 }
 
-// DESIGN.md, sección 4: Nooby y logo centrados sobre fondo con brillo morado, y la barra de carga.
+// DESIGN.md, sección 4: Nooby (splash art pestañeando) y logo centrados sobre fondo con brillo morado, y la barra
+// de carga. En la web es también la carga del panel de admin mientras Firebase revisa la sesión (spec 07).
 function Splash() {
   return (
     <View style={estilos.splash}>
@@ -93,7 +95,7 @@ function Splash() {
         </Defs>
         <Rect width="100%" height="100%" fill="url(#brillo)" />
       </Svg>
-      <Nooby tamano={medida.noobySplash} />
+      <NoobySplash pixel={medida.pixelSplash} />
       <Image
         source={require('../assets/logo-i2h.png')}
         style={estilos.logo}
