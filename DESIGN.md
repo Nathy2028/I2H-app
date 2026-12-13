@@ -108,6 +108,7 @@ Y la del splash:
 | Token | Valor | Uso |
 | --- | --- | --- |
 | `medida.pixelSplash` | 3 | Puntos (o px CSS en la web) por cada píxel del splash art de Nooby (`assets/nooby/nooby-splash.png`): el dibujo de 38 × 61 queda de 114 × 183 |
+| `medida.pixelPerfil` | 2 | El mismo splash art en el perfil: 76 × 122 (cumple el mínimo de 96 de alto) |
 
 ## 3. Componentes
 
@@ -191,7 +192,7 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 | Mapa | `EncabezadoPantalla` · plano propio con 5 `PuntoMapa` (Casa Blanca, Salón Azul, patio interno del Da Vinci, Calderón de la Barca y Shakespeare) · leyenda numerada debajo |
 | Auspiciantes, mentores y jueces | Listas de `TarjetaPersona`. Página de cada uno: foto o logo grande, nombre, rol y datos. En la página del mentor: `CampoTexto` para la clave de mentorías (una sola vez) y la lista de horarios con `Boton` «Reservar horario» |
 | Anuncios | `EncabezadoPantalla` con volver · lista de `TarjetaAnuncio`, la más nueva arriba |
-| Perfil | `EncabezadoPantalla` con volver · nombre de usuario · `CampoTexto` para editar nombre, correo y contraseña · `Boton` secundario «Cerrar sesión» · `Boton` texto en `error` «Eliminar mi cuenta» |
+| Perfil | `EncabezadoPantalla` con volver · Nooby pestañeando (`NoobySplash` a `medida.pixelPerfil`), centrado y solo, fuera de tarjetas y campos · nombre de usuario · `CampoTexto` para editar nombre, correo y contraseña · `Boton` secundario «Cerrar sesión» · `Boton` texto en `error` «Eliminar mi cuenta» |
 | Cuida a Nooby | `EncabezadoPantalla` · `ConsolaNooby` (barras de comida, diversión y cariño con sus íconos; cuarto; botones Comer, Jugar y Acariciar) · texto del estado de Nooby · `Boton` primario «Empezar con un Nooby nuevo», solo si Nooby murió |
 
 Toda pantalla usa `colores.fondo`, margen lateral 16 y área segura arriba y abajo. Cada pantalla que carga datos usa `EstadoPantalla` para carga, vacío y error.
@@ -203,7 +204,7 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 - El logo y el ícono se usan tal como están en `docs/diseno/marca/`: ni recolorear, ni deformar, ni redibujar, ni aplicar filtros.
 - El logo va sobre `fondo`, `tinta` o `primarioProfundo`; nunca sobre fondos claros. Mide al menos 96 de ancho y respeta su área de protección (X = altura del «2»).
 - El ícono de la app es el monograma del cliente (`marca/icono-app-i2h.png`), sin texto adicional.
-- Nooby mide al menos 96 de alto y deja 16 libres alrededor. Va sobre `fondo`, `tinta`, `superficie` o el brillo morado del splash; nunca sobre `acento`, sobre `primario` sólido ni sobre fotos. Aparece en el splash, en «Cuida a Nooby» y en los estados vacíos y de error. Nunca encima de tarjetas, anuncios o retos.
+- Nooby mide al menos 96 de alto y deja 16 libres alrededor. Va sobre `fondo`, `tinta`, `superficie` o el brillo morado del splash; nunca sobre `acento`, sobre `primario` sólido ni sobre fotos. Aparece en el splash, en el perfil, en «Cuida a Nooby» y en los estados vacíos y de error. Nunca encima de tarjetas, anuncios o retos.
 - El estilo pixel del equipo se aplica al entorno de Nooby (consola, cuarto, botones), nunca a su figura.
 - La app usa la versión pixel art de Nooby hecha por el equipo (`docs/diseno/nooby-equipo/nooby-pixel.png`), que respeta el diseño original del cliente (`docs/diseno/marca/`) dentro de la libertad creativa que dio (PRD, P1 y A23). No se redibuja ni se recolorea más.
 - En el splash va el splash art del equipo (`assets/nooby/nooby-splash.png`, con su `nooby-splash.json` de Aseprite): 5 cuadros de 80 × 64 en los que Nooby pestañea (2000 ms quieto y cuatro cuadros de 100 ms, en bucle). Se centra por el dibujo (x 21–58, y 2–62), no por el cuadro completo, y se muestra a escala 3 (114 × 183).
@@ -238,7 +239,7 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 | Bordes de 2 para separar tarjetas | Sombras, o degradados fuera de la barra de progreso |
 | «● AHORA» en la actividad en curso | Una actividad resaltada solo con color |
 | Pixel en pastillas, contadores y la consola de Nooby | Párrafos o títulos de información en Press Start 2P |
-| Nooby en el splash, en su pestaña y en los vacíos | Nooby decorando tarjetas o encabezados |
+| Nooby en el splash, en su pestaña, en el perfil y en los vacíos | Nooby decorando tarjetas o encabezados |
 | Reutilizar `Boton` y las tarjetas | Un `Pressable` con estilos nuevos en cada pantalla |
 
 ## 9. Decisiones pendientes

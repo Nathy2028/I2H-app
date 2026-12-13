@@ -12,6 +12,7 @@ import { Boton } from '../src/components/Boton';
 import { CampoTexto } from '../src/components/CampoTexto';
 import { DialogoConfirmar } from '../src/components/DialogoConfirmar';
 import { EncabezadoPantalla } from '../src/components/EncabezadoPantalla';
+import { NoobySplash } from '../src/components/NoobySplash';
 import { Pantalla } from '../src/components/Pantalla';
 import { mensajeError } from '../src/datos/acceso';
 import { SelectorTarjetas } from '../src/components/SelectorTarjetas';
@@ -111,6 +112,10 @@ export default function Perfil() {
   return (
     <Pantalla conPestanas={false}>
       <EncabezadoPantalla etiqueta="Tu cuenta" titulo="Perfil" alVolver={() => router.back()} />
+      {/* Nooby solo y centrado, fuera de tarjetas y campos (DESIGN.md, sección 5). Con «reducir movimiento», quieto. */}
+      <View style={estilos.nooby}>
+        <NoobySplash pixel={medida.pixelPerfil} />
+      </View>
       <Text style={estilos.nombre}>{usuario?.nombre ?? ''}</Text>
 
       <View style={estilos.formulario}>
@@ -205,6 +210,8 @@ export default function Perfil() {
 }
 
 const estilos = StyleSheet.create({
+  // Con el gap de 12 de Pantalla, deja 16 libres arriba y abajo de Nooby.
+  nooby: { alignItems: 'center', paddingVertical: espacio.xs },
   nombre: { ...texto.tarjeta, color: colores.textoSuave },
   formulario: { gap: espacio.l, marginTop: espacio.m },
   error: { ...texto.nota, color: colores.error },

@@ -25,6 +25,7 @@
 
 ### Cerrar sesión
 - En esta entrega, el botón del perfil en el encabezado del Inicio abre una pantalla `perfil.tsx` mínima con el nombre del usuario y `Boton` secundario «Cerrar sesión». El resto del perfil es de la épica E8.
+- Debajo del encabezado («Tu cuenta» / «Perfil») y arriba del nombre y los campos, Nooby pestañeando (`NoobySplash`, el splash art de la spec 00) a escala 2 (`medida.pixelPerfil`, 76 × 122), centrado y solo, fuera de tarjetas y campos. Con «reducir movimiento», el cuadro 0 quieto. Ver Dudas, 3.
 
 ## Reglas
 
@@ -54,6 +55,10 @@
 - [ ] «¿Olvidaste tu contraseña?» envía el correo de Firebase y muestra la confirmación con «✓».
 - [ ] Mientras se envía un formulario, el botón muestra que está cargando y no se puede tocar dos veces.
 - [ ] Todos los campos tienen etiqueta visible y `accessibilityLabel`.
+- [x] En el perfil, Nooby pestañea centrado entre el encabezado y el nombre, a escala 2 (76 × 122), fuera de tarjetas y campos, con 16 libres arriba y abajo. *(Revisado en `app/perfil.tsx`; `npx tsc --noEmit` sin errores.)*
+- [x] Con Nooby, «Guardar cambios» y «Cerrar sesión» se siguen alcanzando desplazando la pantalla. *(La pantalla va dentro del `ScrollView` de `Pantalla`. En 320 × 568, el campo «Nombre» termina hacia los 361 pt: se ve sin desplazar.)*
+- [x] Con «reducir movimiento», Nooby se queda en el cuadro 0. *(Lo hace `NoobySplash`, el mismo componente del splash.)*
+- [ ] En el teléfono, Nooby se ve nítido en el perfil y pestañea cada 2 s. *(Falta verlo en Expo Go.)*
 
 ## Fuera de alcance
 
@@ -64,3 +69,4 @@ Google Sign-In (H1.4), edición de perfil y eliminación de cuenta (E8).
 
 1. **Reto en el registro (pedido del equipo, 1 de diciembre de 2026).** Cambia D3: además de nombre, correo y contraseña, cada participante elige su reto. Como los retos solo se leen con sesión iniciada (D2, P10), se pide en un paso 2 (`app/elegir-reto.tsx`) justo después de crear la cuenta. `(tabs)/_layout.tsx` lleva a ese paso a cualquier usuario sin `reto` mientras haya retos cargados. Se guarda en `usuarios/{uid}.reto` (id del reto) y se puede cambiar en el perfil.
 2. **Confirmar contraseña y ojito.** El registro pide la contraseña dos veces y todos los campos de contraseña tienen el botón para mostrarla u ocultarla.
+3. **Nooby en el perfil (pedido del equipo, 12 de diciembre de 2026).** Se agregó el splash art animado al perfil, que no tiene otra spec (la épica E8 está pendiente). Va a escala 2 y no a la 3 del splash, para que pese menos junto al formulario y cumpla el mínimo de 96 de alto de DESIGN.md. DESIGN.md (secciones 4, 5 y 8) ahora cuenta el perfil entre las pantallas donde aparece Nooby.
