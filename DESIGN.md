@@ -162,7 +162,7 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 ### `BannerAuspiciantes`
 - Props: `auspiciantes`, `alElegir`.
 - Un auspiciante a la vez, del ancho del contenido: el recuadro de logo de `TarjetaPersona`, «AUSPICIANTE», nombre, descripción en 2 líneas (`texto.nota`) y «Ver más ›» en `primario`. Fondo `superficie`, borde 2 `borde`.
-- Pasa solo al siguiente cada 5 s y se desliza con el dedo. No rota con un solo auspiciante, mientras se arrastra ni con lector de pantalla.
+- Pasa solo al siguiente cada 5 s y se desliza con el dedo. No rota con un solo auspiciante, mientras se arrastra, con lector de pantalla ni con «reducir movimiento» del sistema.
 - Debajo, ●/○ dicen en cuál vas (solo con más de uno); el lector de pantalla oye «Auspiciante 2 de 3: …». Cada página es un botón que abre la página del auspiciante, con «Visitar sitio web» si tiene `url`.
 
 ### `FilaAvatares`

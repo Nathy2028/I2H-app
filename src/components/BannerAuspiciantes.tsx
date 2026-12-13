@@ -8,19 +8,25 @@ const ROTAR_MS = 5000; // cada cuánto pasa solo al siguiente auspiciante
 type Props = { auspiciantes: Auspiciante[]; alElegir: (id: string) => void };
 
 // Banner del Inicio: un auspiciante a la vez, pasa solo y también se desliza con el dedo.
-// No se mueve solo con un único auspiciante, mientras lo arrastras ni con lector de pantalla.
+// No se mueve solo con un único auspiciante, mientras lo arrastras, con lector de pantalla ni con «reducir
+// movimiento» del sistema (WCAG 2.2.2).
 export function BannerAuspiciantes({ auspiciantes, alElegir }: Props) {
   const n = auspiciantes.length;
   const [ancho, setAncho] = useState(0);
   const [actual, setActual] = useState(0);
   const [arrastrando, setArrastrando] = useState(false);
   const [lector, setLector] = useState(false);
+  const [quieto, setQuieto] = useState(false);
   const lista = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     AccessibilityInfo.isScreenReaderEnabled().then(setLector);
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setLector);
-    return () => sub.remove();
+    AccessibilityInfo.isReduceMotionEnabled().then(setQuieto);
+    const subs = [
+      AccessibilityInfo.addEventListener('screenReaderChanged', setLector),
+      AccessibilityInfo.addEventListener('reduceMotionChanged', setQuieto),
+    ];
+    return () => subs.forEach((s) => s?.remove());
   }, []);
 
   // El admin puede borrar uno mientras el banner va por el último.
@@ -29,10 +35,10 @@ export function BannerAuspiciantes({ auspiciantes, alElegir }: Props) {
   }, [actual, n]);
 
   useEffect(() => {
-    if (n < 2 || ancho === 0 || arrastrando || lector) return;
+    if (n < 2 || ancho === 0 || arrastrando || lector || quieto) return;
     const t = setInterval(() => setActual((i) => siguiente(i, n)), ROTAR_MS);
     return () => clearInterval(t);
-  }, [n, ancho, arrastrando, lector]);
+  }, [n, ancho, arrastrando, lector, quieto]);
 
   useEffect(() => {
     if (ancho > 0) lista.current?.scrollTo({ x: actual * ancho, animated: true });
