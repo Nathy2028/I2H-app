@@ -9,12 +9,14 @@ import { Pantalla } from '../../../src/components/Pantalla';
 import { textos } from '../../../src/textos';
 import { pedirMentoria, resumenMentoria, useMentor, type Mentor } from '../../../src/datos/mentores';
 import { iniciales, useUsuario } from '../../../src/datos/usuario';
+import { esUrlSitio, useAuspiciante, type Auspiciante } from '../../../src/datos/auspiciantes';
 import { colores, escalaMaximaBungee, espacio, medida, radio, texto } from '../../../src/tema';
 
-// Página de una persona (DESIGN.md, «Auspiciantes, mentores y jueces»). Por ahora, solo mentores (E7).
+// Página de una persona (DESIGN.md, «Auspiciantes, mentores y jueces»). Por ahora, mentores (E7) y auspiciantes.
 export default function Persona() {
   const { tipo, id } = useLocalSearchParams<{ tipo: string; id: string }>();
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  if (tipo === 'auspiciante') return <PaginaAuspiciante id={id} volver={volver} />;
   if (tipo !== 'mentor') {
     return (
       <Pantalla conPestanas={false}>
@@ -24,6 +26,65 @@ export default function Persona() {
     );
   }
   return <PaginaMentor id={id} volver={volver} />;
+}
+
+// Logo grande, descripción y, si el panel tiene su sitio web, «Visitar sitio web».
+function PaginaAuspiciante({ id, volver }: { id: string; volver: () => void }) {
+  const lectura = useAuspiciante(id);
+  const [sinAbrir, setSinAbrir] = useState(false);
+
+  if (lectura.tipo !== 'listo' || !lectura.datos) {
+    return (
+      <Pantalla conPestanas={false}>
+        <EncabezadoPantalla etiqueta="Auspiciante" titulo="Auspiciante" alVolver={volver} />
+        {lectura.tipo === 'cargando' ? (
+          <EstadoPantalla tipo="cargando" mensaje={textos.cargando.auspiciante} />
+        ) : (
+          <EstadoPantalla tipo="error" mensaje={textos.error.auspiciante} accion={lectura.reintentar} />
+        )}
+      </Pantalla>
+    );
+  }
+  const a = lectura.datos as Omit<Auspiciante, 'id'>;
+  const url = esUrlSitio(a.url) ? a.url : null;
+
+  const abrir = async () => {
+    setSinAbrir(false);
+    try {
+      await Linking.openURL(url!);
+    } catch {
+      setSinAbrir(true);
+    }
+  };
+
+  return (
+    <Pantalla conPestanas={false}>
+      <EncabezadoPantalla etiqueta="Auspiciante" titulo={a.nombre} alVolver={volver} />
+      <View style={estilos.logoGrande}>
+        {a.logo ? (
+          <Image source={{ uri: a.logo }} style={estilos.imagenLogo} resizeMode="contain" accessibilityLabel={`Logo de ${a.nombre}`} />
+        ) : (
+          <Text style={estilos.nombreLogo} maxFontSizeMultiplier={escalaMaximaBungee}>
+            {a.nombre}
+          </Text>
+        )}
+      </View>
+      {a.descripcion ? <Text style={estilos.cuerpo}>{a.descripcion}</Text> : null}
+      {url && (
+        <Boton
+          texto="Visitar sitio web"
+          etiquetaAccesible={`Visitar el sitio web de ${a.nombre}`}
+          alPresionar={abrir}
+          anchoCompleto
+        />
+      )}
+      {sinAbrir && (
+        <Text style={estilos.error} accessibilityLiveRegion="polite">
+          {textos.error.abrirSitio}
+        </Text>
+      )}
+    </Pantalla>
+  );
 }
 
 function PaginaMentor({ id, volver }: { id: string; volver: () => void }) {
@@ -182,4 +243,17 @@ const estilos = StyleSheet.create({
   etiqueta: { ...texto.etiqueta, color: colores.primario },
   telefono: { ...texto.subtitulo, color: colores.texto },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.s },
+  logoGrande: {
+    height: medida.logoSplash / 2,
+    marginVertical: espacio.m,
+    padding: espacio.l,
+    backgroundColor: colores.fondo,
+    borderWidth: medida.linea,
+    borderColor: colores.borde,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  imagenLogo: { width: '100%', height: '100%' },
+  nombreLogo: { ...texto.titulo, color: colores.texto, textAlign: 'center' },
+  error: { ...texto.cuerpo, color: colores.error },
 });
