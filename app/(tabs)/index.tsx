@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { Aviso } from '../../src/components/Aviso';
+import { BannerAuspiciantes } from '../../src/components/BannerAuspiciantes';
 import { Boton } from '../../src/components/Boton';
+import { useAuspiciantes } from '../../src/datos/auspiciantes';
 import { TarjetaAnuncio } from '../../src/components/TarjetaAnuncio';
 import { haceCuanto, momento, useAnuncios, useUltimoVisto } from '../../src/datos/anuncios';
 import { useRetos } from '../../src/datos/retos';
@@ -28,6 +30,7 @@ export default function Inicio() {
   const agenda = useAgenda();
   const siguientes = proximas(agenda.actividades, 2);
   const mentores = useMentoresDisponibles();
+  const auspiciantes = useAuspiciantes();
   const { retos } = useRetos();
   const anuncios = useAnuncios();
   const ultimoAnuncio = anuncios.anuncios[0];
@@ -98,6 +101,27 @@ export default function Inicio() {
           />
         )}
       </View>
+
+      {/* Auspiciantes como anuncio: sin ninguno cargado en el panel, la sección no aparece. */}
+      {(auspiciantes.lectura.tipo !== 'listo' || auspiciantes.auspiciantes.length > 0) && (
+        <View style={estilos.seccion}>
+          <Text style={estilos.subtitulo} accessibilityRole="header" maxFontSizeMultiplier={escalaMaximaBungee}>
+            Auspiciantes
+          </Text>
+          {auspiciantes.lectura.tipo === 'cargando' && (
+            <EstadoPantalla tipo="cargando" mensaje={textos.cargando.auspiciantes} />
+          )}
+          {auspiciantes.lectura.tipo === 'error' && (
+            <EstadoPantalla tipo="error" mensaje={textos.error.auspiciantes} accion={auspiciantes.lectura.reintentar} />
+          )}
+          {auspiciantes.lectura.tipo === 'listo' && (
+            <BannerAuspiciantes
+              auspiciantes={auspiciantes.auspiciantes}
+              alElegir={(id) => router.push({ pathname: '/persona/[tipo]/[id]', params: { tipo: 'auspiciante', id } })}
+            />
+          )}
+        </View>
+      )}
 
       <View style={estilos.seccion}>
         <Text style={estilos.subtitulo} accessibilityRole="header" maxFontSizeMultiplier={escalaMaximaBungee}>
