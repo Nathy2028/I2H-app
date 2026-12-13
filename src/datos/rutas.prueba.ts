@@ -2,7 +2,7 @@
 // Sin framework: cada caso lanza un error si falla y al final imprime cuántos pasaron.
 import { construirGrafo, edificios, grafo, leerEdificios, revisarDirecciones, type Grafo } from './campus';
 import { esLugar, infoLugares, lugares } from './lugares';
-import { avisoPantalla, minutosAPie, nodoMasCercano, origenRuta, pasos, ruta } from './rutas';
+import { avisoPantalla, baseEdificio, flechas, minutosAPie, nodoMasCercano, origenRuta, pasos, ruta } from './rutas';
 
 let casos = 0;
 function afirmar(condicion: boolean, mensaje: string) {
@@ -74,6 +74,14 @@ afirmar(minutosAPie(g, [E]) === 0, 'cero minutos si ya llegaste');
 afirmar(igual(pasos(g, [E], 'Shakespeare'), ['Llegaste al Shakespeare']), 'solo la llegada si ya llegaste');
 // (80 m caminando + 20 m de gradas × 2 + 40 m de puente) / 1,2 m/s ≈ 133 s → 3 min.
 afirmar(minutosAPie(g, [A, B, C, D, E]) === 3, `minutos a pie: ${minutosAPie(g, [A, B, C, D, E])}`);
+
+// Flechas ▲/▼: una por escalera o rampa de la ruta, en el sentido en que vas.
+afirmar(igual(flechas(g, [A, B, C, D, E]), [{ desde: C, hasta: D, sube: true }]), `flechas de ida: ${JSON.stringify(flechas(g, [A, B, C, D, E]))}`);
+afirmar(igual(flechas(g, [E, D, C, B, A]), [{ desde: D, hasta: C, sube: false }]), 'flechas de vuelta: bajas');
+afirmar(igual(flechas(g, [A, B, C]), []), 'sin gradas no hay flechas');
+// Un edificio se apoya en el nivel del nodo más cercano a su centro: junto a D, en el puente (3).
+const [torre] = leerEdificios({ type: 'FeatureCollection', features: [cuadrado('Torre', 50, 45)] });
+afirmar(baseEdificio(torre, g) === 3, `base del edificio: ${baseEdificio(torre, g)}`);
 
 // Origen de la ruta según el GPS.
 const [lngB, latB] = enGrados(1, 50);

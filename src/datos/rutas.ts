@@ -1,5 +1,5 @@
 // Ruta a pie, pasos y origen según el GPS (spec 04). Funciones puras: las prueba rutas.prueba.ts.
-import { AJUSTE_GPS, distancia, FUERA_M, PRECISION_MALA_M, type Grafo, type LatLng, type Tramo } from './campus';
+import { AJUSTE_GPS, distancia, FUERA_M, PRECISION_MALA_M, type Edificio, type Grafo, type LatLng, type Tramo } from './campus';
 import { infoLugares, type Lugar } from './lugares';
 
 export type Ubicacion = LatLng & { precision: number | null };
@@ -179,6 +179,29 @@ export function pasos(g: Grafo, camino: number[], destino: Lugar): string[] {
   });
   frases.push(infoLugares[destino].llegada);
   return frases;
+}
+
+/** Una flecha por cada escalera o rampa seguida de la ruta, del inicio al fin en el sentido de la ruta. */
+export function flechas(g: Grafo, camino: number[]): { desde: number; hasta: number; sube: boolean }[] {
+  const grupos: { desde: number; hasta: number; tipo: string }[] = [];
+  for (const s of segmentos(g, camino)) {
+    if (s.tramo.tipo !== 'gradas' && s.tramo.tipo !== 'rampa') continue;
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.hasta === s.desde && ultimo.tipo === s.tramo.tipo) ultimo.hasta = s.hasta;
+    else grupos.push({ desde: s.desde, hasta: s.hasta, tipo: s.tramo.tipo });
+  }
+  return grupos.map(({ desde, hasta }) => ({ desde, hasta, sube: g.nodos[hasta].alt > g.nodos[desde].alt }));
+}
+
+/** Nivel en que se apoya un edificio: el del nodo de la red más cercano al centro de su contorno. */
+export function baseEdificio(e: Edificio, g: Grafo): number {
+  const anillo = e.contornos[0]?.exterior ?? [];
+  if (anillo.length === 0 || g.nodos.length === 0) return 0;
+  const centro = {
+    lat: anillo.reduce((s, p) => s + p.lat, 0) / anillo.length,
+    lng: anillo.reduce((s, p) => s + p.lng, 0) / anillo.length,
+  };
+  return g.nodos[nodoMasCercano(g, centro).nodo].alt;
 }
 
 export function minutosAPie(g: Grafo, camino: number[]): number {
