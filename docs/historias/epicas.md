@@ -93,7 +93,7 @@ Para el 3 de diciembre, el contenido se carga y se edita desde el panel de admin
 - [ ] Al tocar un punto o un lugar de la lista, ese lugar queda marcado en lima y su nombre aparece debajo del plano.
 
 **H4.2** Como usuario, quiero ver cómo llegar a un lugar desde donde estoy parado, para no perderme en el campus. (S12)
-- [ ] Al elegir un lugar, el mapa dibuja la ruta a pie desde mi ubicación y la escribe en pasos (subir o bajar gradas, cruzar el puente).
+- [ ] Al tocar un lugar en el mapa, el mapa dibuja la ruta a pie desde mi ubicación, con las gradas, rampas y el puente a su nivel; el lector de pantalla la lee en pasos.
 - [ ] Sin permiso de ubicación o fuera del campus, la ruta sale de la entrada principal y la app me lo avisa.
 
 ## E5 · Anuncios · *Final*

@@ -61,8 +61,14 @@ No se usa `drei` salvo que la prueba técnica muestre que una pieza concreta fun
   - Faltan por nombre Da Vinci, Calderón de la Barca y Shakespeare: se identifican en el contorno sin nombre que corresponda (Shakespeare está dentro del complejo Hayek / Paseo San Francisco) o se dibujan en geojson.io sobre la capa satelital.
   - Licencia ODbL: la pantalla muestra «© OpenStreetMap» en `texto.nota`, pequeño, en una esquina del plano.
   - El mapa ilustrado de la USFQ sirve para reconocer los edificios, no para medir (está deformado).
-- **Red de caminos:** OpenStreetMap solo tiene 31 senderos y ninguno marcado como gradas, así que la red se dibuja en geojson.io (capa satelital), partiendo de esos senderos, y se guarda en `src/datos/campus-caminos.json`. La altura de cada nodo se toma de TopoExport o Google Earth y se corrige caminando el campus.
-- `nodos`: `{ id, lat, lng, alt, referencia? }`. Puntos de la red de caminos: cruces, inicio y fin de cada grada o rampa, cada extremo del puente y la **entrada** de cada lugar. `referencia` es el nombre que se usa en los pasos («junto al Galileo»).
+- **Red de caminos:** OpenStreetMap solo tiene 31 senderos, ninguno con altura, así que la red se dibuja en geojson.io (capa satelital), partiendo de esos senderos, y se guarda en `src/datos/campus-caminos.json`.
+- **Niveles (cambio del 13-12-2026, decisión del equipo):** OpenStreetMap no trae alturas ni pendientes y el relieve satelital (30 m) no sabe dónde hay gradas, así que el equipo marca los cambios de nivel a mano, caminando el campus. Se usan **niveles enteros**, no metros: el nivel 0 es el de la entrada principal; −1 queda por debajo; 1 y 2 por encima; 3 es solo el puente. Para dibujar, cada nivel mide `ALTO_NIVEL_M` = 3 m (constante, se ajusta a ojo). Cómo se marca en geojson.io:
+  - **Punto** con `altura` (nivel en ese sitio), `direccion` (nivel al que llegas al pasar por ese punto: dice si sube o baja) y, si es el caso, `tipo` = `escalera` o `rampa`. Se pone sobre el camino; el camino se corta justo ahí (a menos de `UNION_M` del trazo).
+  - **Línea** con `altura`: toda la línea queda en ese nivel. Línea con `tipo: puente`: nivel 3. Línea sin `tipo`: camino normal.
+  - **Lugar** (`lugar`) o **entrada principal** con `altura`: ese nivel en su nodo (la entrada principal es 0).
+  - Entre dos nodos con nivel conocido, el nivel se reparte en proporción a la distancia a lo largo del camino; lo que no tiene ninguna marca queda en 0. Un tramo que cambia de nivel es escalera si alguno de sus extremos marcados dice `escalera`, rampa si dice `rampa`, y si ninguno dice nada, rampa (subida suave).
+  - La autoprueba revisa que, desde cada punto, el camino llegue al nivel de su `direccion`: así se detecta una marca equivocada.
+- `nodos`: `{ id, lat, lng, alt, referencia? }`. Puntos de la red de caminos: cruces, cada marca de nivel, cada extremo del puente y la **entrada** de cada lugar. `alt` es el nivel. `referencia` es el nombre que se usa en los pasos («junto al Galileo»).
 - `tramos`: `{ desde, hasta, tipo }` con `tipo` = `'camino' | 'gradas' | 'rampa' | 'puente'`. Son bidireccionales; el sentido (sube/baja) sale de la diferencia de `alt`.
 - `entradaPrincipal`: id del nodo desde el que sale la ruta cuando no hay GPS útil.
 
@@ -93,35 +99,33 @@ No se usa `drei` salvo que la prueba técnica muestre que una pieza concreta fun
 │ CAMPUS USFQ                  │
 │ MAPA                         │
 ├──────────────────────────────┤
-│        ▄▄   ▄▄▄              │
-│   ③  ▐██▌ ▐███▌    ● tú      │  ← plano 3D (≈ 55 % de la altura)
-│  ▄▄▄  ┊┊┊┊┊┊┊┊┊┊┊ ⑤          │    ruta en lima
-│ ▐███▌ ①        ═══ puente    │
+│  edificios translúcidos      │
+│   ① ──lima──╮       ● tú     │  ← plano 3D (casi toda la pantalla)
+│        ▲▲ gradas ╲           │    ruta en lima, a su nivel
+│   ⑤ ═══ puente ═══ ③         │    se toca un punto para elegir
+│ © OSM              [Centrar] │
 ├──────────────────────────────┤
-│ ⑤ SHAKESPEARE · 6 min        │  ← lugar elegido
-│ 1 Camina 40 m hasta el Galileo│
-│ 2 Sube las gradas            │  ← pasos
-│ 3 Cruza el puente            │
-│ 4 Llegaste al Shakespeare    │
-├──────────────────────────────┤
-│ ① Casa Blanca                │
-│ ② Salón Azul                 │  ← leyenda (filas de 48)
-│ …                            │
+│ ⑤ SHAKESPEARE · 6 min a pie  │  ← lugar elegido (pasos solo para lector)
 └──────────────────────────────┘
 ```
 
+**Cambio del 13-12-2026 (decisión del equipo, tras probarlo en el teléfono):** con la ruta dibujada sobre el plano y el GPS ya no hacen falta el paso a paso ni la leyenda en pantalla. Se elige tocando el punto en el plano.
+
 - `EncabezadoPantalla` con etiqueta «Campus USFQ» y título «Mapa».
 - **Plano 3D** (`src/components/Mapa3D.tsx`):
-  - Fondo `colores.tinta`; suelo un tono sobre `tinta`; edificios extruidos en `superficie` con aristas en `borde`; el edificio del lugar elegido con aristas en `primario`; tramos en `textoSuave`; la ruta en `acento` (el único dato en lima de la pantalla).
+  - Fondo `colores.tinta`; suelo un tono sobre `tinta`; edificios extruidos **translúcidos** (se ve la ruta por dentro y por detrás) con aristas en `borde`, apoyados en el nivel del nodo más cercano; el edificio del lugar elegido con aristas en `primario`; tramos en `textoSuave`; la ruta en `acento` (el único dato en lima de la pantalla).
+  - Cada tramo se dibuja a su nivel. Las escaleras, como peldaños; las rampas, inclinadas; en la ruta, cada escalera o rampa lleva ▲ o ▼ según subas o bajes en el sentido de la ruta.
+  - El puente, como pasarela en alto con barandas y pilares hasta el nivel 0.
   - Cámara ortográfica en vista isométrica (referencia 2). Se arrastra para moverse y se pellizca para acercar; el giro se limita para que el norte no se pierda. Un botón «Centrar» vuelve a encuadrar la ruta o el campus.
   - Los 5 lugares se marcan con `PuntoMapa` (círculo con número; elegido en `acento`). Cómo se dibujan sobre el 3D (vista RN superpuesta con la posición proyectada, o sprite) lo decide el constructor; cada punto sigue teniendo zona tocable de 48 y `accessibilityLabel`.
   - El punto del usuario: círculo `primario` con borde `texto`, y su círculo de error cuando aplica.
   - Materiales planos (sin texturas) por legibilidad y rendimiento. Las texturas de Poly Haven/ambientCG (MCP de assets) quedan como mejora opcional al final, solo si no bajan la legibilidad.
-- **Tarjeta del lugar elegido** debajo del plano: número, nombre, tiempo estimado a pie (largo de la ruta a 1,2 m/s, sumando tiempo extra en gradas) y la lista numerada de `pasos`.
-- **Leyenda**: una fila tocable por lugar (al menos 48 de alto) con su número y nombre. Tocar una fila o un punto elige ese lugar y calcula la ruta.
+- **Tarjeta del lugar elegido** debajo del plano: número, nombre y tiempo estimado a pie (largo de la ruta a 1,2 m/s, sumando tiempo extra en gradas). Los `pasos` no se ven: van en su `accessibilityLabel` para el lector de pantalla. Sin lugar elegido: «Toca un punto del mapa para ver cómo llegar.»
+- Los avisos de ubicación siguen debajo del plano, sobre la tarjeta.
+- Tocar un punto del plano elige ese lugar y calcula la ruta. No hay leyenda.
 - Parámetro `lugar` en la ruta (desde la agenda): ese lugar empieza elegido y con su ruta.
 - `src/components/Mapa3D.web.tsx`: en la web el mapa no se usa (la web es el panel), así que es un componente vacío para que el build web no importe `expo-gl` ni `@react-three/fiber/native` (mismo patrón que `NoobySplash.web.tsx`).
-- Mientras carga el Canvas: `EstadoPantalla` «cargando». Si WebGL falla: `EstadoPantalla` de error con «Reintentar»; la leyenda y los pasos en texto siguen funcionando.
+- Mientras carga el Canvas: `EstadoPantalla` «cargando». Si WebGL falla: `EstadoPantalla` de error con «Reintentar»; la tarjeta y los avisos siguen funcionando.
 
 ## Agenda · «Cómo llegar» (H3.3)
 
@@ -133,15 +137,16 @@ No se usa `drei` salvo que la prueba técnica muestre que una pieza concreta fun
 
 ## Accesibilidad
 
-- Todo lo que dice el plano también está en texto: la tarjeta del lugar, los pasos numerados y la leyenda. Con lector de pantalla el mapa se usa sin mirar el 3D.
+- Lo que dice el plano también está en texto para el lector de pantalla: los puntos son botones con el nombre del lugar y la tarjeta lee el lugar, el tiempo y los pasos. Con lector de pantalla el mapa se usa sin mirar el 3D.
 - El Canvas tiene `accessibilityLabel` «Plano 3D del campus» y no atrapa el foco.
 - Los avisos de ubicación usan texto y símbolo (!), nunca solo color.
 
 ## Criterios de aceptación
 
-- [ ] Se ven los 5 lugares con su número en el plano y en la leyenda.
-- [ ] El plano 3D muestra los edificios en bloques y se puede mover y acercar con los dedos en Expo Go (Android e iOS).
-- [ ] Al tocar un punto o una fila de la leyenda, ese lugar queda elegido en lima, su edificio con borde `primario`, y debajo aparecen su nombre, el tiempo a pie y los pasos.
+- [ ] Se ven los 5 lugares con su número en el plano.
+- [ ] El plano 3D muestra los edificios translúcidos y se puede mover y acercar con los dedos en Expo Go (Android e iOS).
+- [ ] Al tocar un punto del plano, ese lugar queda elegido en lima, su edificio con borde `primario`, y debajo aparecen su nombre y el tiempo a pie; el lector de pantalla lee además los pasos.
+- [ ] Los caminos se ven a su nivel: escaleras con peldaños y ▲/▼ en la ruta, rampas inclinadas y el puente en alto con barandas.
 - [ ] Con permiso de ubicación y estando en el campus, la ruta sale de donde estás y se redibuja al caminar.
 - [ ] Sin permiso, o fuera del campus, la ruta sale de la entrada principal y se ve el aviso correspondiente.
 - [ ] La ruta al Shakespeare pasa por el puente y lo dice en los pasos; las gradas dicen «Sube» o «Baja» según el sentido.
@@ -177,5 +182,5 @@ Pisos dentro de los edificios, navegación por voz, ubicación en segundo plano,
 
 - Coordenadas exactas de la entrada de cada lugar y de la entrada principal: se toman de la vista satelital y se confirman caminando el campus (paso 7).
 - Si el cliente quiere validar el cambio a 3D con rutas (S12) antes de la entrega final.
-- **Pendiente (13-12-2026):** la red de caminos de `src/datos/campus-caminos.json` sigue siendo la de OpenStreetMap (43 senderos, una sola grada y sin alturas). Ya une los 5 lugares con la entrada principal y la ruta al Shakespeare cruza el puente, pero faltan gradas, rampas y alturas, y los puntos de entrada están en el centro de cada edificio (Salón Azul y Da Vinci caen en el mismo nodo). Hay que completarla en geojson.io. Los criterios sin marcar se revisan en Expo Go y caminando el campus.
+- **13-12-2026:** Mateo corrigió la red en geojson.io y marcó niveles, escaleras y rampas. En su archivo el Calderón de la Barca decía nivel 1; está en el 2 (confirmado por Mateo) y se corrigió al importarlo. Los criterios sin marcar se revisan en Expo Go y caminando el campus.
 - En OpenStreetMap, Da Vinci son dos piezas sin hueco: el patio interno no se ve como hueco en 3D; lo marca su punto 3. El Calderón de la Barca está dentro de Cicerón (no de Eugenio Espejo) y el Shakespeare dentro de Hayek: esos son los edificios que se resaltan.
