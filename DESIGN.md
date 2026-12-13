@@ -189,7 +189,7 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 | Inicio | `EncabezadoPantalla` con logo y perfil · `TarjetaAnuncio` (el último, con «Ver todos») · cuenta regresiva en `texto.display` · `TarjetaActividad` (próximas) · acceso a `ConsolaNooby` · `FilaAvatares` de jueces y de mentores · `TarjetaPersona` de auspiciantes |
 | Agenda | `EncabezadoPantalla` · selector de día con tres `Boton` (Vie 19, Sáb 20, Dom 21; el día elegido en primario) · lista de `TarjetaActividad` ordenada por hora |
 | Retos | `EncabezadoPantalla` · lista de `TarjetaReto` · detalle del reto en su propia pantalla |
-| Mapa | `EncabezadoPantalla` · plano propio con 5 `PuntoMapa` (Casa Blanca, Salón Azul, patio interno del Da Vinci, Calderón de la Barca y Shakespeare) · leyenda numerada debajo |
+| Mapa | `EncabezadoPantalla` · plano propio en 3D isométrico (edificios en bloques `superficie` con aristas `borde`, ruta en `acento`, tu ubicación en `primario`) con 5 `PuntoMapa` (Casa Blanca, Salón Azul, patio interno del Da Vinci, Calderón de la Barca y Shakespeare) · tarjeta del lugar elegido con tiempo a pie y pasos numerados · leyenda numerada debajo. Detalle en la spec 04 |
 | Auspiciantes, mentores y jueces | Listas de `TarjetaPersona`. Página de cada uno: foto o logo grande, nombre, rol y datos. En la página del mentor: `CampoTexto` para la clave de mentorías (una sola vez) y la lista de horarios con `Boton` «Reservar horario» |
 | Anuncios | `EncabezadoPantalla` con volver · lista de `TarjetaAnuncio`, la más nueva arriba |
 | Perfil | `EncabezadoPantalla` con volver · Nooby pestañeando (`NoobySplash` a `medida.pixelPerfil`), centrado y solo, fuera de tarjetas y campos · nombre de usuario · `CampoTexto` para editar nombre, correo y contraseña · `Boton` secundario «Cerrar sesión» · `Boton` texto en `error` «Eliminar mi cuenta» |
@@ -246,6 +246,6 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 
 - Contenido de las páginas de mentores y auspiciantes (PRD, O9).
 - Si hay niveles de auspicio y cómo cambian el tamaño de los logos (PRD, O3).
-- Diseño del plano del mapa: posición de cada lugar en el campus.
+- Coordenadas reales de los edificios, caminos y entradas del mapa 3D (spec 04, se calcan de la vista satelital y se confirman en el campus).
 - Íconos de los cinco lugares del mapa.
 - Diseño del panel web de admin.
