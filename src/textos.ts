@@ -18,6 +18,7 @@ export const textos = {
     mentores: 'Cargando los mentores',
     anuncios: 'Cargando los anuncios',
     nooby: 'Cargando a Nooby',
+    mapa: 'Cargando el mapa…',
   },
   // Estado de Nooby debajo de la consola (spec 06). El símbolo acompaña al texto.
   nooby: {
@@ -28,6 +29,21 @@ export const textos = {
     muerto: '✕ Nooby se fue. Cuídalo mejor la próxima vez.',
     nuevo: 'Empezar con un Nooby nuevo',
   },
+  // Pestaña Mapa (spec 04). Aviso agrega el «!» delante del título.
+  mapa: {
+    tuUbicacion: 'Tu ubicación',
+    explicacion: 'Usamos tu ubicación solo para trazar la ruta hasta el lugar.',
+    usarUbicacion: 'Usar mi ubicación',
+    sinUbicacion: 'Sin tu ubicación',
+    desdePrincipal: 'La ruta sale de la entrada principal.',
+    activarUbicacion: 'Activar ubicación',
+    fuera: 'Estás fuera del campus',
+    aproximada: 'Tu ubicación es aproximada',
+    mejorar: 'Acércate a un lugar abierto para mejorarla.',
+    sinRuta: 'Sin ruta',
+    noHayRuta: 'No encontramos una ruta hasta este lugar.',
+    aPie: (minutos: number) => (minutos === 0 ? 'Estás aquí' : `${minutos} min a pie`),
+  },
   error: {
     retos: 'No pudimos cargar los retos.',
     reto: 'No pudimos cargar este reto.',
@@ -35,6 +51,7 @@ export const textos = {
     mentores: 'No pudimos cargar los mentores.',
     anuncios: 'No pudimos cargar los anuncios.',
     nooby: 'No pudimos cargar a Nooby.',
+    mapa: 'No pudimos dibujar el mapa.',
     claveMentorias: 'Esa clave no es la del evento. Revísala e inténtalo otra vez.',
     escribeClave: 'Escribe la clave de mentorías que te dio la organización.',
     mentor: 'No pudimos cargar este mentor.',
