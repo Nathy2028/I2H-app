@@ -332,7 +332,10 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
+        // Un toque en un punto o en «Centrar» siempre mueve el dedo un poco: el plano solo se queda con el gesto
+        // si es un arrastre de verdad o un pellizco; si no, le quitaría el toque al botón y nunca se elegiría nada.
+        onMoveShouldSetPanResponder: (e, g) =>
+          e.nativeEvent.touches.length > 1 || Math.hypot(g.dx, g.dy) > toque.arrastre,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           gesto.current = null;
