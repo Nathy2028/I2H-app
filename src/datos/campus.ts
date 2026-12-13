@@ -33,8 +33,10 @@ export const EXTREMO_M = 3;
 export const MARCA_M = 3; // una marca de nivel más lejos que esto de todo camino es un error del dato
 export const NIVEL_PUENTE = 3;
 export const ALTO_NIVEL_M = 3; // metros por nivel, para dibujar y para la pendiente; se ajusta a ojo
-// Un camino con menos pendiente que esto es caminar, aunque cambie de nivel; con más, es escalera o rampa.
-export const PENDIENTE_RAMPA = 0.05;
+// Un camino sin marca con menos pendiente que esto es caminar, aunque cambie de nivel; con más, es rampa
+// (8 %: el máximo de una rampa accesible). Cerca de una marca manda la marca, no la pendiente.
+export const PENDIENTE_RAMPA = 0.08;
+export const DESNIVEL = 0.01; // menos que esto (en niveles) no es subir ni bajar
 export const REFERENCIA_M = 30; // un nodo toma el nombre del edificio con nombre más cercano a menos de esto
 export const FUERA_M = 150; // más lejos que esto de la red = fuera del campus
 export const PRECISION_MALA_M = 30; // precisión del GPS peor que esto = ubicación aproximada
@@ -161,12 +163,17 @@ export function construirGrafo(caminos: unknown, edificios: Edificio[]): Grafo {
   nodos.length = 0;
   usados.forEach((n, i) => nodos.push({ ...n, id: i }));
 
-  // 3. Tramos y niveles de línea (el puente va en su nivel; una línea con altura manda sobre eso).
+  // 3. Tramos y niveles de línea: primero todo el puente en su nivel y después las líneas con altura, que mandan
+  // sobre eso sin importar el orden del archivo.
+  const listas = ids.map((lista) => lista.map((id) => nuevoId.get(id)!));
+  const tipos = lineas.map((f) => (['camino', 'gradas', 'rampa', 'puente'] as const).find((t) => t === f.properties?.tipo) ?? 'camino');
+  listas.forEach((lista, li) => tipos[li] === 'puente' && lista.forEach((id) => fijar(id, NIVEL_PUENTE)));
   lineas.forEach((f, li) => {
-    const lista = ids[li].map((id) => nuevoId.get(id)!);
-    const tipo = (['camino', 'gradas', 'rampa', 'puente'] as const).find((t) => t === f.properties?.tipo) ?? 'camino';
-    const altura = numero(f.properties?.altura) ?? (tipo === 'puente' ? NIVEL_PUENTE : null);
-    if (altura !== null) for (const id of lista) fijar(id, altura);
+    const altura = numero(f.properties?.altura);
+    if (altura !== null) for (const id of listas[li]) fijar(id, altura);
+  });
+  listas.forEach((lista, li) => {
+    const tipo = tipos[li];
     lista.slice(1).forEach((hasta, i) => {
       if (lista[i] !== hasta) tramos.push({ desde: lista[i], hasta, tipo, largo: distancia(nodos[lista[i]], nodos[hasta]) });
     });
@@ -249,7 +256,8 @@ export function construirGrafo(caminos: unknown, edificios: Edificio[]): Grafo {
     if (cambio < 1e-6) break;
   }
 
-  // 7. Un camino empinado es escalera si una de sus marcas lo dice; si no, rampa. Uno suave sigue siendo camino.
+  // 7. Un camino que cambia de nivel hacia donde apunta una marca de sus puntas es lo que la marca dice (escalera o
+  // rampa), sea cual sea su pendiente. Sin marca que apunte hacia él: rampa si es empinado, camino si no.
   const punta = (desde: number, hacia: number) => {
     let [previo, actual] = [desde, hacia];
     for (let pasosDados = 0; !nodos[actual].fijo && pasosDados < nodos.length; pasosDados++) {
@@ -259,11 +267,19 @@ export function construirGrafo(caminos: unknown, edificios: Edificio[]): Grafo {
     }
     return nodos[actual];
   };
+  const haciaOtra = (e: Nodo, otra: Nodo) => {
+    const m = e.marca;
+    if (!m?.tipo || m.direccion === null) return null;
+    const lado = Math.sign(otra.alt - e.alt);
+    return lado !== 0 && lado === Math.sign(m.direccion - e.alt) ? m.tipo : null;
+  };
   for (const tramo of tramos) {
-    const pendiente = (Math.abs(nodos[tramo.desde].alt - nodos[tramo.hasta].alt) * ALTO_NIVEL_M) / Math.max(tramo.largo, 0.01);
-    if (tramo.tipo !== 'camino' || pendiente <= PENDIENTE_RAMPA) continue;
-    const tipos = [punta(tramo.hasta, tramo.desde), punta(tramo.desde, tramo.hasta)].map((n) => n.marca?.tipo);
-    tramo.tipo = tipos.includes('escalera') ? 'gradas' : 'rampa';
+    const desnivel = Math.abs(nodos[tramo.desde].alt - nodos[tramo.hasta].alt);
+    if (tramo.tipo !== 'camino' || desnivel <= DESNIVEL) continue;
+    const [a, b] = [punta(tramo.hasta, tramo.desde), punta(tramo.desde, tramo.hasta)];
+    const marca = haciaOtra(a, b) ?? haciaOtra(b, a);
+    if (marca) tramo.tipo = marca === 'escalera' ? 'gradas' : 'rampa';
+    else if ((desnivel * ALTO_NIVEL_M) / Math.max(tramo.largo, 0.01) > PENDIENTE_RAMPA) tramo.tipo = 'rampa';
   }
 
   const conNombre = edificios.filter((e) => e.nombre);

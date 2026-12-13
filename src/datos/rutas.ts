@@ -1,5 +1,5 @@
 // Ruta a pie, pasos y origen según el GPS (spec 04). Funciones puras: las prueba rutas.prueba.ts.
-import { AJUSTE_GPS, distancia, FUERA_M, PRECISION_MALA_M, type Edificio, type Grafo, type LatLng, type Tramo } from './campus';
+import { AJUSTE_GPS, DESNIVEL, distancia, FUERA_M, PRECISION_MALA_M, type Edificio, type Grafo, type LatLng, type Tramo } from './campus';
 import { infoLugares, type Lugar } from './lugares';
 
 export type Ubicacion = LatLng & { precision: number | null };
@@ -8,7 +8,6 @@ export type Aviso = 'sinUbicacion' | 'fueraDelCampus' | 'aproximada' | null;
 const VELOCIDAD_M_S = 1.2;
 const FACTOR_GRADAS = 2;
 const GIRO_GRADOS = 35;
-const DESNIVEL_M = 0.5;
 const SIMPLIFICAR_M = 8; // desvíos menores que esto no son un giro (por debajo del error del GPS)
 
 // Dijkstra con el largo de cada tramo como costo. ponytail: cola lineal, O(n²); un montículo si la red crece mucho.
@@ -171,8 +170,8 @@ export function pasos(g: Grafo, camino: number[], destino: Lugar): string[] {
       const metros = Math.max(10, Math.round(pieza.largo / 10) * 10);
       frases.push(ref ? `Camina ${metros} m hasta ${ref}` : `Camina ${metros} m`);
     } else {
-      const desnivel = final.alt !== null && inicial.alt !== null ? final.alt - inicial.alt : 0;
-      const verbo = desnivel > DESNIVEL_M ? 'Sube' : desnivel < -DESNIVEL_M ? 'Baja' : 'Toma';
+      const desnivel = final.alt - inicial.alt;
+      const verbo = desnivel > DESNIVEL ? 'Sube' : desnivel < -DESNIVEL ? 'Baja' : 'Toma';
       const objeto = tipo === 'gradas' ? 'las gradas' : 'la rampa';
       frases.push(`${verbo} ${objeto}${ref ? ` junto a ${ref}` : ''}`);
     }
@@ -201,7 +200,13 @@ export function baseEdificio(e: Edificio, g: Grafo): number {
     lat: anillo.reduce((s, p) => s + p.lat, 0) / anillo.length,
     lng: anillo.reduce((s, p) => s + p.lng, 0) / anillo.length,
   };
-  return g.nodos[nodoMasCercano(g, centro).nodo].alt;
+  // El puente pasa por encima: nunca es el suelo de un edificio.
+  let [alt, menor] = [0, Infinity];
+  for (const n of g.nodos) {
+    const d = distancia(n, centro);
+    if (d < menor && !(g.vecinos.get(n.id) ?? []).some((v) => v.tramo.tipo === 'puente')) [alt, menor] = [n.alt, d];
+  }
+  return alt;
 }
 
 export function minutosAPie(g: Grafo, camino: number[]): number {

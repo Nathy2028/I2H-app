@@ -36,6 +36,7 @@ const PASO_PILARES = 10;
 const LADO_PILAR = 0.5;
 const ALTO_FLECHA = 3;
 const RADIO_FLECHA = 1.5;
+const LADOS_JUNTA = 16;
 const RADIO_USUARIO = 4;
 const MARGEN_SUELO = 200;
 const RELLENO_ENCUADRE = 0.85;
@@ -157,6 +158,10 @@ function puenteGeometria(a: Punto3, b: Punto3, suelo: number) {
   }).flat();
   return { tablero, pilares };
 }
+
+// Disco plano en un nodo: tapa la cuña que queda entre dos franjas rectas en cada esquina o cambio de pendiente.
+const juntaGeometria = (p: Punto3, ancho: number, grosor: number, sobre = 0) =>
+  new THREE.CylinderGeometry(ancho / 2, ancho / 2, grosor, LADOS_JUNTA).translate(p.x, p.y + sobre, p.z);
 
 const fusionar = (partes: THREE.BufferGeometry[]) => {
   if (partes.length === 0) return null;
@@ -284,6 +289,10 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
         soportes.push(...pilares);
       } else partes.push(franjaGeometria(a, b, ANCHO_RED, GROSOR));
     }
+    for (const [id, lista] of grafo.vecinos) {
+      const puente = lista.some((v) => v.tramo.tipo === 'puente');
+      partes.push(juntaGeometria(local[id], puente ? ANCHO_PUENTE : ANCHO_RED, puente ? GROSOR * 2 : GROSOR));
+    }
     return { red: fusionar(partes), pilares: fusionar(soportes) };
   }, [grafo, local, suelo]);
   useEffect(() => () => red?.dispose(), [red]); // fiber no libera geometrías pasadas como prop
@@ -292,7 +301,10 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
   const ruta = useMemo(
     () =>
       camino && camino.length > 1
-        ? fusionar(camino.slice(1).map((n, i) => franjaGeometria(local[camino[i]], local[n], ANCHO_RUTA, GROSOR, SOBRE_RUTA)))
+        ? fusionar([
+            ...camino.slice(1).map((n, i) => franjaGeometria(local[camino[i]], local[n], ANCHO_RUTA, GROSOR, SOBRE_RUTA)),
+            ...camino.map((n) => juntaGeometria(local[n], ANCHO_RUTA, GROSOR, SOBRE_RUTA)),
+          ])
         : null,
     [camino, local],
   );
@@ -311,6 +323,8 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
   }, [ancho, alto, elegido]);
 
   // Posición en pantalla de cada lugar (a la altura de su nivel), recalculada solo cuando se mueve la cámara.
+  // Un lugar fuera de la vista queda pegado al borde: sin la lista de lugares, es la única forma de elegirlo
+  // (también con lector de pantalla).
   const puntos = useMemo(() => {
     if (!estado) return [];
     ajustarCamara(camara, estado, ancho, alto);
@@ -318,9 +332,10 @@ export function Mapa3D({ edificios, grafo, origen, camino, elegido, usuario, alE
       const nodo = grafo.entradas[lugar];
       if (nodo === undefined) return [];
       const p = new THREE.Vector3(local[nodo].x, local[nodo].y, local[nodo].z).project(camara);
-      const x = ((p.x + 1) / 2) * ancho;
-      const y = ((1 - p.y) / 2) * alto;
-      return x < 0 || x > ancho || y < 0 || y > alto ? [] : [{ lugar, x, y }];
+      const borde = toque.minimo / 2;
+      const x = limitar(((p.x + 1) / 2) * ancho, borde, ancho - borde);
+      const y = limitar(((1 - p.y) / 2) * alto, borde, alto - borde);
+      return [{ lugar, x, y }];
     });
   }, [estado, ancho, alto, camara, grafo, local]);
 

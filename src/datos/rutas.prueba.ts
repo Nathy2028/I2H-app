@@ -79,9 +79,10 @@ afirmar(minutosAPie(g, [A, B, C, D, E]) === 3, `minutos a pie: ${minutosAPie(g, 
 afirmar(igual(flechas(g, [A, B, C, D, E]), [{ desde: C, hasta: D, sube: true }]), `flechas de ida: ${JSON.stringify(flechas(g, [A, B, C, D, E]))}`);
 afirmar(igual(flechas(g, [E, D, C, B, A]), [{ desde: D, hasta: C, sube: false }]), 'flechas de vuelta: bajas');
 afirmar(igual(flechas(g, [A, B, C]), []), 'sin gradas no hay flechas');
-// Un edificio se apoya en el nivel del nodo más cercano a su centro: junto a D, en el puente (3).
+// Un edificio se apoya en el nivel del nodo más cercano a su centro, sin contar el puente (nunca es el suelo):
+// la Torre está junto a D (puente, 3) pero se apoya en C (0).
 const [torre] = leerEdificios({ type: 'FeatureCollection', features: [cuadrado('Torre', 50, 45)] });
-afirmar(baseEdificio(torre, g) === 3, `base del edificio: ${baseEdificio(torre, g)}`);
+afirmar(baseEdificio(torre, g) === 0, `base del edificio junto al puente: ${baseEdificio(torre, g)}`);
 
 // Origen de la ruta según el GPS.
 const [lngB, latB] = enGrados(1, 50);
@@ -194,6 +195,38 @@ afirmar(tipoEntre(cambio('escalera'), [0, 0], [0, 10]) === 'camino', 'antes de l
 afirmar(tipoEntre(cambio('escalera'), [0, 20], [0, 30]) === 'camino', 'después de la escalera sigue camino');
 afirmar(tipoEntre(cambio('rampa'), [0, 10], [0, 20]) === 'rampa', 'rampa marcada');
 afirmar(tipoEntre(cambio(undefined), [0, 10], [0, 20]) === 'rampa', 'sin tipo es subida suave');
+// El tipo de una marca vale hacia su direccion aunque la escalera quede larga y suave en el dato (falta su pie)…
+const escaleraLarga = red(
+  linea({}, [0, 0], [0, 80]),
+  punto({ altura: 0, direccion: -1, tipo: 'escalera' }, 0, 0),
+  punto({ lugar: 'Shakespeare', altura: -1 }, 0, 80),
+);
+afirmar(escaleraLarga.tramos.every((t) => t.tipo === 'gradas'), `escalera hacia su direccion: ${escaleraLarga.tramos.map((t) => t.tipo)}`);
+// …y solo hacia ese lado: del otro lado de la marca, una subida suave sigue siendo camino.
+const dosLados = red(
+  linea({}, [0, 0], [0, 50], [0, 55]),
+  punto({ principal: true, altura: 0 }, 0, 0),
+  punto({ altura: 1, direccion: 2, tipo: 'escalera' }, 0, 50),
+  punto({ lugar: 'Shakespeare', altura: 2 }, 0, 55),
+);
+afirmar(tipoEntre(dosLados, [0, 0], [0, 50]) === 'camino', `lado contrario a la direccion: ${tipoEntre(dosLados, [0, 0], [0, 50])}`);
+afirmar(tipoEntre(dosLados, [0, 50], [0, 55]) === 'gradas', 'lado de la direccion');
+// Una rampa que sube menos de medio nivel también se dice «Sube» (como su flecha ▲).
+const rampita = red(
+  linea({}, [0, 0], [0, 10]),
+  punto({ principal: true, altura: 0 }, 0, 0),
+  punto({ altura: 0, direccion: 0.3, tipo: 'rampa' }, 0, 0),
+  punto({ lugar: 'Shakespeare', altura: 0.3 }, 0, 10),
+);
+const pasosRampita = pasos(rampita, ruta(rampita, rampita.principal!, rampita.entradas.Shakespeare!)!, 'Shakespeare');
+afirmar(pasosRampita[0] === 'Sube la rampa', `rampa pequeña: ${JSON.stringify(pasosRampita)}`);
+// El puente no pisa a una línea con altura, venga en el orden que venga en el archivo.
+const ordenes = [
+  red(linea({ altura: 1 }, [0, 0], [0, 20]), linea({ tipo: 'puente' }, [0, 20], [0, 40])),
+  red(linea({ tipo: 'puente' }, [0, 20], [0, 40]), linea({ altura: 1 }, [0, 0], [0, 20])),
+];
+afirmar(ordenes.every((o) => nivel(o, 0, 20) === 1), `línea con altura junto al puente: ${ordenes.map((o) => nivel(o, 0, 20))}`);
+
 // La direccion de cada marca tiene que llevar a ese nivel.
 afirmar(revisarDirecciones(cambio('escalera')).length === 0, 'direcciones bien');
 afirmar(revisarDirecciones(cambio('escalera', 2)).length === 1, 'direccion que no se alcanza');
@@ -220,6 +253,18 @@ for (const l of lugares)
 afirmar(grafo.problemas.length === 0, `marcas sin camino: ${grafo.problemas.join(' | ')}`);
 const direccionesMal = revisarDirecciones(grafo);
 afirmar(direccionesMal.length === 0, `direcciones: ${direccionesMal.join(' | ')}`);
+// Cada escalera o rampa marcada que cambia de nivel se ve: toca al menos un tramo de su tipo.
+for (const n of grafo.nodos) {
+  if (!n.marca?.tipo || n.marca.direccion === null || n.marca.direccion === n.alt) continue;
+  const tipo = n.marca.tipo === 'escalera' ? 'gradas' : 'rampa';
+  afirmar(
+    (grafo.vecinos.get(n.id) ?? []).some((v) => v.tramo.tipo === tipo),
+    `la ${n.marca.tipo} en ${n.lat.toFixed(6)}, ${n.lng.toFixed(6)} no se dibuja como ${tipo}`,
+  );
+}
+// El edificio del Shakespeare (Hayek) se apoya en el nivel de su entrada, no en el puente.
+const hayek = edificios.find((e) => e.id === infoLugares.Shakespeare.edificio)!;
+afirmar(baseEdificio(hayek, grafo) === grafo.nodos[grafo.entradas.Shakespeare!].alt, `base de Hayek: ${baseEdificio(hayek, grafo)}`);
 afirmar(grafo.nodos[grafo.entradas['Calderón de la Barca']!].alt === 2, 'el Calderón está en el nivel 2');
 afirmar(grafo.nodos[grafo.entradas.Shakespeare!].alt === -1, 'el Shakespeare está en el nivel −1');
 afirmar(grafo.tramos.some((t) => t.tipo === 'gradas') && grafo.tramos.some((t) => t.tipo === 'rampa'), 'hay gradas y rampas');
