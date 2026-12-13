@@ -92,4 +92,7 @@ export const medida = {
   // El resto de medidas del dibujo (ancho, patas) se calculan de los cuadros en SpriteNooby.
   bocaNooby: 72,
   alfombra: 208, // altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas
+  // Mapa 3D (spec 04).
+  mapaAlto: 0.55, // fracción del alto de la ventana que ocupa el plano
+  mapaVelo: 0.2, // opacidad del círculo de error del GPS
 } as const;

@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colores, espacio, medida, radio, texto, toque } from '../tema';
 
-type Props = { numero: number; nombre: string; seleccionado?: boolean; alPresionar?: () => void };
+// soloPunto: sin línea ni etiqueta, para dibujarlo encima del plano 3D.
+type Props = { numero: number; nombre: string; seleccionado?: boolean; alPresionar?: () => void; soloPunto?: boolean };
 
 // Punto de 32 con su número, unido por una línea punteada a la etiqueta del lugar. Zona tocable de 48.
-export function PuntoMapa({ numero, nombre, seleccionado = false, alPresionar }: Props) {
+export function PuntoMapa({ numero, nombre, seleccionado = false, alPresionar, soloPunto = false }: Props) {
   return (
     <Pressable
       onPress={alPresionar}
@@ -18,10 +19,14 @@ export function PuntoMapa({ numero, nombre, seleccionado = false, alPresionar }:
           <Text style={[estilos.numero, seleccionado && estilos.numeroSeleccionado]}>{numero}</Text>
         </View>
       </View>
-      <View style={estilos.linea} />
-      <View style={estilos.etiqueta}>
-        <Text style={estilos.nombre}>{nombre}</Text>
-      </View>
+      {!soloPunto && (
+        <>
+          <View style={estilos.linea} />
+          <View style={estilos.etiqueta}>
+            <Text style={estilos.nombre}>{nombre}</Text>
+          </View>
+        </>
+      )}
     </Pressable>
   );
 }
