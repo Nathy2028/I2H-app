@@ -1,0 +1,104 @@
+// Autoprueba de las rutas del mapa (spec 04).  npm run prueba:mapa
+// Sin framework: cada caso lanza un error si falla y al final imprime cuántos pasaron.
+import { construirGrafo, leerEdificios, type Grafo } from './campus';
+import { esLugar } from './lugares';
+import { minutosAPie, nodoMasCercano, origenRuta, pasos, ruta } from './rutas';
+
+let casos = 0;
+function afirmar(condicion: boolean, mensaje: string) {
+  if (!condicion) throw new Error(mensaje);
+  casos++;
+}
+const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+// Grafo sintético en metros (este, norte) desde una base fija.
+const base = { lat: -0.2, lng: -78.43 };
+const enGrados = (este: number, norte: number): [number, number] => [
+  base.lng + este / (111320 * Math.cos((base.lat * Math.PI) / 180)),
+  base.lat + norte / 110574,
+];
+const linea = (props: object, ...puntos: [number, number][]) => ({
+  type: 'Feature',
+  properties: props,
+  geometry: { type: 'LineString', coordinates: puntos.map(([e, n]) => enGrados(e, n)) },
+});
+const punto = (props: object, e: number, n: number) => ({
+  type: 'Feature',
+  properties: props,
+  geometry: { type: 'Point', coordinates: enGrados(e, n) },
+});
+const cuadrado = (nombre: string, e: number, n: number) => ({
+  type: 'Feature',
+  properties: { id: `prueba/${nombre}`, nombre, altura: 10 },
+  geometry: {
+    type: 'Polygon',
+    coordinates: [[enGrados(e - 1, n - 1), enGrados(e + 1, n - 1), enGrados(e + 1, n + 1), enGrados(e - 1, n + 1), enGrados(e - 1, n - 1)]],
+  },
+});
+
+// A (0,0) → B (0,50) → C (30,50) caminando; gradas C → D (50,50) subiendo 4 m; puente D → E (90,50).
+const edificiosPrueba = leerEdificios({ type: 'FeatureCollection', features: [cuadrado('Galileo', 25, 25)] });
+const g: Grafo = construirGrafo(
+  {
+    type: 'FeatureCollection',
+    features: [
+      linea({ tipo: 'camino' }, [0, 0], [0, 50], [30, 50]),
+      linea({ tipo: 'gradas', altInicio: 0, altFin: 4 }, [30, 50], [50, 50]),
+      linea({ tipo: 'puente' }, [50, 50], [90, 50]),
+      punto({ lugar: 'Shakespeare' }, 90, 50),
+      punto({ principal: true }, 0, 0),
+    ],
+  },
+  edificiosPrueba,
+);
+const nodoEn = (e: number, n: number) => {
+  const [lng, lat] = enGrados(e, n);
+  return nodoMasCercano(g, { lat, lng }).nodo;
+};
+const [A, B, C, D, E] = [nodoEn(0, 0), nodoEn(0, 50), nodoEn(30, 50), nodoEn(50, 50), nodoEn(90, 50)];
+
+afirmar(g.principal === A && g.entradas.Shakespeare === E, 'los puntos se unen a sus nodos');
+afirmar(igual(ruta(g, A, E), [A, B, C, D, E]), 'ruta A → E');
+
+const ida = pasos(g, [A, B, C, D, E], 'Shakespeare');
+afirmar(
+  igual(ida, ['Camina 50 m', 'Gira a la derecha', 'Camina 30 m hasta Galileo', 'Sube las gradas', 'Cruza el puente', 'Llegaste al Shakespeare']),
+  `pasos de ida: ${JSON.stringify(ida)}`,
+);
+const vuelta = pasos(g, [E, D, C, B, A], 'Shakespeare');
+afirmar(vuelta.some((p) => p.startsWith('Baja las gradas')), `pasos de vuelta: ${JSON.stringify(vuelta)}`);
+
+// Revisión 1: ya estás en el lugar.
+afirmar(minutosAPie(g, [E]) === 0, 'cero minutos si ya llegaste');
+afirmar(igual(pasos(g, [E], 'Shakespeare'), ['Llegaste al Shakespeare']), 'solo la llegada si ya llegaste');
+// (80 m caminando + 20 m de gradas × 2 + 40 m de puente) / 1,2 m/s ≈ 133 s → 3 min.
+afirmar(minutosAPie(g, [A, B, C, D, E]) === 3, `minutos a pie: ${minutosAPie(g, [A, B, C, D, E])}`);
+
+// Origen de la ruta según el GPS.
+const [lngB, latB] = enGrados(1, 50);
+const [lngLejos, latLejos] = enGrados(500, 500);
+afirmar(igual(origenRuta(g, null), { nodo: A, aviso: 'sinUbicacion' }), 'sin ubicación sale de la principal');
+afirmar(igual(origenRuta(g, { lat: latLejos, lng: lngLejos, precision: 5 }), { nodo: A, aviso: 'fueraDelCampus' }), 'fuera del campus');
+// Revisión 2: el GPS no da precisión.
+afirmar(igual(origenRuta(g, { lat: latB, lng: lngB, precision: null }), { nodo: B, aviso: 'aproximada' }), 'precisión nula');
+afirmar(igual(origenRuta(g, { lat: latB, lng: lngB, precision: 50 }), { nodo: B, aviso: 'aproximada' }), 'precisión mala');
+afirmar(igual(origenRuta(g, { lat: latB, lng: lngB, precision: 5 }), { nodo: B, aviso: null }), 'precisión buena');
+
+// Revisión 3: dos islas sin unir.
+const islas = construirGrafo(
+  { type: 'FeatureCollection', features: [linea({ tipo: 'camino' }, [0, 0], [10, 0]), linea({ tipo: 'camino' }, [0, 100], [10, 100])] },
+  [],
+);
+afirmar(ruta(islas, 0, islas.nodos.length - 1) === null, 'sin camino entre islas');
+
+// Revisión 4: el parámetro lugar puede venir con cualquier cosa.
+afirmar(esLugar('Shakespeare') && !esLugar('Aula 5') && !esLugar(undefined), 'esLugar');
+
+// Extremos a 2 m se unen en un solo nodo.
+const unidas = construirGrafo(
+  { type: 'FeatureCollection', features: [linea({ tipo: 'camino' }, [0, 0], [10, 0]), linea({ tipo: 'camino' }, [12, 0], [20, 0])] },
+  [],
+);
+afirmar(unidas.nodos.length === 3, `nodos unidos: ${unidas.nodos.length}`);
+
+console.log(`✓ rutas: ${casos} casos`);
