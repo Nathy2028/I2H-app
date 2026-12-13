@@ -1,0 +1,12 @@
+# Qué NO se sube a EAS Build. Reemplaza a .gitignore: .env sí se sube, porque sin él la app no se conecta a Firebase.
+.git/
+.expo/
+.vercel/
+node_modules/
+dist/
+web-build/
+docs/
+/ios
+/android
+*.apk
+*.aab
