@@ -27,7 +27,8 @@ export const espacio = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, xxxl: 48 } 
 
 export const radio = { ninguno: 0, circulo: 999 } as const;
 
-export const toque = { minimo: 48 } as const;
+// arrastre: lo que se mueve el dedo antes de que un toque cuente como arrastre (el dedo nunca queda quieto).
+export const toque = { minimo: 48, arrastre: 10 } as const;
 
 const bungee = 'Bungee_400Regular';
 const dmSans = 'DMSans_400Regular';
@@ -92,4 +93,7 @@ export const medida = {
   // El resto de medidas del dibujo (ancho, patas) se calculan de los cuadros en SpriteNooby.
   bocaNooby: 72,
   alfombra: 208, // altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas
+  // Mapa 3D (spec 04).
+  mapaVelo: 0.2, // opacidad del círculo de error del GPS
+  mapaVidrio: 0.25, // opacidad de los edificios del plano: se ve la ruta por dentro y por detrás
 } as const;

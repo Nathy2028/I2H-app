@@ -22,6 +22,7 @@ Si algo no está en estos documentos, **no lo inventes**: pregunta, o usa la opc
 - **Firebase**: Authentication (correo y contraseña; Google después) y Cloud Firestore.
 - Fuentes con `expo-font` y los paquetes `@expo-google-fonts/bungee`, `@expo-google-fonts/dm-sans` y `@expo-google-fonts/press-start-2p`.
 - Se prueba con Expo Go en Android e iOS.
+- Mapa (spec 04): `three` con `@react-three/fiber/native` sobre `expo-gl`, y `expo-location` para el GPS. En la web el mapa no se carga (`Mapa3D.web.tsx`).
 - Nada de librerías de UI (ni de componentes ni de íconos con estilos propios). Los íconos son SVG de línea (`react-native-svg`) o caracteres de texto.
 
 ## 4. Estructura del código
@@ -47,7 +48,7 @@ src/
   tema/index.ts              Tokens de DESIGN.md: colores, espacio, radio, texto, toque
   components/                Componentes de DESIGN.md, sección 3
   servicios/firebase.ts      Inicialización de Firebase (Auth con sesión persistente y Firestore)
-  datos/                     Funciones y hooks para leer y escribir en Firestore
+  datos/                     Funciones y hooks para leer y escribir en Firestore; también los datos fijos del campus (campus.ts, lugares.ts)
   textos.ts                  Mensajes de vacío y error (DESIGN.md, sección 6)
   admin/                     Formularios y listas del panel de admin (spec 07)
 assets/

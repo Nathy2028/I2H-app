@@ -159,6 +159,12 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 - Auspiciante: logo dentro de un recuadro de 96 × 56 sobre `fondo`. Mentor y juez: foto circular de 56; sin foto, iniciales en `texto.subtitulo` sobre `primarioProfundo`.
 - Rol en `texto.etiqueta` color `primario` («AUSPICIANTE», «MENTOR», «JURADO»), nombre en `texto.tarjeta`, detalle en `texto.nota`.
 
+### `BannerAuspiciantes`
+- Props: `auspiciantes`, `alElegir`.
+- Un auspiciante a la vez, del ancho del contenido: el recuadro de logo de `TarjetaPersona`, «AUSPICIANTE», nombre, descripción en 2 líneas (`texto.nota`) y «Ver más ›» en `primario`. Fondo `superficie`, borde 2 `borde`.
+- Pasa solo al siguiente cada 5 s y se desliza con el dedo. No rota con un solo auspiciante, mientras se arrastra, con lector de pantalla ni con «reducir movimiento» del sistema.
+- Debajo, ●/○ dicen en cuál vas (solo con más de uno); el lector de pantalla oye «Auspiciante 2 de 3: …». Cada página es un botón que abre la página del auspiciante, con «Visitar sitio web» si tiene `url`.
+
 ### `FilaAvatares`
 - Props: `personas`, `alPresionar`.
 - Fila horizontal deslizable de fotos circulares de 64 con el nombre debajo (`texto.nota`). Se usa en el Inicio para jueces y mentores.
@@ -186,10 +192,10 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 | --- | --- |
 | Splash | Nooby (splash art pestañeando, `NoobySplash` a `medida.pixelSplash`) y logo centrados sobre `fondo` con brillo morado; barra de carga de `EstadoPantalla`. Sin más texto. En la web también es la carga del panel de admin (spec 07) |
 | Registro e inicio de sesión | Logo · `CampoTexto` (nombre, correo, contraseña) · `Boton` primario «Crear cuenta» o «Entrar» · `Boton` secundario «Continuar con Google» · `Boton` texto «¿Olvidaste tu contraseña?» |
-| Inicio | `EncabezadoPantalla` con logo y perfil · `TarjetaAnuncio` (el último, con «Ver todos») · cuenta regresiva en `texto.display` · `TarjetaActividad` (próximas) · acceso a `ConsolaNooby` · `FilaAvatares` de jueces y de mentores · `TarjetaPersona` de auspiciantes |
+| Inicio | `EncabezadoPantalla` con logo y perfil · `TarjetaAnuncio` (el último, con «Ver todos») · cuenta regresiva en `texto.display` · `TarjetaActividad` (próximas) · acceso a `ConsolaNooby` · `BannerAuspiciantes` (un auspiciante a la vez, rota cada 5 s) · `FilaAvatares` de jueces y de mentores |
 | Agenda | `EncabezadoPantalla` · selector de día con tres `Boton` (Vie 19, Sáb 20, Dom 21; el día elegido en primario) · lista de `TarjetaActividad` ordenada por hora |
 | Retos | `EncabezadoPantalla` · lista de `TarjetaReto` · detalle del reto en su propia pantalla |
-| Mapa | `EncabezadoPantalla` · plano propio con 5 `PuntoMapa` (Casa Blanca, Salón Azul, patio interno del Da Vinci, Calderón de la Barca y Shakespeare) · leyenda numerada debajo |
+| Mapa | `EncabezadoPantalla` · plano propio en 3D isométrico que ocupa casi toda la pantalla (edificios translúcidos con aristas `borde`, caminos a su nivel con escaleras, rampas y el puente en alto, ruta en `acento`, tu ubicación en `primario`) con 5 `PuntoMapa` tocables (Casa Blanca, Salón Azul, patio interno del Da Vinci, Calderón de la Barca y Shakespeare) · tarjeta del lugar elegido con tiempo a pie (los pasos solo para lector de pantalla). Detalle en la spec 04 |
 | Auspiciantes, mentores y jueces | Listas de `TarjetaPersona`. Página de cada uno: foto o logo grande, nombre, rol y datos. En la página del mentor: `CampoTexto` para la clave de mentorías (una sola vez) y la lista de horarios con `Boton` «Reservar horario» |
 | Anuncios | `EncabezadoPantalla` con volver · lista de `TarjetaAnuncio`, la más nueva arriba |
 | Perfil | `EncabezadoPantalla` con volver · Nooby pestañeando (`NoobySplash` a `medida.pixelPerfil`), centrado y solo, fuera de tarjetas y campos · nombre de usuario · `CampoTexto` para editar nombre, correo y contraseña · `Boton` secundario «Cerrar sesión» · `Boton` texto en `error` «Eliminar mi cuenta» |
@@ -246,6 +252,6 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 
 - Contenido de las páginas de mentores y auspiciantes (PRD, O9).
 - Si hay niveles de auspicio y cómo cambian el tamaño de los logos (PRD, O3).
-- Diseño del plano del mapa: posición de cada lugar en el campus.
+- Coordenadas reales de los edificios, caminos y entradas del mapa 3D (spec 04, se calcan de la vista satelital y se confirman en el campus).
 - Íconos de los cinco lugares del mapa.
 - Diseño del panel web de admin.

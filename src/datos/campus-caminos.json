@@ -1,0 +1,1432 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "puente"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436003,
+      -0.198878
+     ],
+     [
+      -78.435928,
+      -0.198712
+     ],
+     [
+      -78.435969,
+      -0.198694
+     ],
+     [
+      -78.435744,
+      -0.198206
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436567,
+      -0.197101
+     ],
+     [
+      -78.436497,
+      -0.19711
+     ],
+     [
+      -78.436424,
+      -0.197113
+     ],
+     [
+      -78.436275,
+      -0.197113
+     ],
+     [
+      -78.436084,
+      -0.1971
+     ],
+     [
+      -78.43606,
+      -0.197043
+     ],
+     [
+      -78.435934,
+      -0.196736
+     ],
+     [
+      -78.435834,
+      -0.196495
+     ],
+     [
+      -78.435986,
+      -0.196431
+     ],
+     [
+      -78.436047,
+      -0.196406
+     ],
+     [
+      -78.435923,
+      -0.196125
+     ],
+     [
+      -78.435963,
+      -0.196071
+     ],
+     [
+      -78.436085,
+      -0.196071
+     ],
+     [
+      -78.436079,
+      -0.19599
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.43606,
+      -0.197043
+     ],
+     [
+      -78.436217,
+      -0.197003
+     ],
+     [
+      -78.436258,
+      -0.196993
+     ],
+     [
+      -78.436546,
+      -0.197
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.43606,
+      -0.197043
+     ],
+     [
+      -78.436012,
+      -0.197066
+     ],
+     [
+      -78.435852,
+      -0.197169
+     ],
+     [
+      -78.435774,
+      -0.197217
+     ],
+     [
+      -78.435737,
+      -0.197261
+     ],
+     [
+      -78.435754,
+      -0.197377
+     ],
+     [
+      -78.435738,
+      -0.197405
+     ],
+     [
+      -78.435752,
+      -0.197763
+     ],
+     [
+      -78.435742,
+      -0.197774
+     ],
+     [
+      -78.435715,
+      -0.197795
+     ],
+     [
+      -78.435721,
+      -0.198063
+     ],
+     [
+      -78.435744,
+      -0.198206
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "puente"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.441806,
+      -0.1963
+     ],
+     [
+      -78.441794,
+      -0.196069
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435735,
+      -0.200303
+     ],
+     [
+      -78.435793,
+      -0.20033
+     ],
+     [
+      -78.435884,
+      -0.200393
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "puente"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435744,
+      -0.198206
+     ],
+     [
+      -78.435889,
+      -0.198168
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435889,
+      -0.198168
+     ],
+     [
+      -78.435885,
+      -0.198157
+     ],
+     [
+      -78.435839,
+      -0.198169
+     ],
+     [
+      -78.435764,
+      -0.198188
+     ],
+     [
+      -78.4358,
+      -0.198268
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "puente"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435969,
+      -0.198694
+     ],
+     [
+      -78.436148,
+      -0.198618
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436148,
+      -0.198618
+     ],
+     [
+      -78.436137,
+      -0.198598
+     ],
+     [
+      -78.435985,
+      -0.198665
+     ],
+     [
+      -78.436005,
+      -0.198711
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.438215,
+      -0.199083
+     ],
+     [
+      -78.438229,
+      -0.199125
+     ],
+     [
+      -78.438243,
+      -0.199164
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436084,
+      -0.1971
+     ],
+     [
+      -78.436156,
+      -0.197312
+     ],
+     [
+      -78.436179,
+      -0.197343
+     ],
+     [
+      -78.436202,
+      -0.197362
+     ],
+     [
+      -78.43621,
+      -0.197371
+     ],
+     [
+      -78.436222,
+      -0.197411
+     ],
+     [
+      -78.436228,
+      -0.197468
+     ],
+     [
+      -78.436229,
+      -0.197517
+     ],
+     [
+      -78.436223,
+      -0.197546
+     ],
+     [
+      -78.436235,
+      -0.197614
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436235,
+      -0.197614
+     ],
+     [
+      -78.436245,
+      -0.19762
+     ],
+     [
+      -78.436252,
+      -0.19763
+     ],
+     [
+      -78.43626,
+      -0.197659
+     ],
+     [
+      -78.436267,
+      -0.197834
+     ],
+     [
+      -78.436271,
+      -0.198007
+     ],
+     [
+      -78.43597,
+      -0.19802
+     ],
+     [
+      -78.43596,
+      -0.198062
+     ],
+     [
+      -78.435835,
+      -0.198065
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435835,
+      -0.198065
+     ],
+     [
+      -78.435721,
+      -0.198063
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435835,
+      -0.198065
+     ],
+     [
+      -78.435839,
+      -0.198169
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436275,
+      -0.197113
+     ],
+     [
+      -78.436329,
+      -0.197288
+     ],
+     [
+      -78.436344,
+      -0.197343
+     ],
+     [
+      -78.43648,
+      -0.197322
+     ],
+     [
+      -78.436528,
+      -0.197324
+     ],
+     [
+      -78.43656,
+      -0.197338
+     ],
+     [
+      -78.436567,
+      -0.197389
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436567,
+      -0.197389
+     ],
+     [
+      -78.436576,
+      -0.197606
+     ],
+     [
+      -78.436577,
+      -0.197668
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436576,
+      -0.197606
+     ],
+     [
+      -78.436498,
+      -0.197577
+     ],
+     [
+      -78.436458,
+      -0.197568
+     ],
+     [
+      -78.436419,
+      -0.197574
+     ],
+     [
+      -78.436424,
+      -0.197719
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436202,
+      -0.197362
+     ],
+     [
+      -78.436344,
+      -0.197343
+     ],
+     [
+      -78.436338,
+      -0.197363
+     ],
+     [
+      -78.436331,
+      -0.197378
+     ],
+     [
+      -78.436327,
+      -0.1974
+     ],
+     [
+      -78.43636,
+      -0.197581
+     ],
+     [
+      -78.436419,
+      -0.197574
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.43636,
+      -0.197581
+     ],
+     [
+      -78.436271,
+      -0.19759
+     ],
+     [
+      -78.436256,
+      -0.197597
+     ],
+     [
+      -78.436235,
+      -0.197614
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435754,
+      -0.197377
+     ],
+     [
+      -78.435329,
+      -0.197393
+     ],
+     [
+      -78.43536,
+      -0.197435
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435329,
+      -0.197393
+     ],
+     [
+      -78.435294,
+      -0.197261
+     ],
+     [
+      -78.435269,
+      -0.197014
+     ],
+     [
+      -78.435277,
+      -0.196959
+     ],
+     [
+      -78.435296,
+      -0.196938
+     ],
+     [
+      -78.43532,
+      -0.196926
+     ],
+     [
+      -78.435392,
+      -0.196919
+     ],
+     [
+      -78.435448,
+      -0.196928
+     ],
+     [
+      -78.435472,
+      -0.196931
+     ],
+     [
+      -78.435492,
+      -0.19693
+     ],
+     [
+      -78.435796,
+      -0.196807
+     ],
+     [
+      -78.435934,
+      -0.196736
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435796,
+      -0.196807
+     ],
+     [
+      -78.435804,
+      -0.196849
+     ],
+     [
+      -78.435824,
+      -0.196882
+     ],
+     [
+      -78.435877,
+      -0.196924
+     ],
+     [
+      -78.436012,
+      -0.197066
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435877,
+      -0.196924
+     ],
+     [
+      -78.43587,
+      -0.197014
+     ],
+     [
+      -78.435858,
+      -0.197089
+     ],
+     [
+      -78.435852,
+      -0.197169
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.441514,
+      -0.196127
+     ],
+     [
+      -78.441506,
+      -0.196098
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "puente"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.441296,
+      -0.196192
+     ],
+     [
+      -78.441514,
+      -0.196127
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "puente"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.441794,
+      -0.196069
+     ],
+     [
+      -78.441301,
+      -0.19621
+     ],
+     [
+      -78.441296,
+      -0.196192
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "gradas"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.441835,
+      -0.196308
+     ],
+     [
+      -78.441851,
+      -0.196333
+     ],
+     [
+      -78.441844,
+      -0.196362
+     ],
+     [
+      -78.441819,
+      -0.196378
+     ],
+     [
+      -78.44179,
+      -0.196371
+     ],
+     [
+      -78.441774,
+      -0.196346
+     ],
+     [
+      -78.441781,
+      -0.196317
+     ],
+     [
+      -78.441806,
+      -0.1963
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.441834,
+      -0.196267
+     ],
+     [
+      -78.441835,
+      -0.196308
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435986,
+      -0.196431
+     ],
+     [
+      -78.436217,
+      -0.197003
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435824,
+      -0.196882
+     ],
+     [
+      -78.435739,
+      -0.196896
+     ],
+     [
+      -78.435633,
+      -0.196926
+     ],
+     [
+      -78.435546,
+      -0.19694
+     ],
+     [
+      -78.435492,
+      -0.19693
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "camino"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435737,
+      -0.197261
+     ],
+     [
+      -78.435709,
+      -0.197217
+     ],
+     [
+      -78.435665,
+      -0.197183
+     ],
+     [
+      -78.435616,
+      -0.19717
+     ],
+     [
+      -78.435531,
+      -0.197171
+     ],
+     [
+      -78.435402,
+      -0.197204
+     ],
+     [
+      -78.435294,
+      -0.197261
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "lugar": "Casa Blanca"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435225,
+     -0.196721
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "lugar": "Salón Azul",
+    "altura": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435337,
+     -0.196409
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "lugar": "Patio interno del Da Vinci",
+    "altura": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435207,
+     -0.19596
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "lugar": "Calderón de la Barca",
+    "altura": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.436075,
+     -0.195993
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "lugar": "Shakespeare",
+    "altura": "-1"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435692,
+     -0.19906
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "principal": true,
+    "altura": 0
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.43656,
+     -0.197101
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {},
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.43584,
+      -0.196506
+     ],
+     [
+      -78.435727,
+      -0.196259
+     ],
+     [
+      -78.435337,
+      -0.196411
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {},
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435285,
+      -0.196949
+     ],
+     [
+      -78.435322,
+      -0.196813
+     ],
+     [
+      -78.43528,
+      -0.196708
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "altura": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435282,
+      -0.19671
+     ],
+     [
+      -78.435225,
+      -0.196721
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {},
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435994,
+      -0.198863
+     ],
+     [
+      -78.435652,
+      -0.198985
+     ],
+     [
+      -78.435695,
+      -0.199064
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {},
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.435727,
+      -0.196256
+     ],
+     [
+      -78.435579,
+      -0.195951
+     ],
+     [
+      -78.435431,
+      -0.196024
+     ],
+     [
+      -78.435368,
+      -0.195866
+     ],
+     [
+      -78.435324,
+      -0.195895
+     ],
+     [
+      -78.43539,
+      -0.196047
+     ],
+     [
+      -78.435262,
+      -0.196094
+     ],
+     [
+      -78.435212,
+      -0.195958
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "altura": 1,
+    "direccion": 0,
+    "tipo": "escalera"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435679,
+     -0.196277
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "altura": 0,
+    "direccion": 1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.43554,
+     -0.196333
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "escalera",
+    "altura": 1,
+    "direccion": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435518,
+     -0.196341
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "escalera",
+    "altura": 0,
+    "direccion": 1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435358,
+     -0.19597
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "altura": 1,
+    "direccion": 0,
+    "tipo": "escalera"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435651,
+     -0.196099
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "altura": 1,
+    "direccion": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.43539,
+     -0.196045
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "escalera",
+    "altura": 1,
+    "direccion": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435924,
+     -0.196124
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "escalera",
+    "altura": 0,
+    "direccion": 1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435988,
+     -0.196268
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "escalera",
+    "altura": 0,
+    "direccion": 1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435297,
+     -0.196744
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "escalera",
+    "altura": 0,
+    "direccion": 0
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435753,
+     -0.19775
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {},
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -78.436003,
+      -0.198879
+     ],
+     [
+      -78.436237,
+      -0.198784
+     ],
+     [
+      -78.436224,
+      -0.198763
+     ],
+     [
+      -78.435994,
+      -0.198862
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "escalera",
+    "altura": 0,
+    "direccion": -1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.436231,
+     -0.198775
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "rampa",
+    "altura": 0,
+    "direccion": 1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435841,
+     -0.198168
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "rampa",
+    "altura": 1,
+    "direccion": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.435886,
+     -0.198156
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "tipo": "rampa",
+    "altura": 2,
+    "direccion": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.43589,
+     -0.198167
+    ]
+   }
+  }
+ ]
+}

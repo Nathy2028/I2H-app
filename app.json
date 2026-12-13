@@ -30,7 +30,13 @@
         }
       ],
       "expo-status-bar",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Usamos tu ubicación solo para trazar la ruta hasta el lugar."
+        }
+      ]
     ],
     "extra": {
       "eas": {

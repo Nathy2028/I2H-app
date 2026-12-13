@@ -81,7 +81,7 @@ Los **jueces** y los **auspiciantes** no tienen un rol dentro de la app: solo ap
 | Imprescindible para el evento | Registro, inicio de sesión y recuperación de contraseña (D1–D4, D27). Retos (D9, D24). Agenda (D7, D8). Mapa (D11), en la entrega final y no en el avance funcional (A26). Anuncios (D16–D18). Panel web de admin con sus formularios (D10, D16, D25). Páginas de jueces, mentores y auspiciantes (D12–D14). Edición de perfil y eliminación de cuenta (D20, D26). Reserva de mentorías (D15), con el mecanismo que propone el equipo (S8) | T1, P24, A2, A22 |
 | Puede esperar al final del proyecto | Inicio de sesión con GitHub, que el cliente dejó como opcional | A2 |
 | Fuera de alcance | Pagos e inscripción al evento (A1). Gestión de equipos (N3). Calificación y votación del jurado (P22). Código QR o check-in (P20). Funcionamiento sin conexión (P14). Idiomas distintos del español (P28). Anuncios por grupo (P15). Perfiles visibles de otros usuarios (A8). Cambios de agenda durante el evento (A16). Varios tipos de admin (A15). Publicación en las tiendas, que hace la universidad (P26) | A1, A8, A15, A16, N3, P14, P15, P20, P22, P26, P28 |
-| Propuestas del equipo (dentro de la libertad creativa que dio el cliente) | Pestaña «Cuida a Nooby», tipo Tamagotchi: el usuario alimenta, juega y cuida a Nooby, que se pone triste si no lo atiende. Cuenta regresiva al evento en el Home | P1, A23, A25 |
+| Propuestas del equipo (dentro de la libertad creativa que dio el cliente) | Pestaña «Cuida a Nooby», tipo Tamagotchi: el usuario alimenta, juega y cuida a Nooby, que se pone triste si no lo atiende. Cuenta regresiva al evento en el Home. Mapa 3D con ubicación y rutas a pie (S12) | P1, A23, A25, P12 |
 
 ## 7. Requisitos no funcionales
 
@@ -116,6 +116,7 @@ Los **jueces** y los **auspiciantes** no tienen un rol dentro de la app: solo ap
 | S9 | Si el admin cambia la clave de mentorías, las cuentas que ya ingresaron la clave anterior siguen habilitadas | Vigente · decisión del equipo |
 | S10 | La clave de mentorías tiene al menos 6 caracteres | Vigente · decisión del equipo |
 | S11 | Las actividades de la agenda se ordenan solas por día y hora; el admin no tiene que ordenarlas | Vigente · decisión del equipo |
+| S12 | El mapa propio (D11) es un plano 3D del campus que muestra la ubicación del usuario por GPS y la ruta a pie hasta cada lugar, con pasos que dicen cuándo subir o bajar gradas y rampas o cruzar el puente. Sin GPS, la ruta sale de la entrada principal. No cubre pisos dentro de los edificios ni funciona sin conexión (P14). Ver spec 04 | Vigente · decisión del equipo · pendiente de validar con el cliente |
 
 **Puntos abiertos:**
 

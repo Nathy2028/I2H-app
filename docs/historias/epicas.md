@@ -12,7 +12,7 @@
 | E1 · Acceso | Registro, inicio de sesión, recuperar contraseña, cerrar sesión | A3 (correo) · Final (Google) | [01](../specs/01-acceso.md) |
 | E2 · Retos | Lista de retos, detalle y activación de detalles | A3 | [02](../specs/02-retos.md) |
 | E3 · Agenda | Actividades por día | A3 | [03](../specs/03-agenda.md) |
-| E4 · Mapa | Plano con los 5 lugares | Final (A26) | [04](../specs/04-mapa.md) |
+| E4 · Mapa | Plano 3D con los 5 lugares, tu ubicación y la ruta a pie | Final (A26) | [04](../specs/04-mapa.md) |
 | E5 · Anuncios | Lista de anuncios y notificaciones | Final | Pendiente |
 | E6 · Personas | Páginas de jueces, mentores y auspiciantes | Final | Pendiente |
 | E7 · Mentorías | Clave del evento y reserva de horarios | Final | Pendiente |
@@ -88,9 +88,13 @@ Para el 3 de diciembre, el contenido se carga y se edita desde el panel de admin
 
 ## E4 · Mapa · *Final (A26)*
 
-**H4.1** Como usuario, quiero ver un plano con los lugares del evento, para ubicarme en el campus. (D11)
+**H4.1** Como usuario, quiero ver un plano con los lugares del evento, para ubicarme en el campus. (D11, S12)
 - [ ] El mapa muestra los 5 lugares: Casa Blanca, Salón Azul, patio interno del Da Vinci, Calderón de la Barca y Shakespeare.
 - [ ] Al tocar un punto o un lugar de la lista, ese lugar queda marcado en lima y su nombre aparece debajo del plano.
+
+**H4.2** Como usuario, quiero ver cómo llegar a un lugar desde donde estoy parado, para no perderme en el campus. (S12)
+- [ ] Al tocar un lugar en el mapa, el mapa dibuja la ruta a pie desde mi ubicación, con las gradas, rampas y el puente a su nivel; el lector de pantalla la lee en pasos.
+- [ ] Sin permiso de ubicación o fuera del campus, la ruta sale de la entrada principal y la app me lo avisa.
 
 ## E5 · Anuncios · *Final*
 
