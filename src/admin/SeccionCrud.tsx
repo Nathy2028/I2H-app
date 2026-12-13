@@ -12,6 +12,7 @@ import {
   useColeccion,
   type Documento,
 } from '../datos/admin';
+import { esUrlSitio } from '../datos/reglasAuspiciantes';
 import { textos } from '../textos';
 import { colores, escalaMaximaBungee, espacio, medida, radio, texto } from '../tema';
 import { CampoImagen, CampoInterruptor } from './Campos';
@@ -19,7 +20,7 @@ import { CampoImagen, CampoInterruptor } from './Campos';
 export type Campo = {
   clave: string;
   etiqueta: string;
-  tipo?: 'texto' | 'parrafo' | 'numero' | 'hora' | 'opciones' | 'lista' | 'imagen' | 'booleano' | 'telefono';
+  tipo?: 'texto' | 'parrafo' | 'numero' | 'hora' | 'opciones' | 'lista' | 'imagen' | 'booleano' | 'telefono' | 'url';
   opciones?: readonly { valor: string; texto: string }[];
   /** Para tipo imagen: foto redonda (JPEG) o logo (PNG con transparencia). */
   formato?: 'foto' | 'logo';
@@ -58,6 +59,7 @@ function validar(c: Campo, v: string): string | undefined {
   if (c.tipo === 'numero' && !Number.isFinite(Number(v))) return textos.error.numero;
   if (c.tipo === 'hora' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim())) return textos.error.hora;
   if (c.tipo === 'telefono' && !/^\+?[\d\s-]{7,20}$/.test(v.trim())) return textos.error.telefono;
+  if (c.tipo === 'url' && !esUrlSitio(v.trim())) return textos.error.url;
   return undefined;
 }
 
@@ -179,7 +181,7 @@ export function SeccionCrud({ config, antesDeLaLista }: { config: ConfigSeccion;
             <CampoTexto
               key={c.clave}
               etiqueta={c.etiqueta}
-              tipo={c.tipo === 'parrafo' || c.tipo === 'numero' || c.tipo === 'telefono' ? c.tipo : 'texto'}
+              tipo={c.tipo === 'parrafo' || c.tipo === 'numero' || c.tipo === 'telefono' || c.tipo === 'url' ? c.tipo : 'texto'}
               valor={valores[c.clave]}
               alCambiar={(v) => setValores({ ...valores, [c.clave]: v })}
               ayuda={c.ayuda}

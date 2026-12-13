@@ -109,8 +109,15 @@ export const auspiciantes: ConfigSeccion = {
     { clave: 'nombre', etiqueta: 'Nombre' },
     { clave: 'logo', etiqueta: 'Logo', tipo: 'imagen', formato: 'logo', opcional: true, ayuda: 'PNG con fondo transparente, si se puede. Sin logo, la app muestra el nombre.' },
     { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'parrafo' },
+    {
+      clave: 'url',
+      etiqueta: 'Sitio web',
+      tipo: 'url',
+      opcional: true,
+      ayuda: 'Opcional. Con https://, por ejemplo https://cursor.com. En la app aparece el botón «Visitar sitio web».',
+    },
     { clave: 'orden', etiqueta: 'Orden', tipo: 'numero' },
   ],
   ordenar: porOrden,
-  fila: (d) => ({ titulo: `${d.orden}. ${d.nombre}`, detalle: d.descripcion }),
+  fila: (d) => ({ titulo: `${d.orden}. ${d.nombre}`, detalle: [d.descripcion, d.url].filter(Boolean).join(' · ') }),
 };
