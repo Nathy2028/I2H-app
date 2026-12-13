@@ -1,7 +1,7 @@
 // Autoprueba de las rutas del mapa (spec 04).  npm run prueba:mapa
 // Sin framework: cada caso lanza un error si falla y al final imprime cuántos pasaron.
-import { construirGrafo, leerEdificios, type Grafo } from './campus';
-import { esLugar } from './lugares';
+import { construirGrafo, edificios, grafo, leerEdificios, type Grafo } from './campus';
+import { esLugar, infoLugares, lugares } from './lugares';
 import { minutosAPie, nodoMasCercano, origenRuta, pasos, ruta } from './rutas';
 
 let casos = 0;
@@ -125,5 +125,17 @@ const curva = construirGrafo(
 );
 const pasosCurva = pasos(curva, ruta(curva, 0, curva.entradas.Shakespeare!)!, 'Shakespeare');
 afirmar(igual(pasosCurva, ['Camina 100 m', 'Llegaste al Shakespeare']), `curva: ${JSON.stringify(pasosCurva)}`);
+
+// Datos reales (campus-caminos.json): si una edición en geojson.io desconecta algo, esto lo dice.
+afirmar(grafo.principal !== null, 'falta el punto principal en campus-caminos.json');
+for (const l of lugares) afirmar(grafo.entradas[l] !== undefined, `falta el punto de entrada de ${l}`);
+for (const a of [grafo.principal!, ...lugares.map((l) => grafo.entradas[l]!)])
+  for (const l of lugares)
+    afirmar(ruta(grafo, a, grafo.entradas[l]!) !== null, `no hay ruta desde el nodo ${a} hasta ${l}`);
+const alShakespeare = ruta(grafo, grafo.entradas['Casa Blanca']!, grafo.entradas.Shakespeare!)!;
+afirmar(pasos(grafo, alShakespeare, 'Shakespeare').includes('Cruza el puente'), 'la ruta al Shakespeare no cruza el puente');
+afirmar(grafo.nodos.every((n) => (grafo.vecinos.get(n.id)?.length ?? 0) > 0), 'hay nodos sin ningún camino');
+for (const l of lugares)
+  afirmar(edificios.some((e) => e.id === infoLugares[l].edificio), `el edificio de ${l} no está en campus-edificios.json`);
 
 console.log(`✓ rutas: ${casos} casos`);
