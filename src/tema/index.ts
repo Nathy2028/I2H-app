@@ -93,7 +93,6 @@ export const medida = {
   bocaNooby: 72,
   alfombra: 208, // altura de la alfombra en el cuarto: ahí van las patas de Nooby y ahí caen las frutas
   // Mapa 3D (spec 04).
-  mapaAlto: 0.55, // fracción del alto de la ventana que ocupa el plano
   mapaVelo: 0.2, // opacidad del círculo de error del GPS
   mapaVidrio: 0.25, // opacidad de los edificios del plano: se ve la ruta por dentro y por detrás
 } as const;

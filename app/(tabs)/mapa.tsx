@@ -1,15 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Aviso } from '../../src/components/Aviso';
 import { Boton } from '../../src/components/Boton';
 import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { EstadoPantalla } from '../../src/components/EstadoPantalla';
 import { Mapa3D } from '../../src/components/Mapa3D';
 import { Pantalla } from '../../src/components/Pantalla';
-import { PuntoMapa } from '../../src/components/PuntoMapa';
 import { edificios, grafo, origen } from '../../src/datos/campus';
-import { esLugar, infoLugares, lugares, type Lugar } from '../../src/datos/lugares';
+import { esLugar, infoLugares, type Lugar } from '../../src/datos/lugares';
 import { avisoPantalla, minutosAPie, origenRuta, pasos, ruta, type Aviso as AvisoRuta } from '../../src/datos/rutas';
 import { useUbicacion } from '../../src/datos/ubicacion';
 import { textos } from '../../src/textos';
@@ -58,11 +57,16 @@ export default function Mapa() {
   }, [estado, posicion]);
 
   const aviso = avisoPantalla(estado, salida.aviso);
+  const titulo = elegido ? `${infoLugares[elegido].numero}. ${elegido}` : '';
   const destino = elegido ? grafo.entradas[elegido] : undefined;
   const camino = useMemo(
     () => (salida.nodo === null || destino === undefined ? null : ruta(grafo, salida.nodo, destino)),
     [salida.nodo, destino],
   );
+  const aPie = camino ? textos.mapa.aPie(minutosAPie(grafo, camino)) : null;
+  const etiquetaTarjeta = elegido
+    ? [titulo, aPie, ...(camino ? pasos(grafo, camino, elegido) : [])].filter(Boolean).join('. ')
+    : textos.mapa.tocaUnPunto;
 
   return (
     <Pantalla desplazable={false}>
@@ -82,7 +86,7 @@ export default function Mapa() {
         </Suspense>
       </LimiteMapa>
 
-      <ScrollView style={estilos.debajo} contentContainerStyle={estilos.lista}>
+      <View style={estilos.debajo}>
         {aviso === 'pedir' && (
           <Aviso titulo={textos.mapa.tuUbicacion} mensaje={textos.mapa.explicacion}>
             <Boton texto={textos.mapa.usarUbicacion} variante="secundario" alPresionar={pedir} />
@@ -96,46 +100,28 @@ export default function Mapa() {
         {aviso === 'buscando' && <Aviso titulo={textos.mapa.buscando} mensaje={textos.mapa.desdePrincipal} />}
         {aviso === 'fueraDelCampus' && <Aviso titulo={textos.mapa.fuera} mensaje={textos.mapa.desdePrincipal} />}
         {aviso === 'aproximada' && <Aviso titulo={textos.mapa.aproximada} mensaje={textos.mapa.mejorar} />}
+        {elegido && !camino && <Aviso titulo={textos.mapa.sinRuta} mensaje={textos.mapa.noHayRuta} />}
 
-        {elegido && (
-          <View style={estilos.tarjeta}>
-            <Text style={estilos.lugar}>{`${infoLugares[elegido].numero}. ${elegido}`}</Text>
-            {camino ? (
-              <>
-                <Text style={estilos.nota}>{textos.mapa.aPie(minutosAPie(grafo, camino))}</Text>
-                <View accessibilityRole="list" style={estilos.pasos}>
-                  {pasos(grafo, camino, elegido).map((paso, i) => (
-                    <Text key={i} style={estilos.paso}>{`${i + 1}. ${paso}`}</Text>
-                  ))}
-                </View>
-              </>
-            ) : (
-              <Aviso titulo={textos.mapa.sinRuta} mensaje={textos.mapa.noHayRuta} />
-            )}
-          </View>
-        )}
-
-        <View style={estilos.leyenda}>
-          {lugares.map((l) => (
-            <PuntoMapa
-              key={l}
-              numero={infoLugares[l].numero}
-              nombre={l}
-              seleccionado={l === elegido}
-              alPresionar={() => setElegido(l)}
-            />
-          ))}
+        {/* Los pasos no se ven (la ruta está en el plano), pero el lector de pantalla los lee. */}
+        <View style={estilos.tarjeta} accessible accessibilityLabel={etiquetaTarjeta}>
+          {elegido ? (
+            <>
+              <Text style={estilos.lugar}>{titulo}</Text>
+              {aPie && <Text style={estilos.nota}>{aPie}</Text>}
+            </>
+          ) : (
+            <Text style={estilos.nota}>{textos.mapa.tocaUnPunto}</Text>
+          )}
         </View>
-      </ScrollView>
+      </View>
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  debajo: { flex: 1 },
-  lista: { gap: espacio.m, paddingBottom: espacio.l },
+  debajo: { gap: espacio.m, paddingTop: espacio.m, paddingBottom: espacio.l },
   tarjeta: {
-    gap: espacio.s,
+    gap: espacio.xs,
     padding: espacio.l,
     backgroundColor: colores.superficie,
     borderWidth: medida.linea,
@@ -143,7 +129,4 @@ const estilos = StyleSheet.create({
   },
   lugar: { ...texto.subtitulo, color: colores.texto },
   nota: { ...texto.nota, color: colores.textoSuave },
-  pasos: { gap: espacio.xs },
-  paso: { ...texto.cuerpo, color: colores.texto },
-  leyenda: { gap: espacio.xs },
 });

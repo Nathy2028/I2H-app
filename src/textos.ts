@@ -43,6 +43,7 @@ export const textos = {
     mejorar: 'Acércate a un lugar abierto para mejorarla.',
     sinRuta: 'Sin ruta',
     noHayRuta: 'No encontramos una ruta hasta este lugar.',
+    tocaUnPunto: 'Toca un punto del mapa para ver cómo llegar.',
     aPie: (minutos: number) => (minutos === 0 ? 'Estás aquí' : `${minutos} min a pie`),
   },
   error: {
