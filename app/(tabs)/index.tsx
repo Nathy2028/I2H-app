@@ -12,7 +12,7 @@ import { EstadoPantalla } from '../../src/components/EstadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
 import { TarjetaActividad } from '../../src/components/TarjetaActividad';
 import { TarjetaPersona } from '../../src/components/TarjetaPersona';
-import { ahora, proximas, useAgenda } from '../../src/datos/agenda';
+import { proximas, useAgenda, useAhora } from '../../src/datos/agenda';
 import { resumenMentoria, useMentoresDisponibles } from '../../src/datos/mentores';
 import { iniciales, useUsuario } from '../../src/datos/usuario';
 import { textos } from '../../src/textos';
@@ -28,7 +28,9 @@ function diasParaElEvento(hoy: Date): number | null {
 export default function Inicio() {
   const usuario = useUsuario();
   const agenda = useAgenda();
-  const siguientes = proximas(agenda.actividades, 2);
+  // Se renueva cada minuto: «Próximo» y la cuenta regresiva no se quedan viejos con la pestaña abierta.
+  const momentoActual = useAhora();
+  const siguientes = proximas(agenda.actividades, 2, momentoActual);
   const mentores = useMentoresDisponibles();
   const auspiciantes = useAuspiciantes();
   const { retos } = useRetos();
@@ -36,7 +38,7 @@ export default function Inicio() {
   const ultimoAnuncio = anuncios.anuncios[0];
   const { visto } = useUltimoVisto();
   const nombreReto = (id?: string) => retos.find((r) => r.id === id)?.nombre ?? '';
-  const faltan = diasParaElEvento(ahora());
+  const faltan = diasParaElEvento(momentoActual);
 
   return (
     <Pantalla>

@@ -14,15 +14,18 @@
 
 ## Criterios de aceptación
 
-- [ ] El saludo usa el nombre con el que me registré.
-- [ ] La cuenta regresiva muestra los días que faltan para el 19 de febrero de 2027.
-- [ ] «Próximo» muestra las 2 siguientes actividades según la fecha (o la fecha de prueba de la spec 03).
-- [ ] El botón de perfil abre la pantalla de perfil de la spec 01.
-- [ ] En la pantalla hay un solo dato en lima (la cuenta regresiva).
+- [ ] El saludo usa el nombre con el que me registré. *(Implementado: lee `nombre` de `usuarios/{uid}`. Falta verlo en Expo Go.)*
+- [x] La cuenta regresiva muestra los días que faltan para el 19 de febrero de 2027. *(Cálculo comprobado: 13 dic 2026 → 68 días; 18 feb → 1 día; 19–21 feb → «Hoy es el hackatón»; desde el 22 la tarjeta no aparece. Se renueva cada minuto con `useAhora`.)*
+- [ ] «Próximo» muestra las 2 siguientes actividades según la fecha (o la fecha de prueba de la spec 03). *(Implementado; se renueva cada minuto con `useAhora`. Falta verlo en Expo Go con `FECHA_PRUEBA`.)*
+- [ ] El botón de perfil abre la pantalla de perfil de la spec 01. *(Implementado: botón circular de 48 con `accessibilityLabel` «Mi perfil» que abre `/perfil`. Falta tocarlo en Expo Go.)*
+- [x] En la pantalla hay un solo dato en lima (la cuenta regresiva). *(Revisado en el código de todo el Inicio: el anuncio nuevo usa morado y las tarjetas de «Próximo» no llevan «● AHORA». La pestaña activa de la barra es aparte, según DESIGN.md.)*
 
 ## Fuera de alcance
 
 Último anuncio (E5), filas de jueces y mentores, auspiciantes (E6) y acceso a Nooby (E10).
 
 ## Dudas
+
+- «Próximo» incluye la actividad que está en curso (todavía no termina), sin marcarla con «● AHORA» para no tener dos datos en lima.
+- El Inicio ya trae partes de épicas posteriores (último anuncio, auspiciantes y mentores disponibles); el criterio del dato en lima se revisó con todas ellas.
 
