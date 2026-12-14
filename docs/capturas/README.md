@@ -28,6 +28,7 @@ Capturas de las pantallas construidas, tomadas el 13 de diciembre de 2026 con lo
 | `07-panel-jurado-lista.png` | Panel: lista del jurado | 07 |
 | `07-panel-mentores.png` | Panel: mentores con horarios y disponibilidad | 07 |
 | `07-panel-auspiciantes.png` | Panel: auspiciantes con su sitio web | 07 |
+| `07-panel-clave.png` | Panel: clave de mentorías (clave de prueba, se cambia antes del evento) | 07 |
 | `08-perfil.jpg` | Perfil: nombre, reto y correo | 08 |
 | `08-eliminar.jpg` | Confirmar «Eliminar mi cuenta» | 08 |
 | `08-cuenta-eliminada.jpg` | Login de una cuenta eliminada: «✕ Eliminaste esta cuenta…» | 08 |
