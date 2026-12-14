@@ -46,7 +46,7 @@ Cada parte tiene sus historias en [docs/historias/epicas.md](docs/historias/epic
 
 | Parte | Spec | Estado |
 | --- | --- | --- |
-| Base: tema, componentes, navegación (5 pestañas), splash con Nooby | [00](docs/specs/00-base.md) | Hecho (ver «Qué falta»: `.env`) |
+| Base: tema, componentes, navegación (5 pestañas), splash con Nooby | [00](docs/specs/00-base.md) | Hecho |
 | Registro, inicio de sesión, recuperar contraseña, elegir reto | [01](docs/specs/01-acceso.md) | Hecho |
 | Retos con detalles protegidos hasta que el admin los activa (D24) | [02](docs/specs/02-retos.md) | Hecho |
 | Agenda por día, ordenada por hora, con «● AHORA» | [03](docs/specs/03-agenda.md) | Hecho |
@@ -65,7 +65,7 @@ Todas las pantallas que cargan datos tienen estados de carga, vacío (con Nooby)
 
 - **Notificaciones push de los anuncios** (H5.2, D18): no funcionan en Expo Go; necesitan `expo-notifications` y un *development build*.
 - **Entrar con Google** (E1, entrega final).
-- **`.env` en el historial de git:** se subió por error en el commit `689c571d`. Está en `.gitignore`, pero falta sacarlo del repositorio (`git rm --cached .env`). La configuración web de Firebase no es una contraseña (los datos los protegen las reglas de Firestore), pero la regla del curso es no subirla.
+- **`.env` en el historial de git:** se subió por error en el commit `689c571d` y se sacó del repositorio después. Las versiones anteriores siguen en el historial; no lo reescribimos para no romper los clones del equipo. La configuración web de Firebase no es una contraseña (los datos los protegen las reglas de Firestore).
 - **Borrado definitivo de datos y su plazo** (O7, O10): puntos abiertos con el cliente.
 - Reservar un horario con un mentor (H7.2) se reemplazó por el contacto directo (PRD D15 actualizado).
 
