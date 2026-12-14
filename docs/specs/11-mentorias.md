@@ -22,10 +22,10 @@ La reserva de un horario (H7.2) se reemplazó por el **contacto directo** (decis
 
 | Criterio | Verificación |
 | --- | --- |
-| [ ] Con la clave correcta, la página del mentor muestra su teléfono con «Llamar» y «Escribir por WhatsApp». | Expo Go, con la clave del panel. |
-| [ ] Con una clave incorrecta, sale el mensaje de error y no se ve el teléfono. | Expo Go. |
-| [ ] Al volver a la página del mismo mentor, el contacto se ve sin pedir la clave. | Expo Go. |
-| [ ] El pedido aparece en el panel, en «Pedidos de mentoría», agrupado por mentor. | Panel web. |
+| [x] Con la clave correcta, la página del mentor muestra su teléfono con «Llamar» y «Escribir por WhatsApp». | Expo Go, con la clave del panel (comprobado el 13 de diciembre de 2026). |
+| [x] Con una clave incorrecta, sale el mensaje de error y no se ve el teléfono. | Expo Go (comprobado el 13 de diciembre de 2026). |
+| [x] Al volver a la página del mismo mentor, el contacto se ve sin pedir la clave. | Expo Go (comprobado el 13 de diciembre de 2026). |
+| [x] El pedido aparece en el panel, en «Pedidos de mentoría», agrupado por mentor. | Panel web (comprobado el 13 de diciembre de 2026). |
 | [x] Nadie fuera del admin lee `privado/mentorias`. | Comprobado contra el proyecto real (spec 07). |
 | [x] Los horarios del mentor se muestran por día, con desde-hasta y lugares. | Expo Go (spec 07, duda 16). |
 
