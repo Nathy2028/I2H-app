@@ -13,6 +13,7 @@ import { Pantalla } from '../../src/components/Pantalla';
 import { TarjetaActividad } from '../../src/components/TarjetaActividad';
 import { TarjetaPersona } from '../../src/components/TarjetaPersona';
 import { proximas, useAgenda, useAhora } from '../../src/datos/agenda';
+import { useJueces } from '../../src/datos/jueces';
 import { resumenMentoria, useMentoresDisponibles } from '../../src/datos/mentores';
 import { iniciales, useUsuario } from '../../src/datos/usuario';
 import { textos } from '../../src/textos';
@@ -32,6 +33,7 @@ export default function Inicio() {
   const momentoActual = useAhora();
   const siguientes = proximas(agenda.actividades, 2, momentoActual);
   const mentores = useMentoresDisponibles();
+  const jurado = useJueces();
   const auspiciantes = useAuspiciantes();
   const { retos } = useRetos();
   const anuncios = useAnuncios();
@@ -167,6 +169,30 @@ export default function Inicio() {
             ))
           ))}
       </View>
+
+      {/* Jurado (D12): se ve desde siempre; sin jueces cargados en el panel, la sección no aparece. */}
+      {(jurado.lectura.tipo !== 'listo' || jurado.jueces.length > 0) && (
+        <View style={estilos.seccion}>
+          <Text style={estilos.subtitulo} accessibilityRole="header" maxFontSizeMultiplier={escalaMaximaBungee}>
+            Jurado
+          </Text>
+          {jurado.lectura.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje={textos.cargando.jueces} />}
+          {jurado.lectura.tipo === 'error' && (
+            <EstadoPantalla tipo="error" mensaje={textos.error.jueces} accion={jurado.lectura.reintentar} />
+          )}
+          {jurado.lectura.tipo === 'listo' &&
+            jurado.jueces.map((j) => (
+              <TarjetaPersona
+                key={j.id}
+                tipo="juez"
+                nombre={j.nombre}
+                detalle={j.credenciales}
+                imagen={j.foto || undefined}
+                alPresionar={() => router.push({ pathname: '/persona/[tipo]/[id]', params: { tipo: 'juez', id: j.id } })}
+              />
+            ))}
+        </View>
+      )}
 
       <View style={estilos.accesos}>
         <Boton variante="secundario" texto="Ver retos" alPresionar={() => router.navigate('/retos')} anchoCompleto />

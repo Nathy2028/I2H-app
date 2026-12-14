@@ -10,13 +10,15 @@ import { textos } from '../../../src/textos';
 import { pedirMentoria, resumenMentoria, useMentor, type Mentor } from '../../../src/datos/mentores';
 import { iniciales, useUsuario } from '../../../src/datos/usuario';
 import { esUrlSitio, useAuspiciante, type Auspiciante } from '../../../src/datos/auspiciantes';
+import { useJuez, type Juez } from '../../../src/datos/jueces';
 import { colores, escalaMaximaBungee, espacio, medida, radio, texto } from '../../../src/tema';
 
-// Página de una persona (DESIGN.md, «Auspiciantes, mentores y jueces»). Por ahora, mentores (E7) y auspiciantes.
+// Página de una persona (DESIGN.md, «Auspiciantes, mentores y jueces»): auspiciante, juez o mentor.
 export default function Persona() {
   const { tipo, id } = useLocalSearchParams<{ tipo: string; id: string }>();
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
   if (tipo === 'auspiciante') return <PaginaAuspiciante id={id} volver={volver} />;
+  if (tipo === 'juez') return <PaginaJuez id={id} volver={volver} />;
   if (tipo !== 'mentor') {
     return (
       <Pantalla conPestanas={false}>
@@ -26,6 +28,46 @@ export default function Persona() {
     );
   }
   return <PaginaMentor id={id} volver={volver} />;
+}
+
+// Página del juez (D12): foto (o iniciales), nombre, «Jurado» y sus credenciales.
+function PaginaJuez({ id, volver }: { id: string; volver: () => void }) {
+  const lectura = useJuez(id);
+  if (lectura.tipo !== 'listo' || !lectura.datos) {
+    return (
+      <Pantalla conPestanas={false}>
+        <EncabezadoPantalla etiqueta="Jurado" titulo="Jurado" alVolver={volver} />
+        {lectura.tipo === 'cargando' ? (
+          <EstadoPantalla tipo="cargando" mensaje={textos.cargando.juez} />
+        ) : (
+          <EstadoPantalla tipo="error" mensaje={textos.error.juez} accion={lectura.reintentar} />
+        )}
+      </Pantalla>
+    );
+  }
+  const j = lectura.datos as Omit<Juez, 'id'>;
+  return (
+    <Pantalla conPestanas={false}>
+      <EncabezadoPantalla etiqueta="Jurado" titulo={j.nombre} alVolver={volver} />
+      <View style={estilos.cabecera}>
+        {j.foto ? (
+          <Image source={{ uri: j.foto }} style={estilos.foto} accessibilityLabel={`Foto de ${j.nombre}`} />
+        ) : (
+          <View style={[estilos.foto, estilos.sinFoto]}>
+            <Text style={estilos.iniciales} maxFontSizeMultiplier={escalaMaximaBungee}>
+              {iniciales(j.nombre)}
+            </Text>
+          </View>
+        )}
+      </View>
+      {j.credenciales ? (
+        <View style={estilos.caja}>
+          <Text style={estilos.etiqueta}>Credenciales</Text>
+          <Text style={estilos.cuerpo}>{j.credenciales}</Text>
+        </View>
+      ) : null}
+    </Pantalla>
+  );
 }
 
 // Logo grande, descripción y, si el panel tiene su sitio web, «Visitar sitio web».

@@ -11,6 +11,7 @@
 - Tarjeta de cuenta regresiva (propuesta del equipo, A25): etiqueta «Interact2Hack 2027», los días que faltan para el 19 de febrero de 2027 en `texto.display` y color `acento`, y «19–21 de febrero · Campus USFQ». Durante el evento dice «Hoy es el hackatón»; después del evento, la tarjeta no aparece.
 - Sección «Próximo» con las 2 siguientes actividades de la agenda (`TarjetaActividad`) y el botón texto «Ver agenda».
 - Dos accesos con `Boton` secundario: «Ver retos» y «Cuida a Nooby».
+- Sección «Jurado» (agregada el 13 de diciembre de 2026, adelanta H6.1), después de «Mentores disponibles»: una `TarjetaPersona` por juez (foto o iniciales, nombre y credenciales), ordenadas por `orden`, leídas de `jueces`. Si no hay jueces, la sección no aparece. Tocar una tarjeta abre `app/persona/juez/[id]` con la foto, el nombre, «Jurado» y las credenciales (D12).
 
 ## Criterios de aceptación
 
@@ -18,6 +19,7 @@
 - [x] La cuenta regresiva muestra los días que faltan para el 19 de febrero de 2027. *(Cálculo comprobado: 13 dic 2026 → 68 días; 18 feb → 1 día; 19–21 feb → «Hoy es el hackatón»; desde el 22 la tarjeta no aparece. Se renueva cada minuto con `useAhora`.)*
 - [x] «Próximo» muestra las 2 siguientes actividades según la fecha (o la fecha de prueba de la spec 03). *(Comprobado en Expo Go con `FECHA_PRUEBA` en el viernes 19 a las 10:30: salen las de las 09:00 y las 11:00; vuelta a `null`. Se renueva cada minuto con `useAhora`.)*
 - [x] El botón de perfil abre la pantalla de perfil de la spec 01. *(Comprobado en Expo Go: el botón circular de 48, «Mi perfil», abre `/perfil`.)*
+- [ ] Con jueces cargados en el panel, el Inicio muestra la sección «Jurado» por `orden`, y tocar un juez abre su página con foto (o iniciales), nombre y credenciales. Sin jueces, la sección no aparece.
 - [x] En la pantalla hay un solo dato en lima (la cuenta regresiva). *(Revisado en el código de todo el Inicio: el anuncio nuevo usa morado y las tarjetas de «Próximo» no llevan «● AHORA». La pestaña activa de la barra es aparte, según DESIGN.md.)*
 
 ## Fuera de alcance

@@ -167,7 +167,7 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 
 ### `FilaAvatares`
 - Props: `personas`, `alPresionar`.
-- Fila horizontal deslizable de fotos circulares de 64 con el nombre debajo (`texto.nota`). Se usa en el Inicio para jueces y mentores.
+- Fila horizontal deslizable de fotos circulares de 64 con el nombre debajo (`texto.nota`). Por ahora no se usa: el Inicio muestra jueces y mentores con `TarjetaPersona` (decisión del equipo, 13 de diciembre de 2026).
 
 ### `PuntoMapa`
 - Props: `numero`, `nombre`, `seleccionado?`.
@@ -192,11 +192,11 @@ Todos vivirán en `src/components/`, con props en español y estilos que usan so
 | --- | --- |
 | Splash | Nooby (splash art pestañeando, `NoobySplash` a `medida.pixelSplash`) y logo centrados sobre `fondo` con brillo morado; barra de carga de `EstadoPantalla`. Sin más texto. En la web también es la carga del panel de admin (spec 07) |
 | Registro e inicio de sesión | Logo · `CampoTexto` (nombre, correo, contraseña) · `Boton` primario «Crear cuenta» o «Entrar» · `Boton` secundario «Continuar con Google» · `Boton` texto «¿Olvidaste tu contraseña?» |
-| Inicio | `EncabezadoPantalla` con logo y perfil · `TarjetaAnuncio` (el último, con «Ver todos») · cuenta regresiva en `texto.display` · `TarjetaActividad` (próximas) · acceso a `ConsolaNooby` · `BannerAuspiciantes` (un auspiciante a la vez, rota cada 5 s) · `FilaAvatares` de jueces y de mentores |
+| Inicio | `EncabezadoPantalla` con logo y perfil · `TarjetaAnuncio` (el último, con «Ver todos») · cuenta regresiva en `texto.display` · `TarjetaActividad` (próximas) · acceso a `ConsolaNooby` · `BannerAuspiciantes` (un auspiciante a la vez, rota cada 5 s) · «Mentores disponibles» y «Jurado» con `TarjetaPersona` (el jurado, por `orden`; sin jueces, la sección no aparece) |
 | Agenda | `EncabezadoPantalla` · selector de día con tres `Boton` (Vie 19, Sáb 20, Dom 21; el día elegido en primario) · lista de `TarjetaActividad` ordenada por hora |
 | Retos | `EncabezadoPantalla` · lista de `TarjetaReto` · detalle del reto en su propia pantalla |
 | Mapa | `EncabezadoPantalla` · plano propio en 3D isométrico que ocupa casi toda la pantalla (edificios translúcidos con aristas `borde`, caminos a su nivel con escaleras, rampas y el puente en alto, ruta en `acento`, tu ubicación en `primario`) con 5 `PuntoMapa` tocables (Casa Blanca, Salón Azul, patio interno del Da Vinci, Calderón de la Barca y Shakespeare) · tarjeta del lugar elegido con tiempo a pie (los pasos solo para lector de pantalla). Detalle en la spec 04 |
-| Auspiciantes, mentores y jueces | Listas de `TarjetaPersona`. Página de cada uno: foto o logo grande, nombre, rol y datos. En la página del mentor: `CampoTexto` para la clave de mentorías (una sola vez) y la lista de horarios con `Boton` «Reservar horario» |
+| Auspiciantes, mentores y jueces | Listas de `TarjetaPersona`. Página de cada uno: foto o logo grande, nombre, rol y datos. Juez: foto (o iniciales), nombre, «JURADO» y sus credenciales (D12). En la página del mentor: `CampoTexto` para la clave de mentorías (una sola vez) y la lista de horarios con `Boton` «Reservar horario» |
 | Anuncios | `EncabezadoPantalla` con volver · lista de `TarjetaAnuncio`, la más nueva arriba |
 | Perfil | `EncabezadoPantalla` con volver · Nooby pestañeando (`NoobySplash` a `medida.pixelPerfil`), centrado y solo, fuera de tarjetas y campos · nombre de usuario · `CampoTexto` para editar nombre, correo y contraseña · `Boton` secundario «Cerrar sesión» · `Boton` texto en `error` «Eliminar mi cuenta» |
 | Cuida a Nooby | `EncabezadoPantalla` · `ConsolaNooby` (barras de comida, diversión y cariño con sus íconos; cuarto; botones Comer, Jugar y Acariciar) · texto del estado de Nooby · `Boton` primario «Empezar con un Nooby nuevo», solo si Nooby murió |

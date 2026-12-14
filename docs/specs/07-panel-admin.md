@@ -39,7 +39,7 @@ La versión web de la app, desde la que la única cuenta de admin añade, edita 
 | Anuncios | Título, Mensaje | `anuncios` (+ `creado`) | Lista del más nuevo al más viejo. El envío como notificación se agrega en la entrega final (E5) |
 | Retos | Categoría, Nombre, Descripción general, Detalles, Orden | `retos` y `retosDetalles` (mismo id) | Arriba de la lista, un interruptor «Mostrar detalles de los retos en la app» que cambia `config/evento.detallesRetosVisibles` (D24), con texto que dice si está activo |
 | Agenda | Día (Vie 19, Sáb 20, Dom 21), Hora (HH:MM, 24 h), Actividad, Lugar (lista con los 5 lugares) | `agenda` | Lista agrupada por día y ordenada por hora (S11) |
-| Jurado | Nombre, URL de la foto, Credenciales, Orden | `jueces` | |
+| Jurado | Nombre, URL de la foto, Credenciales, Orden | `jueces` | En la app se ven en la sección «Jurado» del Inicio y en la página de cada juez (spec 05) |
 | Mentores | Nombre, URL de la foto, Cargo y empresa, Sobre el mentor, Día de mentorías, Lugar, Horarios (separados por comas: «10:00, 10:20») | `mentores` (`horarios` como lista de textos) | El contenido final de la página del mentor está por definir (O9) |
 | Auspiciantes | Nombre, Logo, Descripción, Sitio web (opcional, con https://), Orden | `auspiciantes` | Lista inicial: NTT DATA, Cursor y Supabase (O3) |
 | Clave de mentorías | Nueva clave (mínimo 6 caracteres, S10) | `privado/mentorias` (`clave`) | Muestra la clave actual oculta («I2H-••••») con «Mostrar». Cambiarla no deshabilita cuentas (S9) |
