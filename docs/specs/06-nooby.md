@@ -127,8 +127,8 @@ Se juega dentro de la pantalla de la consola, sobre el mismo cuarto.
 - [x] Al perder las 3 vidas, aparece el resultado y la barra de diversión sube 5 por cada fruta atrapada.
 - [x] Si cambio `actualizado` en Firestore a hace 3 horas, al abrir la pestaña las barras bajaron 60 (sin bajar de 0) y Nooby aparece triste si alguna quedó por debajo de 50.
 - [x] Si las tres barras llegan a 0, Nooby aparece con `muerto`, los botones se desactivan y «Empezar con un Nooby nuevo» lo reinicia con las barras en 80.
-- [ ] Con la misma cuenta en otro teléfono, veo el mismo Nooby.
-- [ ] El pixel art se ve nítido, sin bordes borrosos, en Android y en iOS.
+- [x] Con la misma cuenta en otro teléfono, veo el mismo Nooby. *(Comprobado con dos teléfonos y la misma cuenta.)*
+- [x] El pixel art se ve nítido, sin bordes borrosos, en Android y en iOS. *(Comprobado en Expo Go en Android y en iOS.)*
 - [x] Los botones miden al menos 48 y un lector de pantalla los lee con su nombre completo, según el modo.
 
 ## Fuera de alcance
