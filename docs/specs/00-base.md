@@ -41,17 +41,17 @@ Crear `firestore.rules` con estas reglas, y un archivo `docs/specs/datos-de-prue
 
 ## Criterios de aceptación
 
-- [ ] `npx expo start` abre la app en Expo Go sin errores ni advertencias rojas. *(Comprobado por el agente: Metro arranca y empaqueta Android sin errores ni advertencias, `npx expo export` empaqueta Android e iOS y `expo-doctor` pasa 20/20. Falta abrirla en Expo Go en un teléfono.)*
+- [x] `npx expo start` abre la app en Expo Go sin errores ni advertencias rojas. *(Comprobado en Expo Go: sin pantalla roja ni avisos.)*
 - [x] `npx tsc --noEmit` no da errores.
-- [ ] Al abrir la app se ve el splash con Nooby y el logo, y después la pantalla de iniciar sesión (todavía sin funcionar). *(Implementado en `app/_layout.tsx`; falta verlo en el teléfono. Iniciar sesión ya funciona: ver Dudas.)*
-- [ ] La barra inferior tiene las 5 pestañas; la activa se ve con ícono lima, texto blanco y punto lima; cada pestaña mide al menos 48 de alto. *(Implementado en `BarraPestanas` con `minHeight: toque.minimo`; falta verlo en el teléfono.)*
+- [x] Al abrir la app se ve el splash con Nooby y el logo, y después la pantalla de iniciar sesión (todavía sin funcionar). *(Comprobado en Expo Go: se ve el splash con Nooby y el logo. Sin sesión sigue el inicio de sesión, que ya funciona (spec 01); con la sesión guardada pasa directo a la app.)*
+- [x] La barra inferior tiene las 5 pestañas; la activa se ve con ícono lima, texto blanco y punto lima; cada pestaña mide al menos 48 de alto. *(Comprobado en Expo Go.)*
 - [x] Ningún archivo fuera de `src/tema/` tiene colores en hexadecimal (revisar con una búsqueda de `#` en `app/` y `src/components/`). *(El único `#` es `url(#brillo)` en `app/_layout.tsx`: la referencia al degradado SVG del splash, no un color. `app.json` lleva `#050307` porque la configuración nativa no puede importar el tema.)*
-- [ ] Bungee, DM Sans y Press Start 2P se ven en pantalla. *(Se cargan con `useFonts` antes de ocultar el splash; falta verlo en el teléfono.)*
+- [x] Bungee, DM Sans y Press Start 2P se ven en pantalla. *(Comprobado en Expo Go.)*
 - [x] `.env` no está en git y existe `.env.example`.
 - [x] El Nooby del splash sale de `nooby-splash.png` con PixelArt (sin `Image` ni suavizado), a escala entera 3 (`medida.pixelSplash`) y recortado al dibujo (x 21–58, y 2–62), que es lo que se centra. *(`node scripts/pixel-art.cjs` comprueba que los 5 cuadros vuelven a pintar exactamente el PNG y que el dibujo cabe justo en el recorte; `npx tsc --noEmit` sin errores.)*
 - [x] Los cuadros cambian con la `duration` de `nooby-splash.json` (2000 ms el 0 y 100 ms del 1 al 4), en bucle, y con «reducir movimiento» se ve el cuadro 0 quieto. *(Revisado en el código: `useCuadroSplash` en `src/components/cuadroSplash.ts` y `useReducirMovimiento`.)*
 - [x] El splash cabe en una pantalla pequeña con Nooby a escala 3. *(Calculado: Nooby 183 + 24 + logo 100 + 24 + barra de carga ~28 = ~359 de alto y 200 de ancho, menos que 320 × 568.)*
-- [ ] En el teléfono, Nooby se ve nítido y pestañea cada 2 s. *(Falta verlo en Expo Go.)*
+- [x] En el teléfono, Nooby se ve nítido y pestañea cada 2 s. *(Comprobado en Expo Go, en el splash y en la pestaña Nooby.)*
 
 ## Fuera de alcance
 
