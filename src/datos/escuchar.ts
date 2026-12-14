@@ -29,15 +29,31 @@ function useEscucha<T>(
   return { ...estado, reintentar: () => setIntento((i) => i + 1) } as Lectura<T>;
 }
 
+// Sin conexión, Firestore no avisa con un error: entrega lo que tenga en caché, aunque sea nada.
+// Una respuesta vacía que viene solo de la caché se trata como error, para mostrar «Reintentar»
+// y no un estado vacío falso. Si la caché tiene datos, se muestran.
+const sinConexion = new Error('Sin conexión: la caché no tiene estos datos');
+
 export function useColeccion(nombre: string) {
   return useEscucha<Documento[]>(nombre, (listo, fallo) =>
-    onSnapshot(collection(db, nombre), (s) => listo(s.docs.map((d) => ({ id: d.id, ...d.data() }))), fallo),
+    onSnapshot(
+      collection(db, nombre),
+      (s) =>
+        s.empty && s.metadata.fromCache
+          ? fallo(sinConexion)
+          : listo(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      fallo,
+    ),
   );
 }
 
 // null en datos = el documento no existe. Con ruta null no escucha nada (por ejemplo, detalles cerrados).
 export function useDocumento(ruta: string | null) {
   return useEscucha<DocumentData | null>(ruta, (listo, fallo) =>
-    onSnapshot(doc(db, ruta!), (s) => listo(s.data() ?? null), fallo),
+    onSnapshot(
+      doc(db, ruta!),
+      (s) => (!s.exists() && s.metadata.fromCache ? fallo(sinConexion) : listo(s.data() ?? null)),
+      fallo,
+    ),
   );
 }
