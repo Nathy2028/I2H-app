@@ -1,8 +1,19 @@
 # PRD · App Interact2Hack 2027
 
-- **Versión:** 1.2 · 28 de noviembre de 2026 (revisada con `revision.md`; agrega la propuesta del equipo para las mentorías, S8, y resuelve O18–O21; agrega S9–S11 del panel de admin)
+- **Versión:** 1.3 · 13 de diciembre de 2026 (ver «Historial de cambios»)
 - **Equipo:** Mateo Montesdeoca y Nathalia Barriga
 - **Fuente:** [respuestas del cliente](../cliente/respuestas.md). Cada decisión cita de dónde sale: preguntas (P1, P2…), prioritarias (T1…), notas de la sesión (N1…) o aclaraciones posteriores (A1…).
+
+## Historial de cambios
+
+| Versión | Fecha | Qué cambió | Dónde |
+| --- | --- | --- | --- |
+| 1.0 | 24 nov 2026 | Primera versión, a partir de `respuestas.md` | Commit `29e4bed1` |
+| 1.1 | 28 nov 2026 | Revisión como socio de producto escéptico: contradicciones (C1–C5), preguntas perdidas, inventos y reglas vagas, anotados en `revision.md` con su origen | `revision.md` (commit `2a4a74e7`; se quitó del repositorio en `d9d166d1` y sigue en el historial de git) |
+| 1.2 | 28 nov 2026 | Propuesta del equipo para las mentorías (S8); se resuelven O18–O21; supuestos del panel de admin (S9–S11) | Commits `abbc785a` y `2a4a74e7` |
+| 1.2.1 | 1 dic 2026 | Alcance del MVP: el mapa pasa a la entrega final (A26); O6 resuelto (Nooby en pixel art del equipo) | Commit `d9d166d1` |
+| 1.2.2 | 13 dic 2026 | S12: el mapa propio es un plano 3D con GPS y rutas a pie (spec 04) | Commit `4a35ec10` |
+| 1.3 | 13 dic 2026 | D15 actualizado: la reserva de horarios con un mentor se reemplazó por el contacto directo con la clave (decisión del equipo, spec 07 duda 12); los horarios de cada mentor son bloques por día con uno o varios de los 5 lugares (spec 07 duda 16). El panel de admin es la versión web del mismo proyecto Expo, no un proyecto aparte (spec 07 duda 1). Eliminar la cuenta y volver con el mismo correo se implementa pidiendo la contraseña anterior (spec 08, duda 1) | Commits `f8585865` y `dcf1b74e` |
 
 ## 1. Resumen
 
