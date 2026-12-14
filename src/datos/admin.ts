@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc, type DocumentData } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, deleteField, doc, getDoc, serverTimestamp, setDoc, updateDoc, type DocumentData } from 'firebase/firestore';
 import { Platform } from 'react-native';
 import { db } from '../servicios/firebase';
 
@@ -32,3 +32,6 @@ export const fijarDocumento = (ruta: string, datos: DocumentData) => setDoc(doc(
 export const leerDocumento = async (ruta: string) => (await getDoc(doc(db, ruta))).data() ?? null;
 
 export const marcaDeTiempo = serverTimestamp;
+
+// Borra un campo al actualizar un documento (por ejemplo, los campos del formato viejo de los mentores).
+export const campoBorrado = deleteField;

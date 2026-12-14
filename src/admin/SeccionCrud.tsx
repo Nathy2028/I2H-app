@@ -5,6 +5,7 @@ import { CampoTexto } from '../components/CampoTexto';
 import { EstadoPantalla } from '../components/EstadoPantalla';
 import { Selector } from '../components/Selector';
 import {
+  campoBorrado,
   eliminarDocumento,
   fijarDocumento,
   guardarDocumento,
@@ -12,15 +13,16 @@ import {
   useColeccion,
   type Documento,
 } from '../datos/admin';
+import { aBloques, aFormulario, validarBloques, type BloqueFormulario } from '../datos/horariosMentores';
 import { esUrlSitio } from '../datos/reglasAuspiciantes';
 import { textos } from '../textos';
 import { colores, escalaMaximaBungee, espacio, medida, radio, texto } from '../tema';
-import { CampoImagen, CampoInterruptor } from './Campos';
+import { CampoBloques, CampoImagen, CampoInterruptor } from './Campos';
 
 export type Campo = {
   clave: string;
   etiqueta: string;
-  tipo?: 'texto' | 'parrafo' | 'numero' | 'hora' | 'opciones' | 'lista' | 'imagen' | 'booleano' | 'telefono' | 'url';
+  tipo?: 'texto' | 'parrafo' | 'numero' | 'hora' | 'opciones' | 'lista' | 'imagen' | 'booleano' | 'telefono' | 'url' | 'bloques';
   opciones?: readonly { valor: string; texto: string }[];
   /** Para tipo imagen: foto redonda (JPEG) o logo (PNG con transparencia). */
   formato?: 'foto' | 'logo';
@@ -44,17 +46,23 @@ export type ConfigSeccion = {
   aparte?: { coleccion: string; campos: string[] };
   /** Interruptor directo en cada fila de la lista (por ejemplo, mentor disponible). Debe ser un campo booleano. */
   alternarEnFila?: string;
+  /** Campos de un formato viejo que se borran al guardar cambios (mentores: dia, lugar y horarios). */
+  borrarAlEditar?: string[];
 };
 
 const SI = 'si'; // valor de un booleano en el formulario
 
 type Valores = Record<string, string>;
 
+// Los horarios de un mentor viajan en el formulario como JSON de BloqueFormulario[].
+const leerBloques = (v: string): BloqueFormulario[] => (v ? JSON.parse(v) : []);
+
 const vacio = (campos: Campo[]) => Object.fromEntries(campos.map((c) => [c.clave, ''])) as Valores;
 
 // Valida un campo y devuelve el mensaje de error, o nada si está bien.
 function validar(c: Campo, v: string): string | undefined {
   if (c.tipo === 'booleano') return undefined;
+  if (c.tipo === 'bloques') return leerBloques(v).length === 0 && !c.opcional ? textos.error.sinBloques : undefined;
   if (!v.trim()) return c.opcional ? undefined : textos.error.completaCampo;
   if (c.tipo === 'numero' && !Number.isFinite(Number(v))) return textos.error.numero;
   if (c.tipo === 'hora' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim())) return textos.error.hora;
@@ -69,6 +77,7 @@ function convertir(c: Campo, v: string): unknown {
   if (c.tipo === 'booleano') return v === SI;
   if (c.tipo === 'lista') return v.split(',').map((x) => x.trim()).filter(Boolean);
   if (c.tipo === 'imagen') return v;
+  if (c.tipo === 'bloques') return aBloques(leerBloques(v));
   return v.trim();
 }
 
@@ -81,6 +90,7 @@ export function SeccionCrud({ config, antesDeLaLista }: { config: ConfigSeccion;
   const lectura = useColeccion(config.coleccion);
   const [valores, setValores] = useState<Valores>(() => vacio(config.campos));
   const [errores, setErrores] = useState<Record<string, string | undefined>>({});
+  const [erroresBloques, setErroresBloques] = useState<Record<string, (string | undefined)[]>>({});
   const [editando, setEditando] = useState<string | null>(null);
   const [aEliminar, setAEliminar] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -89,27 +99,42 @@ export function SeccionCrud({ config, antesDeLaLista }: { config: ConfigSeccion;
   const limpiar = () => {
     setValores(vacio(config.campos));
     setErrores({});
+    setErroresBloques({});
     setEditando(null);
   };
 
   const editar = async (d: Documento) => {
     const extra = config.aparte ? await leerDocumento(`${config.aparte.coleccion}/${d.id}`) : null;
-    setValores(Object.fromEntries(config.campos.map((c) => [c.clave, aTexto(extra?.[c.clave] ?? d[c.clave])])));
+    setValores(
+      Object.fromEntries(
+        config.campos.map((c) => [
+          c.clave,
+          c.tipo === 'bloques' ? JSON.stringify(aFormulario(d[c.clave])) : aTexto(extra?.[c.clave] ?? d[c.clave]),
+        ]),
+      ),
+    );
     setErrores({});
+    setErroresBloques({});
     setAviso(undefined);
     setEditando(d.id);
   };
 
   const guardar = async () => {
     const nuevos = Object.fromEntries(config.campos.map((c) => [c.clave, validar(c, valores[c.clave])]));
+    // Cada horario de un mentor tiene su propio error (día, horario, lugares o cruce con otro).
+    const porBloque = Object.fromEntries(
+      config.campos.filter((c) => c.tipo === 'bloques').map((c) => [c.clave, validarBloques(leerBloques(valores[c.clave]))]),
+    );
     setErrores(nuevos);
+    setErroresBloques(porBloque);
     setAviso(undefined);
-    if (Object.values(nuevos).some(Boolean)) return;
+    if (Object.values(nuevos).some(Boolean) || Object.values(porBloque).some((l) => l.some(Boolean))) return;
 
     const aparte = new Set(config.aparte?.campos);
     const principal: Record<string, unknown> = {};
     const extra: Record<string, unknown> = {};
     for (const c of config.campos) (aparte.has(c.clave) ? extra : principal)[c.clave] = convertir(c, valores[c.clave]);
+    if (editando) for (const clave of config.borrarAlEditar ?? []) principal[clave] = campoBorrado();
 
     setGuardando(true);
     try {
@@ -146,7 +171,18 @@ export function SeccionCrud({ config, antesDeLaLista }: { config: ConfigSeccion;
           {editando ? 'Editar' : 'Añadir'}
         </Text>
         {config.campos.map((c) =>
-          c.tipo === 'imagen' ? (
+          c.tipo === 'bloques' ? (
+            <CampoBloques
+              key={c.clave}
+              etiqueta={c.etiqueta}
+              valor={leerBloques(valores[c.clave])}
+              alCambiar={(v) => setValores({ ...valores, [c.clave]: JSON.stringify(v) })}
+              errores={erroresBloques[c.clave]}
+              ayuda={c.ayuda}
+              error={errores[c.clave]}
+              obligatorio={!c.opcional}
+            />
+          ) : c.tipo === 'imagen' ? (
             <CampoImagen
               key={c.clave}
               etiqueta={c.etiqueta}

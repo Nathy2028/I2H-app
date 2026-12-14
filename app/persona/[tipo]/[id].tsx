@@ -7,7 +7,8 @@ import { EncabezadoPantalla } from '../../../src/components/EncabezadoPantalla';
 import { EstadoPantalla } from '../../../src/components/EstadoPantalla';
 import { Pantalla } from '../../../src/components/Pantalla';
 import { textos } from '../../../src/textos';
-import { pedirMentoria, resumenMentoria, useMentor, type Mentor } from '../../../src/datos/mentores';
+import { agruparPorDia } from '../../../src/datos/horariosMentores';
+import { pedirMentoria, useMentor, type Mentor } from '../../../src/datos/mentores';
 import { iniciales, useUsuario } from '../../../src/datos/usuario';
 import { esUrlSitio, useAuspiciante, type Auspiciante } from '../../../src/datos/auspiciantes';
 import { useJuez, type Juez } from '../../../src/datos/jueces';
@@ -150,6 +151,8 @@ function PaginaMentor({ id, volver }: { id: string; volver: () => void }) {
     );
   }
   const m = mentor.datos as Omit<Mentor, 'id'>;
+  // «SÁB 20» y debajo «12:00-14:00 · Salón Azul, Casa Blanca», por día y por hora.
+  const horarios = agruparPorDia(m.bloques);
 
   const confirmar = async () => {
     if (!clave.trim()) return setError(textos.error.escribeClave);
@@ -190,8 +193,23 @@ function PaginaMentor({ id, volver }: { id: string; volver: () => void }) {
       {m.sobre ? <Text style={estilos.cuerpo}>{m.sobre}</Text> : null}
 
       <View style={estilos.caja}>
-        <Text style={estilos.etiqueta}>Mentorías</Text>
-        <Text style={estilos.cuerpo}>{resumenMentoria(m)}</Text>
+        <Text style={estilos.etiqueta}>Horarios</Text>
+        {horarios.length === 0 ? (
+          <Text style={estilos.cuerpo}>{textos.vacio.horariosMentor}</Text>
+        ) : (
+          horarios.map((g) => (
+            <View key={g.dia} style={estilos.dia}>
+              <Text style={estilos.tituloDia} maxFontSizeMultiplier={escalaMaximaBungee}>
+                {g.titulo}
+              </Text>
+              {g.lineas.map((l) => (
+                <Text key={l} style={estilos.cuerpo}>
+                  {l}
+                </Text>
+              ))}
+            </View>
+          ))
+        )}
       </View>
 
       {solicitud.tipo === 'cargando' && <EstadoPantalla tipo="cargando" mensaje="Revisando tu pedido" />}
@@ -284,6 +302,8 @@ const estilos = StyleSheet.create({
   textoExito: { ...texto.cuerpo, color: colores.exito },
   etiqueta: { ...texto.etiqueta, color: colores.primario },
   telefono: { ...texto.subtitulo, color: colores.texto },
+  dia: { gap: espacio.xs },
+  tituloDia: { ...texto.dato, color: colores.texto, marginTop: espacio.s },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.s },
   logoGrande: {
     height: medida.logoSplash / 2,

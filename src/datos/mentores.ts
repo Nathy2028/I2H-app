@@ -1,6 +1,6 @@
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '../servicios/firebase';
-import { dias } from './agenda';
+import { resumenDias, type Bloque } from './horariosMentores';
 import { useColeccion, useDocumento } from './escuchar';
 import type { Usuario } from './usuario';
 
@@ -10,9 +10,8 @@ export type Mentor = {
   foto?: string;
   cargo: string;
   sobre: string;
-  dia: string;
-  lugar: string;
-  horarios: string[];
+  /** Horarios por día y lugar (spec 07). Un mentor del formato viejo todavía no los tiene. */
+  bloques?: Bloque[];
   disponible?: boolean;
 };
 
@@ -26,9 +25,8 @@ export function useMentoresDisponibles() {
   return { lectura, mentores };
 }
 
-// «Vie 19 · Salón Azul · 10:00, 10:20»
-export const resumenMentoria = (m: Omit<Mentor, 'id'>) =>
-  [dias.find((d) => d.id === m.dia)?.texto, m.lugar, (m.horarios ?? []).join(', ')].filter(Boolean).join(' · ');
+// Tarjeta del Inicio: solo los días, «Vie 19 · Sáb 20 · Dom 21».
+export const resumenMentoria = (m: Omit<Mentor, 'id'>) => resumenDias(m.bloques);
 
 const idSolicitud = (mentor: string) => `${auth.currentUser?.uid}_${mentor}`;
 

@@ -9,6 +9,7 @@ export const textos = {
     panel: 'Todavía no hay nada aquí. Añade el primero con el formulario de arriba.',
     mentores: 'Todavía no hay mentores disponibles. Aparecen aquí en cuanto la organización los active.',
     participantes: 'Todavía no hay participantes registrados.',
+    horariosMentor: 'La organización todavía no cargó los horarios de este mentor.',
     solicitudes: 'Todavía nadie pidió mentoría. Los pedidos aparecen aquí apenas un participante confirma con la clave.',
   },
   cargando: {
@@ -60,6 +61,12 @@ export const textos = {
     auspiciante: 'No pudimos cargar este auspiciante.',
     jueces: 'No pudimos cargar el jurado.',
     juez: 'No pudimos cargar a este jurado.',
+    // Horarios de mentores en el panel (spec 07).
+    bloqueDia: 'Elige el día de este horario.',
+    bloqueHorario: 'Escribe el horario con guion, por ejemplo 12:00-14:00. La segunda hora va después de la primera.',
+    bloqueLugares: 'Elige al menos un lugar.',
+    bloqueCruce: (dia: string, horario: string) => `Se cruza con el horario del ${dia} de ${horario}.`,
+    sinBloques: 'Añade al menos un horario.',
     abrirSitio: '✕ No pudimos abrir el sitio. Inténtalo otra vez.',
     nooby: 'No pudimos cargar a Nooby.',
     mapa: 'No pudimos dibujar el mapa.',

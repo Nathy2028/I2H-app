@@ -1,5 +1,6 @@
 import { marcaDeTiempo, type Documento } from '../datos/admin';
 import { dias } from '../datos/agenda';
+import { resumenDias } from '../datos/horariosMentores';
 import { lugares } from '../datos/lugares';
 import type { ConfigSeccion } from './SeccionCrud';
 
@@ -80,9 +81,12 @@ export const mentores: ConfigSeccion = {
       ayuda: 'Con código de país, por ejemplo +593 99 123 4567. Solo lo ve quien pide mentoría con la clave.',
     },
     { clave: 'sobre', etiqueta: 'Sobre el mentor', tipo: 'parrafo' },
-    { clave: 'dia', etiqueta: 'Día de mentorías', tipo: 'opciones', opciones: opcionesDia },
-    { clave: 'lugar', etiqueta: 'Lugar', tipo: 'opciones', opciones: opcionesLugar },
-    { clave: 'horarios', etiqueta: 'Horarios', tipo: 'lista', ayuda: 'Separados por comas: 10:00, 10:20, 10:40' },
+    {
+      clave: 'bloques',
+      etiqueta: 'Horarios',
+      tipo: 'bloques',
+      ayuda: 'Un horario por bloque: día, horas con guion y uno o varios lugares. Dos horarios del mismo día no se pueden cruzar.',
+    },
     {
       clave: 'disponible',
       etiqueta: 'Disponible',
@@ -96,10 +100,12 @@ export const mentores: ConfigSeccion = {
   aparte: { coleccion: 'mentoresContacto', campos: ['telefono'] },
   // Activar o desactivar desde la lista, sin abrir el formulario.
   alternarEnFila: 'disponible',
+  // Formato anterior (un día, un lugar y horas sueltas): se borra al guardar el mentor con sus horarios nuevos.
+  borrarAlEditar: ['dia', 'lugar', 'horarios'],
   ordenar: (a, b) => String(a.nombre).localeCompare(String(b.nombre)),
   fila: (d) => ({
     titulo: d.nombre,
-    detalle: `${d.cargo} · ${dias.find((x) => x.id === d.dia)?.etiqueta ?? ''} · ${(d.horarios ?? []).join(', ')}`,
+    detalle: [d.cargo, resumenDias(d.bloques, ', ') || 'Sin horarios'].join(' · '),
   }),
 };
 

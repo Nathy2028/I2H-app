@@ -60,7 +60,7 @@ Los **jueces** y los **auspiciantes** no tienen un rol dentro de la app: solo ap
 | D12 | Cada juez tiene una página con su foto, su nombre y sus credenciales (por qué es importante). Las páginas de los jueces se pueden ver desde siempre | P8, N1, A6, A18 |
 | D13 | Cada auspiciante tiene su propia página. Los auspiciantes confirmados son NTT DATA, Cursor y Supabase | P16, T2, A7 |
 | D14 | Cada mentor tiene su propia página de perfil | P17, A7 |
-| D15 | Un usuario puede reservar una mentoría desde la app (mecanismo propuesto por el equipo en S8, pendiente de validar: O4) | P17, A10, A22 |
+| D15 | Un usuario puede reservar una mentoría desde la app (mecanismo propuesto por el equipo en S8, pendiente de validar: O4). **Actualización (decisión del equipo, spec 07, duda 12):** la reserva de un horario se reemplazó por el contacto directo: con la clave de mentorías, el participante ve el teléfono del mentor. El mentor muestra sus horarios como bloques por día, con hora de inicio y fin y uno o varios de los 5 lugares (spec 07, duda 16) | P17, A10, A22 |
 | D16 | Los anuncios los publica el admin desde el formulario de anuncios de una página web aparte, con usuario y clave. Lo que envía aparece en la app como anuncio. La app móvil no tiene opciones para crear anuncios | P18, P23, T3, A3, A14 |
 | D17 | Todos los anuncios llegan a todos los usuarios; no hay anuncios por grupo, reto o rol | P15, N2 |
 | D18 | Un anuncio llega como notificación al teléfono aunque la app esté cerrada | P19 |

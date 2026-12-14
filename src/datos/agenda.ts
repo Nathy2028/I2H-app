@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react';
+import { dias, type Dia } from './dias';
 import { useColeccion } from './escuchar';
 
-export type Dia = 'vie' | 'sab' | 'dom';
+export { dias, type Dia } from './dias';
 export type Actividad = { id: string; dia: Dia; hora: string; actividad: string; lugar: string };
-
-export const dias: { id: Dia; texto: string; etiqueta: string; fecha: string }[] = [
-  { id: 'vie', texto: 'Vie 19', etiqueta: 'Viernes 19', fecha: '2027-02-19' },
-  { id: 'sab', texto: 'Sáb 20', etiqueta: 'Sábado 20', fecha: '2027-02-20' },
-  { id: 'dom', texto: 'Dom 21', etiqueta: 'Domingo 21', fecha: '2027-02-21' },
-];
 
 // Fecha de prueba para ver «● AHORA» y «Próximo» antes del evento (spec 03).
 // Ejemplo: new Date('2027-02-19T10:30:00'). Déjala en null para usar la hora real.

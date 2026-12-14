@@ -43,7 +43,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "prueba:mapa": "tsx src/datos/rutas.prueba.ts",
-    "prueba:auspiciantes": "tsx src/datos/auspiciantes.prueba.ts"
+    "prueba:auspiciantes": "tsx src/datos/auspiciantes.prueba.ts",
+    "prueba:horarios": "tsx src/datos/horariosMentores.prueba.ts"
   },
   "private": true
 }
