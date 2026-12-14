@@ -28,10 +28,10 @@
 | --- | --- |
 | [x] Con jueces cargados, el Inicio muestra «Jurado» por `orden` y cada juez abre su página con foto o iniciales, nombre y credenciales. | Expo Go (comprobado el 13 de diciembre de 2026, spec 05). |
 | [x] La página del mentor muestra sus horarios agrupados por día y la tarjeta del Inicio solo los días. | Expo Go (comprobado el 13 de diciembre de 2026, spec 07). |
-| [ ] El banner de auspiciantes pasa solo cada 5 s, se desliza con el dedo y, al tocarlo, abre la página del auspiciante. | Expo Go con 2 o más auspiciantes. |
-| [ ] Con sitio web, la página del auspiciante tiene «Visitar sitio web» y lo abre en el navegador del teléfono; sin sitio web, no aparece el botón. | Expo Go. |
+| [x] El banner de auspiciantes pasa solo cada 5 s, se desliza con el dedo y, al tocarlo, abre la página del auspiciante. | Expo Go con 4 auspiciantes (comprobado el 13 de diciembre de 2026); captura `05-inicio-auspiciantes.jpg`. |
+| [x] Con sitio web, la página del auspiciante tiene «Visitar sitio web» y lo abre en el navegador del teléfono; sin sitio web, no aparece el botón. | Expo Go, con Cursor con y sin sitio web (comprobado el 13 de diciembre de 2026); captura `10-auspiciante.jpg`. |
 | [x] Solo se aceptan sitios `https://` con dominio. | `npm run prueba:auspiciantes`. |
-| [ ] Una persona borrada desde el panel muestra el error con «Reintentar» si su página estaba abierta. | Panel web + Expo Go. |
+| [x] Una persona borrada desde el panel muestra el error con «Reintentar» si su página estaba abierta. | Panel web + Expo Go, con un juez (comprobado el 13 de diciembre de 2026). |
 
 ## Fuera de alcance
 Listas aparte de todos los mentores, jueces o auspiciantes (el Inicio ya los muestra). `FilaAvatares` (DESIGN.md) no se usa.
