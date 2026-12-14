@@ -16,7 +16,7 @@
 | E5 · Anuncios | Lista de anuncios y notificaciones | Final | Pendiente |
 | E6 · Personas | Páginas de jueces, mentores y auspiciantes | Final | Pendiente |
 | E7 · Mentorías | Clave del evento y reserva de horarios | Final | Pendiente |
-| E8 · Perfil y cuenta | Editar datos y desactivar la cuenta | Final | Pendiente |
+| E8 · Perfil y cuenta | Editar datos y desactivar la cuenta | Final | [08](../specs/08-perfil-cuenta.md) (H8.1 se construyó con la [01](../specs/01-acceso.md)) |
 | E9 · Inicio | Pantalla de inicio que reúne lo demás | A3 (versión simple) · Final | [05](../specs/05-inicio.md) |
 | E10 · Cuida a Nooby | Tamagotchi de Nooby (propuesta del equipo) | A3 | [06](../specs/06-nooby.md) |
 | E11 · Panel de admin | Página web con un formulario por sección para añadir y editar | A3 | [07](../specs/07-panel-admin.md) |
