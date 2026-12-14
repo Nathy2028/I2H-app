@@ -29,14 +29,17 @@
 
 ## Criterios de aceptación
 
-- [ ] Con actividades de prueba en los tres días, cada botón muestra solo las de su día, ordenadas por hora aunque en Firestore estén desordenadas.
-- [ ] Con la fecha de prueba en una hora del evento, la actividad en curso se ve con borde lima y «● AHORA».
-- [ ] Un día sin actividades muestra el estado vacío.
-- [ ] Los botones de día miden al menos 48 de alto y dicen cuál está elegido a los lectores de pantalla.
+- [ ] Con actividades de prueba en los tres días, cada botón muestra solo las de su día, ordenadas por hora aunque en Firestore estén desordenadas. *(Implementado: `useAgenda` ordena por día y hora. Falta verlo en Expo Go.)*
+- [ ] Con la fecha de prueba en una hora del evento, la actividad en curso se ve con borde lima y «● AHORA». *(Implementado; la marca se actualiza cada minuto con `useAhora`. Falta verlo en Expo Go con `FECHA_PRUEBA`.)*
+- [ ] Un día sin actividades muestra el estado vacío. *(Implementado. Falta verlo en Expo Go.)*
+- [x] Los botones de día miden al menos 48 de alto y dicen cuál está elegido a los lectores de pantalla. *(`Boton` tiene `minHeight: toque.minimo` y `accessibilityState.selected` en el día elegido.)*
 
 ## Fuera de alcance
 
 Formulario de agenda en el panel (E11).
 
 ## Dudas
+
+- Las pestañas no se desmontan, así que «● AHORA» se calculaba una sola vez y no pasaba a la siguiente actividad con la agenda abierta. Ahora la pantalla usa `useAhora` (`src/datos/agenda.ts`), que renueva la hora cada minuto.
+- Una actividad con `hora` mal escrita (por ejemplo, `9:00` en vez de `09:00`) o con un `dia` distinto de `vie`, `sab` o `dom` no se muestra.
 

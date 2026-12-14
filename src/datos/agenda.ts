@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useColeccion } from './escuchar';
 
 export type Dia = 'vie' | 'sab' | 'dom';
@@ -14,6 +15,17 @@ export const dias: { id: Dia; texto: string; etiqueta: string; fecha: string }[]
 const FECHA_PRUEBA: Date | null = null;
 
 export const ahora = () => FECHA_PRUEBA ?? new Date();
+
+// La hora actual, renovada cada minuto: las pestañas siguen montadas y «● AHORA» debe pasar
+// a la siguiente actividad sin salir de la pantalla.
+export function useAhora() {
+  const [momento, setMomento] = useState(ahora);
+  useEffect(() => {
+    const id = setInterval(() => setMomento(ahora()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return momento;
+}
 
 const inicio = (a: Actividad) => new Date(`${dias.find((d) => d.id === a.dia)!.fecha}T${a.hora}:00`);
 

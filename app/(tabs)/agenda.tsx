@@ -6,7 +6,7 @@ import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { EstadoPantalla } from '../../src/components/EstadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
 import { TarjetaActividad } from '../../src/components/TarjetaActividad';
-import { diaPorDefecto, dias, enCurso, useAgenda, type Dia } from '../../src/datos/agenda';
+import { diaPorDefecto, dias, enCurso, useAgenda, useAhora, type Dia } from '../../src/datos/agenda';
 import { esLugar } from '../../src/datos/lugares';
 import { textos } from '../../src/textos';
 import { colores, espacio, texto } from '../../src/tema';
@@ -14,6 +14,7 @@ import { colores, espacio, texto } from '../../src/tema';
 export default function Agenda() {
   const [dia, setDia] = useState<Dia>(diaPorDefecto);
   const { lectura, actividades } = useAgenda();
+  const momento = useAhora();
 
   return (
     <Pantalla>
@@ -47,7 +48,7 @@ export default function Agenda() {
               hora={a.hora}
               titulo={a.actividad}
               lugar={a.lugar}
-              ahora={enCurso(a, actividades)}
+              ahora={enCurso(a, actividades, momento)}
               alComoLlegar={
                 esLugar(a.lugar) ? () => router.push({ pathname: '/mapa', params: { lugar: a.lugar } }) : undefined
               }
