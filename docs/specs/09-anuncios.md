@@ -27,11 +27,11 @@
 
 | Criterio | Verificación |
 | --- | --- |
-| [ ] Un anuncio creado en el panel aparece en el Inicio y en la lista sin recargar la app. | Panel web + Expo Go. |
-| [ ] La lista va del más nuevo al más viejo. | Expo Go con 2 anuncios (datos de prueba). |
-| [ ] Con la app abierta, un anuncio nuevo aparece como aviso emergente; al cerrarlo ya no vuelve a salir. | Panel web + Expo Go. |
-| [ ] Sin anuncios, el Inicio muestra el estado vacío con su texto. | Expo Go, borrando los anuncios desde el panel. |
-| [ ] Sin conexión, la sección muestra el error con «Reintentar». | Expo Go en modo avión. |
+| [x] Un anuncio creado en el panel aparece en el Inicio y en la lista sin recargar la app. | Panel web + Expo Go (comprobado el 13 de diciembre de 2026). |
+| [x] La lista va del más nuevo al más viejo. | Expo Go con 7 anuncios: 3 dic, 2 dic, 1 dic… (captura `docs/capturas/09-anuncios.jpg`, 13 de diciembre de 2026). |
+| [x] Con la app abierta, un anuncio nuevo aparece como aviso emergente; al cerrarlo ya no vuelve a salir. | Panel web + Expo Go (comprobado el 13 de diciembre de 2026). |
+| [x] Sin anuncios, el Inicio muestra el estado vacío con su texto. | Expo Go, borrando los anuncios desde el panel (comprobado el 13 de diciembre de 2026). |
+| [x] Sin conexión, la sección muestra el error con «Reintentar». | Expo Go en modo avión (comprobado el 13 de diciembre de 2026). |
 
 ## Fuera de alcance
 Notificaciones push con la app cerrada (H5.2, D18): necesitan `expo-notifications` y no funcionan en Expo Go desde el SDK 53; se prueban en un *development build*. Queda en «Qué falta» del README.
