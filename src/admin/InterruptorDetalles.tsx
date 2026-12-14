@@ -1,12 +1,22 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Interruptor } from '../components/Interruptor';
 import { fijarDocumento, useDocumento } from '../datos/admin';
+import { textos } from '../textos';
 import { colores, espacio, medida, radio, texto } from '../tema';
 
 // «Mostrar detalles de los retos en la app»: cambia config/evento.detallesRetosVisibles (D24).
 export function InterruptorDetalles() {
   const lectura = useDocumento('config/evento');
   const activo = lectura.tipo === 'listo' && lectura.datos?.detallesRetosVisibles === true;
+  const [falloGuardar, setFalloGuardar] = useState(false);
+  const cambiar = (v: boolean) => {
+    setFalloGuardar(false);
+    fijarDocumento('config/evento', { detallesRetosVisibles: v }).catch((e) => {
+      console.warn(e);
+      setFalloGuardar(true);
+    });
+  };
 
   return (
     <View style={[estilos.caja, activo && estilos.activo]}>
@@ -17,11 +27,16 @@ export function InterruptorDetalles() {
         <Interruptor
           valor={activo}
           deshabilitado={lectura.tipo !== 'listo'}
-          alCambiar={(v) => fijarDocumento('config/evento', { detallesRetosVisibles: v })}
+          alCambiar={cambiar}
           etiqueta="Mostrar detalles de los retos en la app"
           textoSi="Activo: los participantes ven los detalles de cada reto."
           textoNo="Inactivo: los participantes solo ven la descripción general."
         />
+      )}
+      {falloGuardar && (
+        <Text style={estilos.error} accessibilityLiveRegion="polite">
+          ✕ {textos.error.guardar}
+        </Text>
       )}
     </View>
   );

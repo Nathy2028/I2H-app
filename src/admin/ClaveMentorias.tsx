@@ -17,7 +17,8 @@ export function ClaveMentorias() {
   const [guardando, setGuardando] = useState(false);
 
   if (lectura.tipo === 'cargando') return <EstadoPantalla tipo="cargando" mensaje="Cargando la clave" />;
-  if (lectura.tipo === 'error') return <EstadoPantalla tipo="error" mensaje={textos.error.leerPanel} />;
+  if (lectura.tipo === 'error')
+    return <EstadoPantalla tipo="error" mensaje={textos.error.leerPanel} accion={lectura.reintentar} />;
   const actual: string | undefined = lectura.datos?.clave;
 
   const guardar = async () => {

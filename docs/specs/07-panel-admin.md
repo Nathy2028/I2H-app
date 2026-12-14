@@ -56,7 +56,7 @@ Las fotos y los logos se cargan por **URL** en esta entrega. Subir archivos nece
 
 ## Criterios de aceptación
 
-- [ ] `npx expo start --web` abre el panel en el navegador.
+- [ ] `npx expo start --web` abre el panel en el navegador. *(`npx expo export --platform web` empaqueta sin errores. Falta abrirlo en el navegador.)*
 - [ ] Solo la cuenta que está en `admins` puede entrar; otra cuenta ve el mensaje de error y no entra.
 - [ ] En cada una de las 7 secciones puedo añadir, editar y eliminar, y el cambio se ve en la lista.
 - [ ] Un reto añadido desde el panel aparece en la pestaña Retos de la app al actualizar.
@@ -64,7 +64,7 @@ Las fotos y los logos se cargan por **URL** en esta entrega. Subir archivos nece
 - [ ] Una actividad añadida aparece en la agenda de la app, en su día y ordenada por hora.
 - [x] Un usuario normal de la app no puede escribir en ninguna colección del panel (probarlo desde la app: debe fallar por permisos). *(Comprobado con una cuenta de participante contra el proyecto real: escribir en `retos` y crearse en `admins` da 403.)*
 - [x] Nadie fuera del admin puede leer `privado/mentorias`. *(Participante: 403. Admin: 200.)*
-- [ ] El panel usa los colores, fuentes y esquinas rectas de DESIGN.md, y todos los campos tienen etiqueta.
+- [x] El panel usa los colores, fuentes y esquinas rectas de DESIGN.md, y todos los campos tienen etiqueta. *(Revisado en `app/(admin)/`, `app/(auth)/` y `src/admin/`: ningún color en hexadecimal ni tamaño suelto; todo sale de `src/tema/`. Las esquinas son rectas, salvo el marco redondo de las fotos (avatar). `CampoTexto`, `Selector`, `CampoImagen` e `Interruptor` muestran su etiqueta y la dan al lector de pantalla.)*
 - [x] La carga del panel usa el splash art de Nooby con CSS (`image-rendering: pixelated`, escala 3, recorte x 21–58, y 2–62) y no PixelArt. *(Comprobado con `npx expo export --platform web`: Metro usa `NoobySplash.web.tsx` y publica el mismo `assets/nooby/nooby-splash.png`. `npx tsc --noEmit` sin errores.)*
 - [x] Los cuadros cambian con la `duration` del JSON, en bucle, y con `prefers-reduced-motion` se ve el cuadro 0 quieto. *(Revisado en el código: `useCuadroSplash` en `src/components/cuadroSplash.ts` lee las duraciones de `nooby-splash.json`.)*
 - [ ] En el navegador, Nooby se ve nítido y pestañea cada 2 s. *(Falta verlo con `npx expo start --web`.)*
@@ -74,6 +74,8 @@ Las fotos y los logos se cargan por **URL** en esta entrega. Subir archivos nece
 Envío de notificaciones push (E5), subir imágenes a Storage, varias cuentas de admin (D25), reservas de mentorías desde la app (E7).
 
 ## Dudas
+
+15. **Revisión del 13 de diciembre de 2026.** Si falla guardar «Mostrar detalles de los retos en la app», ahora se ve «✕ No pudimos guardar…» (antes no se avisaba nada). Si falla leer la clave de mentorías, el error tiene «Reintentar».
 
 1. **Dónde vive el panel.** El equipo decidió que el panel es la versión web de la misma app Expo, no un proyecto aparte en `admin/` con Vite. Se actualizaron AGENTS.md y esta spec.
 2. **Nombres de los campos en Firestore** (la tabla dice las etiquetas, no las claves). Se usaron: `jueces` → `nombre`, `foto`, `credenciales`, `orden`; `mentores` → `nombre`, `foto`, `cargo`, `sobre`, `dia` (`vie`/`sab`/`dom`), `lugar`, `horarios` (lista); `auspiciantes` → `nombre`, `logo`, `descripcion`, `url` (opcional), `orden`. Las specs de E6 y E7 deben leer estos nombres.
