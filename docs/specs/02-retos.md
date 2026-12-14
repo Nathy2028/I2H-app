@@ -30,12 +30,12 @@
 
 ## Criterios de aceptación
 
-- [ ] Con 3 retos de prueba en Firestore, la pestaña los muestra en el orden de `orden`. *(Implementado: `useRetos` ordena por `orden`. Falta verlo con los datos de prueba en Expo Go.)*
-- [ ] Con `detallesRetosVisibles: false`, todos muestran «DETALLES EL 19 FEB» y la página del reto no muestra detalles. *(Implementado: con `false`, o si `config/evento` no existe, la página ni siquiera pide `retosDetalles`. Falta verlo en Expo Go.)*
-- [ ] Al cambiar a `true` en la consola, después de actualizar, todos muestran «● DETALLES ABIERTOS» y la página muestra los detalles. *(Implementado con escucha en tiempo real: el cambio aparece sin actualizar. Falta verlo en Expo Go.)*
-- [ ] Con `false`, una lectura directa de `retosDetalles` desde la app falla por permisos. *(La regla de `firestore.rules` solo deja leer con `detallesRetosVisibles == true`; si `config/evento` no existe, también rechaza. Falta comprobar que es la regla publicada y probar la lectura.)*
-- [ ] Sin retos en la colección se ve el estado vacío con Nooby. *(Implementado. Falta verlo en Expo Go.)*
-- [ ] Sin conexión se ve el estado de error con «Reintentar». *(Corregido en `src/datos/escuchar.ts`: sin conexión, Firestore entregaba una lista vacía desde la caché y se veía el estado vacío. Falta verlo en Expo Go en modo avión.)*
+- [x] Con 3 retos de prueba en Firestore, la pestaña los muestra en el orden de `orden`. *(Comprobado en Expo Go.)*
+- [x] Con `detallesRetosVisibles: false`, todos muestran «DETALLES EL 19 FEB» y la página del reto no muestra detalles. *(Comprobado en Expo Go. Con `false`, o si `config/evento` no existe, la página ni siquiera pide `retosDetalles`.)*
+- [x] Al cambiar a `true` en la consola, después de actualizar, todos muestran «● DETALLES ABIERTOS» y la página muestra los detalles. *(Comprobado en Expo Go; con escucha en tiempo real el cambio aparece sin actualizar.)*
+- [x] Con `false`, una lectura directa de `retosDetalles` desde la app falla por permisos. *(Comprobado con la regla publicada en la Zona de pruebas de la consola: `get` de `retosDetalles/reto-1` con una cuenta que no es admin sale «Denegado». Si `config/evento` no existe, la regla también rechaza.)*
+- [x] Sin retos en la colección se ve el estado vacío con Nooby. *(Comprobado en Expo Go.)*
+- [x] Sin conexión se ve el estado de error con «Reintentar». *(Comprobado en Expo Go en modo avión, después de corregir `src/datos/escuchar.ts`: antes Firestore entregaba una lista vacía desde la caché y se veía el estado vacío.)*
 - [x] Cada tarjeta se puede tocar entera y abre su reto; mide al menos 48 de alto. *(`TarjetaReto` es un solo `Pressable` con `minHeight: toque.minimo`, `accessibilityRole` y `accessibilityLabel`.)*
 
 ## Fuera de alcance
