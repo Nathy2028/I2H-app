@@ -55,9 +55,9 @@ Cada parte tiene sus historias en [docs/historias/epicas.md](docs/historias/epic
 | Cuida a Nooby (Tamagotchi, propuesta del equipo) | [06](docs/specs/06-nooby.md) | Hecho |
 | Panel de admin web (anuncios, retos, agenda, jurado, mentores, auspiciantes, clave de mentorías, participantes) | [07](docs/specs/07-panel-admin.md) | Hecho |
 | Perfil: editar datos y eliminar la cuenta (se desactiva, D26) | [08](docs/specs/08-perfil-cuenta.md) | Hecho |
-| Anuncios en la app (lista y aviso en tiempo real) | [09](docs/specs/09-anuncios.md) | Hecho; criterios por comprobar en Expo Go |
-| Páginas de jurado, mentores y auspiciantes | [10](docs/specs/10-personas.md) | Hecho; algunos criterios por comprobar |
-| Mentorías: clave del evento y contacto directo | [11](docs/specs/11-mentorias.md) | Hecho; criterios por comprobar |
+| Anuncios en la app (lista y aviso en tiempo real) | [09](docs/specs/09-anuncios.md) | Hecho |
+| Páginas de jurado, mentores y auspiciantes | [10](docs/specs/10-personas.md) | Hecho |
+| Mentorías: clave del evento y contacto directo | [11](docs/specs/11-mentorias.md) | Hecho |
 
 Todas las pantallas que cargan datos tienen estados de carga, vacío (con Nooby) y error con «Reintentar», con los textos de [src/textos.ts](src/textos.ts). Los colores, espacios y textos salen de [src/tema/](src/tema/index.ts), con los nombres de DESIGN.md.
 
