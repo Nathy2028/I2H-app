@@ -32,14 +32,14 @@
 
 | Criterio | Verificación |
 | --- | --- |
-| [ ] El perfil tiene «Eliminar mi cuenta» (texto en rojo) debajo de «Cerrar sesión», y pide confirmación. | Expo Go: abrir Perfil y tocar el botón. |
-| [ ] Al confirmar, la sesión se cierra y `usuarios/{uid}` queda con `activo: false`; no se borra nada. | Expo Go + panel («Participantes» muestra la cuenta inactiva) o consola de Firebase. |
-| [ ] Iniciar sesión con la cuenta eliminada no entra y muestra el mensaje de cuenta eliminada. | Expo Go: login con ese correo y su contraseña. |
-| [ ] Registrarse otra vez con el mismo correo y la misma contraseña reactiva la cuenta con el nombre nuevo y entra; Nooby y el reto siguen. | Expo Go + panel o consola: `activo: true` y el nombre nuevo en el mismo uid. |
-| [ ] Registrarse con el mismo correo y otra contraseña muestra el mensaje para usar la contraseña anterior o recuperarla, y no crea otra cuenta. | Expo Go + consola de Authentication: sigue habiendo un solo usuario con ese correo. |
-| [ ] Registrarse con el correo de una cuenta activa sigue diciendo «Ese correo ya tiene una cuenta. Inicia sesión.» | Expo Go. |
-| [ ] Una sesión abierta en otro teléfono se cierra cuando la cuenta se elimina. | Dos teléfonos con la misma cuenta. |
-| [ ] `npx tsc --noEmit` pasa. | Terminal. |
+| [x] El perfil tiene «Eliminar mi cuenta» (texto en rojo) debajo de «Cerrar sesión», y pide confirmación. | Expo Go: abrir Perfil y tocar el botón. |
+| [x] Al confirmar, la sesión se cierra y `usuarios/{uid}` queda con `activo: false`; no se borra nada. | Expo Go + panel («Participantes» muestra la cuenta inactiva) o consola de Firebase. |
+| [x] Iniciar sesión con la cuenta eliminada no entra y muestra el mensaje de cuenta eliminada. | Expo Go: login con ese correo y su contraseña. |
+| [x] Registrarse otra vez con el mismo correo y la misma contraseña reactiva la cuenta con el nombre nuevo y entra; Nooby y el reto siguen. | Expo Go + panel o consola: `activo: true` y el nombre nuevo en el mismo uid. |
+| [x] Registrarse con el mismo correo y otra contraseña muestra el mensaje para usar la contraseña anterior o recuperarla, y no crea otra cuenta. | Expo Go + consola de Authentication: sigue habiendo un solo usuario con ese correo. |
+| [x] Registrarse con el correo de una cuenta activa sigue diciendo «Ese correo ya tiene una cuenta. Inicia sesión.» | Expo Go. |
+| [x] Una sesión abierta en otro teléfono se cierra cuando la cuenta se elimina. | Dos teléfonos con la misma cuenta. |
+| [x] `npx tsc --noEmit` pasa. | Terminal. |
 
 ## Fuera de alcance
 
