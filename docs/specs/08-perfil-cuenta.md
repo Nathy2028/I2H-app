@@ -20,7 +20,7 @@
 - Si Firebase responde que el correo ya existe, la app intenta entrar con ese correo y esa contraseña:
   - Entra y la cuenta estaba **inactiva**: la cuenta vuelve a `activo: true` con el **nombre nuevo**; conserva su Nooby y su reto. No se crea una cuenta nueva.
   - Entra y la cuenta estaba **activa**: cierra la sesión y muestra el mensaje de siempre, «Ese correo ya tiene una cuenta. Inicia sesión.»
-  - No entra (otra contraseña): «Ese correo ya tuvo una cuenta. Si la eliminaste, regístrate con tu contraseña anterior o recupérala con “¿Olvidaste tu contraseña?”.»
+  - No entra (otra contraseña): «Ese correo ya tiene una cuenta. Inicia sesión; si la eliminaste, regístrate con tu contraseña anterior o recupérala con «¿Olvidaste tu contraseña?».» Sin la contraseña correcta la app no puede saber si la cuenta está activa o eliminada, así que el mensaje cubre los dos casos.
 
 ## Reglas
 
@@ -48,4 +48,5 @@ Borrado definitivo de los datos (O10) y cuánto tiempo se guardan (O7). Cambiar 
 ## Dudas
 
 1. **Reactivar con otra contraseña.** D26 dice que al volver «la cuenta vuelve a estar activa con los datos nuevos». Para reactivar la misma cuenta, Firebase Authentication tiene que comprobar que es la misma persona, y desde la app eso solo se puede hacer con la contraseña anterior. Opción más simple, aprobada por el equipo (13 de diciembre de 2026): se reactiva con el nombre nuevo si la contraseña coincide; si no, se pide la anterior o recuperarla por correo (D27).
+3. **Eliminar sin conexión.** La app cierra la sesión solo cuando el servidor confirma `activo: false` (si la cerrara antes, Firestore dejaría el cambio en cola sin enviarlo). Sin respuesta en 15 s, se ve el error y la sesión sigue abierta.
 2. **Las reglas no bloquean una cuenta inactiva.** La app cierra su sesión, pero las reglas de Firestore no revisan `activo`: hacerlo pediría leer `usuarios/{uid}` en cada consulta. El contenido que vería es el mismo que ve cualquier cuenta (D5).

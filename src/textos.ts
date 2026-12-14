@@ -78,6 +78,11 @@ export const textos = {
     url: 'Escribe una dirección que empiece con https://, por ejemplo https://cursor.com.',
     credenciales: 'El correo o la contraseña no coinciden. Inténtalo otra vez o recupera tu contraseña.',
     correoExiste: 'Ya hay una cuenta con este correo. Inicia sesión.',
+    // Cuenta eliminada (spec 08, D26).
+    cuentaEliminada: 'Eliminaste esta cuenta. Para volver, regístrate otra vez con este correo y tu contraseña.',
+    correoTuvoCuenta:
+      'Ese correo ya tiene una cuenta. Inicia sesión; si la eliminaste, regístrate con tu contraseña anterior o recupérala con «¿Olvidaste tu contraseña?».',
+    eliminarCuenta: 'No pudimos eliminar tu cuenta. Revisa tu conexión e inténtalo otra vez.',
     correoInvalido: 'Revisa tu correo: falta algo, como la @.',
     contrasenaCorta: 'La contraseña necesita al menos 8 caracteres.',
     contrasenasDistintas: 'Las contraseñas no coinciden. Escríbela igual en los dos campos.',

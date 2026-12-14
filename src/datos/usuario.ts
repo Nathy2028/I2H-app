@@ -1,5 +1,5 @@
-import { deleteField, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
+import { deleteField, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { auth, db } from '../servicios/firebase';
 
 export type Usuario = {
@@ -64,6 +64,37 @@ export function useUsuario() {
   }, [uid]);
   return usuario;
 }
+
+// Eliminar la cuenta la desactiva, sin borrar nada (D26, spec 08).
+export function desactivarCuenta(uid: string) {
+  return updateDoc(doc(db, 'usuarios', uid), { activo: false, desactivada: serverTimestamp() });
+}
+
+// Volver con el mismo correo: la misma cuenta, activa otra vez y con el nombre nuevo (D26, A20).
+export function reactivarCuenta(uid: string, nombre: string) {
+  return updateDoc(doc(db, 'usuarios', uid), { activo: true, nombre, reactivada: serverTimestamp() });
+}
+
+export async function estaInactiva(uid: string) {
+  return (await getDoc(doc(db, 'usuarios', uid))).data()?.activo === false;
+}
+
+// Mientras el login o el registro revisan si la cuenta está inactiva, app/_layout.tsx espera
+// (no entra a la app ni cierra la sesión por su cuenta), para que el mensaje se vea en esa pantalla.
+let revisandoCuenta = false;
+const oyentes = new Set<() => void>();
+export function setRevisandoCuenta(valor: boolean) {
+  revisandoCuenta = valor;
+  oyentes.forEach((avisar) => avisar());
+}
+export const useRevisandoCuenta = () =>
+  useSyncExternalStore(
+    (avisar) => {
+      oyentes.add(avisar);
+      return () => oyentes.delete(avisar);
+    },
+    () => revisandoCuenta,
+  );
 
 export const iniciales = (nombre?: string) =>
   (nombre ?? '')

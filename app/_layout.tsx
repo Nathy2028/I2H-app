@@ -7,13 +7,15 @@ import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { BarraCarga } from '../src/components/EstadoPantalla';
 import { NoobySplash } from '../src/components/NoobySplash';
 import { esAdmin, soloAdmin } from '../src/datos/admin';
-import { auth } from '../src/servicios/firebase';
+import { useRevisandoCuenta } from '../src/datos/usuario';
+import { auth, db } from '../src/servicios/firebase';
 import { colores, espacio, medida } from '../src/tema';
 
 // El splash nativo se queda hasta que cargan las fuentes.
@@ -36,7 +38,32 @@ export default function Raiz() {
   // En la web solo entra el admin: una cuenta que no está en admins/{uid} se cierra al momento.
   const [adminRevisado, setAdminRevisado] = useState<string | null>(null);
 
+  // En la app: si usuarios/{uid} dice activo: false, la cuenta está eliminada (D26, spec 08). Sin el documento
+  // (recién registrada o sin conexión) cuenta como activa.
+  const [cuenta, setCuenta] = useState<{ uid: string; activa: boolean } | null>(null);
+  const revisando = useRevisandoCuenta();
+
   useEffect(() => onAuthStateChanged(auth, setUsuario), []);
+  useEffect(() => {
+    if (soloAdmin || !usuario) return;
+    const uid = usuario.uid;
+    return onSnapshot(
+      doc(db, 'usuarios', uid),
+      (s) => {
+        const activa = s.data()?.activo !== false;
+        // «Eliminada» solo cuando el servidor lo confirmó: si se cerrara la sesión con el cambio todavía
+        // en cola, Firestore no lo enviaría. «Activa» (reactivar) vale aunque esté en camino.
+        if (!activa && s.metadata.hasPendingWrites) return;
+        setCuenta({ uid, activa });
+      },
+      () => setCuenta({ uid, activa: true }),
+    );
+  }, [usuario]);
+  // Eliminada en otro teléfono, o al abrir la app con la sesión guardada: se cierra la sesión.
+  // Mientras el login o el registro la revisan, ellos deciden (para mostrar su mensaje).
+  useEffect(() => {
+    if (cuenta && !cuenta.activa && usuario?.uid === cuenta.uid && !revisando) signOut(auth);
+  }, [cuenta, usuario, revisando]);
   useEffect(() => {
     if (!soloAdmin || !usuario) return;
     esAdmin(usuario.uid).then((si) => (si ? setAdminRevisado(usuario.uid) : signOut(auth)));
@@ -52,12 +79,18 @@ export default function Raiz() {
   if (!fuentes) return null;
 
   // Mientras se revisa si es admin, sigue en la pantalla de acceso (así el error se ve ahí).
-  const dentro = !!usuario && (!soloAdmin || adminRevisado === usuario.uid);
+  const dentro =
+    !!usuario &&
+    (soloAdmin
+      ? adminRevisado === usuario.uid
+      : !revisando && cuenta?.uid === usuario.uid && cuenta.activa);
+  // Con sesión, el splash sigue hasta saber si la cuenta está activa (no se ve el login un instante).
+  const esperandoCuenta = !soloAdmin && !!usuario && !revisando && cuenta?.uid !== usuario.uid;
 
   return (
     <>
       <StatusBar style="light" />
-      {usuario === undefined || !splashListo ? (
+      {usuario === undefined || !splashListo || esperandoCuenta ? (
         <Splash />
       ) : (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}>

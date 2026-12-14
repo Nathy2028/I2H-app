@@ -9,6 +9,7 @@ import { Pantalla } from '../../src/components/Pantalla';
 import { Pastilla } from '../../src/components/Pastilla';
 import { mensajeError } from '../../src/datos/acceso';
 import { esAdmin, soloAdmin } from '../../src/datos/admin';
+import { estaInactiva, setRevisandoCuenta } from '../../src/datos/usuario';
 import { auth } from '../../src/servicios/firebase';
 import { textos } from '../../src/textos';
 import { colores, espacio, medida, radio, texto } from '../../src/tema';
@@ -25,12 +26,19 @@ export default function IniciarSesion() {
     setError(undefined);
     setErrorCorreo(undefined);
     setCargando(true);
+    // En la app, app/_layout.tsx espera a que revisemos si la cuenta está eliminada (spec 08).
+    if (!soloAdmin) setRevisandoCuenta(true);
     try {
       // Al iniciar sesión, app/_layout.tsx cambia a las pestañas.
       const { user } = await signInWithEmailAndPassword(auth, correo.trim(), contrasena);
       if (soloAdmin && !(await esAdmin(user.uid))) {
         await signOut(auth);
         setError(textos.error.noAdmin);
+        setCargando(false);
+      }
+      if (!soloAdmin && (await estaInactiva(user.uid))) {
+        await signOut(auth);
+        setError(textos.error.cuentaEliminada);
         setCargando(false);
       }
     } catch (e) {
@@ -40,6 +48,7 @@ export default function IniciarSesion() {
       else setError(mensaje);
       setCargando(false);
     }
+    if (!soloAdmin) setRevisandoCuenta(false);
   };
 
   return (

@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../src/components/Boton';
@@ -8,7 +8,7 @@ import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
 import { mensajeError } from '../../src/datos/acceso';
 import { soloAdmin } from '../../src/datos/admin';
-import { crearUsuario } from '../../src/datos/usuario';
+import { crearUsuario, estaInactiva, reactivarCuenta, setRevisandoCuenta } from '../../src/datos/usuario';
 import { auth } from '../../src/servicios/firebase';
 import { textos } from '../../src/textos';
 import { colores, espacio, medida, radio, texto, toque } from '../../src/tema';
@@ -35,13 +35,40 @@ function Formulario() {
     if (contrasena.length < 8) return setError(textos.error.contrasenaCorta);
     if (confirmar !== contrasena) return setErrorConfirmar(textos.error.contrasenasDistintas);
     setCargando(true);
+    // app/_layout.tsx espera a que terminemos: así no entra antes de guardar o reactivar la cuenta.
+    setRevisandoCuenta(true);
     try {
       const { user } = await createUserWithEmailAndPassword(auth, correo.trim(), contrasena);
       await crearUsuario(user.uid, nombre.trim(), correo.trim());
     } catch (e) {
-      setError(mensajeError(e));
-      setCargando(false);
+      const codigo = (e as { code?: string })?.code ?? '';
+      if (codigo === 'auth/email-already-in-use') await volverConElMismoCorreo();
+      else {
+        setError(mensajeError(e));
+        setCargando(false);
+      }
     }
+    setRevisandoCuenta(false);
+  };
+
+  // Ese correo ya tiene cuenta (D26, spec 08): con la misma contraseña, una cuenta eliminada vuelve
+  // a estar activa con el nombre nuevo; una cuenta activa sigue pidiendo que inicies sesión.
+  const volverConElMismoCorreo = async () => {
+    try {
+      const { user } = await signInWithEmailAndPassword(auth, correo.trim(), contrasena);
+      if (await estaInactiva(user.uid)) return await reactivarCuenta(user.uid, nombre.trim());
+      await signOut(auth);
+      setError(textos.error.correoExiste);
+    } catch (e) {
+      const codigo = (e as { code?: string })?.code ?? '';
+      setError(
+        codigo === 'auth/invalid-credential' || codigo === 'auth/wrong-password'
+          ? textos.error.correoTuvoCuenta
+          : mensajeError(e),
+      );
+      if (auth.currentUser) await signOut(auth);
+    }
+    setCargando(false);
   };
 
   return (

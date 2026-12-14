@@ -12,6 +12,8 @@ type Props = {
   seleccionado?: boolean;
   etiquetaAccesible?: string;
   flex?: boolean;
+  /** Acción que no se deshace fácil (por ejemplo, «Eliminar mi cuenta»): el texto va en `error`. */
+  peligro?: boolean;
 };
 
 export function Boton({
@@ -24,6 +26,7 @@ export function Boton({
   seleccionado,
   etiquetaAccesible,
   flex = false,
+  peligro = false,
 }: Props) {
   const inactivo = deshabilitado || cargando;
   return (
@@ -51,7 +54,7 @@ export function Boton({
               texto.boton,
               variante === 'primario' && { color: pressed ? colores.sobreAcento : colores.sobrePrimario },
               variante === 'secundario' && { color: colores.texto },
-              variante === 'texto' && { color: colores.primario },
+              variante === 'texto' && { color: peligro ? colores.error : colores.primario },
               deshabilitado && { color: colores.textoSuave },
             ]}
           >

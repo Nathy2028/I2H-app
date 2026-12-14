@@ -20,6 +20,7 @@ import { useRetos } from '../src/datos/retos';
 import { Aviso } from '../src/components/Aviso';
 import {
   cancelarCambioReto,
+  desactivarCuenta,
   guardarNombre,
   guardarReto,
   solicitarCambioReto,
@@ -46,6 +47,30 @@ export default function Perfil() {
   const [exito, setExito] = useState<string>();
   const [cargando, setCargando] = useState(false);
   const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState<string>();
+  const [eliminando, setEliminando] = useState(false);
+
+  // Eliminar desactiva la cuenta sin borrar nada y cierra la sesión (D26, spec 08).
+  const eliminar = async () => {
+    setConfirmarEliminar(false);
+    setErrorEliminar(undefined);
+    const user = auth.currentUser;
+    if (!user) return;
+    setEliminando(true);
+    try {
+      // Se espera a que el servidor confirme (sin conexión, Firestore esperaría para siempre: 15 s y error).
+      await Promise.race([
+        desactivarCuenta(user.uid),
+        new Promise((_, fallar) => setTimeout(() => fallar(new Error('Sin respuesta del servidor')), 15_000)),
+      ]);
+      await signOut(auth);
+    } catch (e) {
+      console.warn(e);
+      setErrorEliminar(textos.error.eliminarCuenta);
+      setEliminando(false);
+    }
+  };
 
   // El nombre llega de Firestore después de abrir la pantalla.
   useEffect(() => {
@@ -192,6 +217,18 @@ export default function Perfil() {
 
       <View style={estilos.salir}>
         <Boton variante="secundario" texto="Cerrar sesión" alPresionar={() => setConfirmarSalida(true)} anchoCompleto />
+        <Boton
+          variante="texto"
+          peligro
+          texto="Eliminar mi cuenta"
+          cargando={eliminando}
+          alPresionar={() => setConfirmarEliminar(true)}
+        />
+        {errorEliminar && (
+          <Text style={estilos.error} accessibilityLiveRegion="polite">
+            ✕ {errorEliminar}
+          </Text>
+        )}
       </View>
 
       <DialogoConfirmar
@@ -204,6 +241,15 @@ export default function Perfil() {
           signOut(auth);
         }}
         alCancelar={() => setConfirmarSalida(false)}
+      />
+
+      <DialogoConfirmar
+        visible={confirmarEliminar}
+        titulo="¿Eliminar tu cuenta?"
+        mensaje="Tus datos se guardan. Si quieres volver, regístrate otra vez con el mismo correo y tu contraseña."
+        textoConfirmar="Sí, eliminar mi cuenta"
+        alConfirmar={eliminar}
+        alCancelar={() => setConfirmarEliminar(false)}
       />
     </Pantalla>
   );
@@ -224,5 +270,5 @@ const estilos = StyleSheet.create({
     borderRadius: radio.ninguno,
   },
   textoExito: { ...texto.cuerpo, color: colores.exito },
-  salir: { marginTop: espacio.xl },
+  salir: { marginTop: espacio.xl, gap: espacio.m },
 });
