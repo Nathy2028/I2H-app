@@ -18,7 +18,9 @@ Capturas de las pantallas construidas, tomadas en Expo Go (Android) el 13 de dic
 | `05-inicio-mentores.jpg` | Inicio: mentores disponibles con sus días | 05 |
 | `05-inicio-jurado.jpg` | Inicio: jurado y accesos a retos y Nooby | 05 |
 | `06-nooby.jpg` | Cuida a Nooby | 06 |
+| `08-perfil.jpg` | Perfil: nombre, reto y correo | 08 |
 | `08-eliminar.jpg` | Confirmar «Eliminar mi cuenta» | 08 |
+| `08-cuenta-eliminada.jpg` | Login de una cuenta eliminada: «✕ Eliminaste esta cuenta…» | 08 |
 | `09-anuncios.jpg` | Lista de anuncios | 09 |
 | `10-auspiciante.jpg` | Página de auspiciante con «Visitar sitio web» | 10 |
 | `10-juez.jpg` | Página de juez | 10 |
