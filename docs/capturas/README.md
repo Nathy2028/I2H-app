@@ -1,6 +1,6 @@
 # Capturas
 
-Capturas de las pantallas construidas, tomadas en Expo Go (Android) el 13 de diciembre de 2026 con los datos de prueba. El botón gris redondo arriba a la izquierda es el menú de Expo Go, no es parte de la app.
+Capturas de las pantallas construidas, tomadas el 13 de diciembre de 2026 con los datos de prueba: la app en Expo Go (Android) y el panel de admin en el navegador. El botón gris redondo arriba a la izquierda es el menú de Expo Go, no es parte de la app.
 
 | Archivo | Pantalla | Spec |
 | --- | --- | --- |
@@ -18,6 +18,16 @@ Capturas de las pantallas construidas, tomadas en Expo Go (Android) el 13 de dic
 | `05-inicio-mentores.jpg` | Inicio: mentores disponibles con sus días | 05 |
 | `05-inicio-jurado.jpg` | Inicio: jurado y accesos a retos y Nooby | 05 |
 | `06-nooby.jpg` | Cuida a Nooby | 06 |
+| `07-panel-participantes.png` | Panel: participantes agrupados por reto | 07 |
+| `07-panel-pedidos-mentoria.png` | Panel: pedidos de mentoría agrupados por mentor | 07 |
+| `07-panel-anuncios.png` | Panel: añadir anuncio | 07 |
+| `07-panel-retos.png` | Panel: añadir reto | 07 |
+| `07-panel-retos-interruptor.png` | Panel: interruptor «Mostrar detalles de los retos» y lista de retos | 07 |
+| `07-panel-agenda.png` | Panel: agenda por día | 07 |
+| `07-panel-jurado.png` | Panel: añadir juez con foto | 07 |
+| `07-panel-jurado-lista.png` | Panel: lista del jurado | 07 |
+| `07-panel-mentores.png` | Panel: mentores con horarios y disponibilidad | 07 |
+| `07-panel-auspiciantes.png` | Panel: auspiciantes con su sitio web | 07 |
 | `08-perfil.jpg` | Perfil: nombre, reto y correo | 08 |
 | `08-eliminar.jpg` | Confirmar «Eliminar mi cuenta» | 08 |
 | `08-cuenta-eliminada.jpg` | Login de una cuenta eliminada: «✕ Eliminaste esta cuenta…» | 08 |
@@ -27,4 +37,4 @@ Capturas de las pantallas construidas, tomadas en Expo Go (Android) el 13 de dic
 | `10-mentor.jpg` | Página de mentor con horarios por día | 10 |
 | `11-mentoria.jpg` | Pedir mentoría con la clave | 11 |
 
-Faltan: splash, recuperar contraseña, elegir reto, error sin conexión y el panel de admin en el navegador.
+Faltan: splash, recuperar contraseña, elegir reto y error sin conexión.
