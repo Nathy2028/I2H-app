@@ -13,9 +13,9 @@
 | E2 · Retos | Lista de retos, detalle y activación de detalles | A3 | [02](../specs/02-retos.md) |
 | E3 · Agenda | Actividades por día | A3 | [03](../specs/03-agenda.md) |
 | E4 · Mapa | Plano 3D con los 5 lugares, tu ubicación y la ruta a pie | Final (A26) | [04](../specs/04-mapa.md) |
-| E5 · Anuncios | Lista de anuncios y notificaciones | Final | Pendiente |
-| E6 · Personas | Páginas de jueces, mentores y auspiciantes | Final | Pendiente |
-| E7 · Mentorías | Clave del evento y reserva de horarios | Final | Pendiente |
+| E5 · Anuncios | Lista de anuncios y notificaciones | Final | [09](../specs/09-anuncios.md) (las notificaciones push, H5.2, quedan pendientes) |
+| E6 · Personas | Páginas de jueces, mentores y auspiciantes | Final | [10](../specs/10-personas.md) |
+| E7 · Mentorías | Clave del evento y contacto directo con el mentor | Final | [11](../specs/11-mentorias.md) |
 | E8 · Perfil y cuenta | Editar datos y desactivar la cuenta | Final | [08](../specs/08-perfil-cuenta.md) (H8.1 se construyó con la [01](../specs/01-acceso.md)) |
 | E9 · Inicio | Pantalla de inicio que reúne lo demás | A3 (versión simple) · Final | [05](../specs/05-inicio.md) |
 | E10 · Cuida a Nooby | Tamagotchi de Nooby (propuesta del equipo) | A3 | [06](../specs/06-nooby.md) |
@@ -110,7 +110,7 @@ Para el 3 de diciembre, el contenido se carga y se edita desde el panel de admin
 ## E7 · Mentorías · *Final*
 
 **H7.1** Como usuario, quiero ingresar la clave del evento una sola vez, para habilitar las mentorías en mi cuenta. (S8, S9, S10)
-**H7.2** Como usuario habilitado, quiero reservar un horario libre con un mentor. (D15)
+**H7.2** Como usuario habilitado, quiero reservar un horario libre con un mentor. (D15) — *Reemplazada por el contacto directo: con la clave, el participante ve el teléfono del mentor (decisión del equipo, spec 07 duda 12; PRD D15 actualizado; spec 11).*
 
 ## E8 · Perfil y cuenta · *Final*
 

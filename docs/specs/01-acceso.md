@@ -46,19 +46,21 @@
 
 ## Criterios de aceptación
 
-- [x] Puedo crear una cuenta con nombre, correo y contraseña, y entro al Inicio. *(Probado en el teléfono. Antes del Inicio pasa por el paso 2, elegir reto: ver Dudas, 1.)*
-- [x] En Firestore aparece `usuarios/{uid}` con los campos de arriba. *(`crearUsuario` en `src/datos/usuario.ts` guarda `nombre`, `correo`, `activo: true`, `mentoriasHabilitadas: false` y `creado`.)*
-- [x] Sin la casilla de términos marcada no puedo crear la cuenta. *(«Crear cuenta» queda deshabilitado con `!acepta` en `app/(auth)/registro.tsx`.)*
-- [x] Puedo cerrar sesión y volver a entrar con el mismo correo y contraseña. *(Probado en el teléfono.)*
-- [x] Si cierro la app por completo y la vuelvo a abrir, sigo dentro. *(Probado en el teléfono. La sesión se guarda en AsyncStorage con `getReactNativePersistence` en `src/servicios/firebase.ts`.)*
-- [x] Con una contraseña incorrecta veo el mensaje de la tabla, con «✕». *(Probado en el teléfono. `CampoTexto` antepone «✕» al error.)*
-- [x] «¿Olvidaste tu contraseña?» envía el correo de Firebase y muestra la confirmación con «✓». *(Probado: el correo llega.)*
-- [x] Mientras se envía un formulario, el botón muestra que está cargando y no se puede tocar dos veces. *(`Boton` con `cargando` muestra el indicador y queda `disabled` en login, registro y recuperar.)*
-- [x] Todos los campos tienen etiqueta visible y `accessibilityLabel`. *(`CampoTexto` pinta la etiqueta y la usa como `accessibilityLabel`; la casilla de términos tiene `accessibilityRole="checkbox"` y su etiqueta.)*
-- [x] En el perfil, Nooby pestañea centrado entre el encabezado y el nombre, a escala 2 (76 × 122), fuera de tarjetas y campos, con 16 libres arriba y abajo. *(Revisado en `app/perfil.tsx`; `npx tsc --noEmit` sin errores.)*
-- [x] Con Nooby, «Guardar cambios» y «Cerrar sesión» se siguen alcanzando desplazando la pantalla. *(La pantalla va dentro del `ScrollView` de `Pantalla`. En 320 × 568, el campo «Nombre» termina hacia los 361 pt: se ve sin desplazar.)*
-- [x] Con «reducir movimiento», Nooby se queda en el cuadro 0. *(Lo hace `NoobySplash`, el mismo componente del splash.)*
-- [x] En el teléfono, Nooby se ve nítido en el perfil y pestañea cada 2 s. *(Probado en Expo Go.)*
+| Criterio | Verificación |
+| --- | --- |
+| [x] Puedo crear una cuenta con nombre, correo y contraseña, y entro al Inicio. | Probado en el teléfono. Antes del Inicio pasa por el paso 2, elegir reto: ver Dudas, 1. |
+| [x] En Firestore aparece `usuarios/{uid}` con los campos de arriba. | `crearUsuario` en `src/datos/usuario.ts` guarda `nombre`, `correo`, `activo: true`, `mentoriasHabilitadas: false` y `creado`. |
+| [x] Sin la casilla de términos marcada no puedo crear la cuenta. | «Crear cuenta» queda deshabilitado con `!acepta` en `app/(auth)/registro.tsx`. |
+| [x] Puedo cerrar sesión y volver a entrar con el mismo correo y contraseña. | Probado en el teléfono. |
+| [x] Si cierro la app por completo y la vuelvo a abrir, sigo dentro. | Probado en el teléfono. La sesión se guarda en AsyncStorage con `getReactNativePersistence` en `src/servicios/firebase.ts`. |
+| [x] Con una contraseña incorrecta veo el mensaje de la tabla, con «✕». | Probado en el teléfono. `CampoTexto` antepone «✕» al error. |
+| [x] «¿Olvidaste tu contraseña?» envía el correo de Firebase y muestra la confirmación con «✓». | Probado: el correo llega. |
+| [x] Mientras se envía un formulario, el botón muestra que está cargando y no se puede tocar dos veces. | `Boton` con `cargando` muestra el indicador y queda `disabled` en login, registro y recuperar. |
+| [x] Todos los campos tienen etiqueta visible y `accessibilityLabel`. | `CampoTexto` pinta la etiqueta y la usa como `accessibilityLabel`; la casilla de términos tiene `accessibilityRole="checkbox"` y su etiqueta. |
+| [x] En el perfil, Nooby pestañea centrado entre el encabezado y el nombre, a escala 2 (76 × 122), fuera de tarjetas y campos, con 16 libres arriba y abajo. | Revisado en `app/perfil.tsx`; `npx tsc --noEmit` sin errores. |
+| [x] Con Nooby, «Guardar cambios» y «Cerrar sesión» se siguen alcanzando desplazando la pantalla. | La pantalla va dentro del `ScrollView` de `Pantalla`. En 320 × 568, el campo «Nombre» termina hacia los 361 pt: se ve sin desplazar. |
+| [x] Con «reducir movimiento», Nooby se queda en el cuadro 0. | Lo hace `NoobySplash`, el mismo componente del splash. |
+| [x] En el teléfono, Nooby se ve nítido en el perfil y pestañea cada 2 s. | Probado en Expo Go. |
 
 ## Fuera de alcance
 

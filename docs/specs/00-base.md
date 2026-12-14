@@ -41,17 +41,19 @@ Crear `firestore.rules` con estas reglas, y un archivo `docs/specs/datos-de-prue
 
 ## Criterios de aceptación
 
-- [x] `npx expo start` abre la app en Expo Go sin errores ni advertencias rojas. *(Comprobado en Expo Go: sin pantalla roja ni avisos.)*
-- [x] `npx tsc --noEmit` no da errores.
-- [x] Al abrir la app se ve el splash con Nooby y el logo, y después la pantalla de iniciar sesión (todavía sin funcionar). *(Comprobado en Expo Go: se ve el splash con Nooby y el logo. Sin sesión sigue el inicio de sesión, que ya funciona (spec 01); con la sesión guardada pasa directo a la app.)*
-- [x] La barra inferior tiene las 5 pestañas; la activa se ve con ícono lima, texto blanco y punto lima; cada pestaña mide al menos 48 de alto. *(Comprobado en Expo Go.)*
-- [x] Ningún archivo fuera de `src/tema/` tiene colores en hexadecimal (revisar con una búsqueda de `#` en `app/` y `src/components/`). *(El único `#` es `url(#brillo)` en `app/_layout.tsx`: la referencia al degradado SVG del splash, no un color. `app.json` lleva `#050307` porque la configuración nativa no puede importar el tema.)*
-- [x] Bungee, DM Sans y Press Start 2P se ven en pantalla. *(Comprobado en Expo Go.)*
-- [x] `.env` no está en git y existe `.env.example`.
-- [x] El Nooby del splash sale de `nooby-splash.png` con PixelArt (sin `Image` ni suavizado), a escala entera 3 (`medida.pixelSplash`) y recortado al dibujo (x 21–58, y 2–62), que es lo que se centra. *(`node scripts/pixel-art.cjs` comprueba que los 5 cuadros vuelven a pintar exactamente el PNG y que el dibujo cabe justo en el recorte; `npx tsc --noEmit` sin errores.)*
-- [x] Los cuadros cambian con la `duration` de `nooby-splash.json` (2000 ms el 0 y 100 ms del 1 al 4), en bucle, y con «reducir movimiento» se ve el cuadro 0 quieto. *(Revisado en el código: `useCuadroSplash` en `src/components/cuadroSplash.ts` y `useReducirMovimiento`.)*
-- [x] El splash cabe en una pantalla pequeña con Nooby a escala 3. *(Calculado: Nooby 183 + 24 + logo 100 + 24 + barra de carga ~28 = ~359 de alto y 200 de ancho, menos que 320 × 568.)*
-- [x] En el teléfono, Nooby se ve nítido y pestañea cada 2 s. *(Comprobado en Expo Go, en el splash y en la pestaña Nooby.)*
+| Criterio | Verificación |
+| --- | --- |
+| [x] `npx expo start` abre la app en Expo Go sin errores ni advertencias rojas. | Comprobado en Expo Go: sin pantalla roja ni avisos. |
+| [x] `npx tsc --noEmit` no da errores. | Terminal: `npx tsc --noEmit`. |
+| [x] Al abrir la app se ve el splash con Nooby y el logo, y después la pantalla de iniciar sesión (todavía sin funcionar). | Comprobado en Expo Go: se ve el splash con Nooby y el logo. Sin sesión sigue el inicio de sesión, que ya funciona (spec 01); con la sesión guardada pasa directo a la app. |
+| [x] La barra inferior tiene las 5 pestañas; la activa se ve con ícono lima, texto blanco y punto lima; cada pestaña mide al menos 48 de alto. | Comprobado en Expo Go. |
+| [x] Ningún archivo fuera de `src/tema/` tiene colores en hexadecimal (revisar con una búsqueda de `#` en `app/` y `src/components/`). | El único `#` es `url(#brillo)` en `app/_layout.tsx`: la referencia al degradado SVG del splash, no un color. `app.json` lleva `#050307` porque la configuración nativa no puede importar el tema. |
+| [x] Bungee, DM Sans y Press Start 2P se ven en pantalla. | Comprobado en Expo Go. |
+| [ ] `.env` no está en git y existe `.env.example`. | `.env.example` existe y `.env` está en `.gitignore`, pero `.env` sigue rastreado en git desde el commit `689c571d` (1 de diciembre de 2026). Pendiente: `git rm --cached .env`. |
+| [x] El Nooby del splash sale de `nooby-splash.png` con PixelArt (sin `Image` ni suavizado), a escala entera 3 (`medida.pixelSplash`) y recortado al dibujo (x 21–58, y 2–62), que es lo que se centra. | `node scripts/pixel-art.cjs` comprueba que los 5 cuadros vuelven a pintar exactamente el PNG y que el dibujo cabe justo en el recorte; `npx tsc --noEmit` sin errores. |
+| [x] Los cuadros cambian con la `duration` de `nooby-splash.json` (2000 ms el 0 y 100 ms del 1 al 4), en bucle, y con «reducir movimiento» se ve el cuadro 0 quieto. | Revisado en el código: `useCuadroSplash` en `src/components/cuadroSplash.ts` y `useReducirMovimiento`. |
+| [x] El splash cabe en una pantalla pequeña con Nooby a escala 3. | Calculado: Nooby 183 + 24 + logo 100 + 24 + barra de carga ~28 = ~359 de alto y 200 de ancho, menos que 320 × 568. |
+| [x] En el teléfono, Nooby se ve nítido y pestañea cada 2 s. | Comprobado en Expo Go, en el splash y en la pestaña Nooby. |
 
 ## Fuera de alcance
 

@@ -118,18 +118,20 @@ Se juega dentro de la pantalla de la consola, sobre el mismo cuarto.
 
 ## Criterios de aceptación
 
-- [x] Al abrir la pestaña, Nooby está en su cuarto con `idle` y, cada pocos segundos, camina de lado a otro punto mirando hacia donde va.
-- [x] Si no toco ningún botón durante 30 segundos, Nooby se duerme; al tocar un botón, se despierta.
-- [x] «Comer» reproduce `comer` y sube la barra de comida 25 (sin pasar de 100).
-- [x] «Acariciar» reproduce `feliz` con el corazón dos veces y sube la barra de cariño 25.
-- [x] «Jugar» abre el minijuego. Los botones izquierdo y derecho mueven a Nooby, y el del medio sale.
-- [x] En el minijuego caen las 4 frutas. Atrapar una suma 1 y muestra «+1»; dejar caer una quita una vida.
-- [x] Al perder las 3 vidas, aparece el resultado y la barra de diversión sube 5 por cada fruta atrapada.
-- [x] Si cambio `actualizado` en Firestore a hace 3 horas, al abrir la pestaña las barras bajaron 60 (sin bajar de 0) y Nooby aparece triste si alguna quedó por debajo de 50.
-- [x] Si las tres barras llegan a 0, Nooby aparece con `muerto`, los botones se desactivan y «Empezar con un Nooby nuevo» lo reinicia con las barras en 80.
-- [x] Con la misma cuenta en otro teléfono, veo el mismo Nooby. *(Comprobado con dos teléfonos y la misma cuenta.)*
-- [x] El pixel art se ve nítido, sin bordes borrosos, en Android y en iOS. *(Comprobado en Expo Go en Android y en iOS.)*
-- [x] Los botones miden al menos 48 y un lector de pantalla los lee con su nombre completo, según el modo.
+| Criterio | Verificación |
+| --- | --- |
+| [x] Al abrir la pestaña, Nooby está en su cuarto con `idle` y, cada pocos segundos, camina de lado a otro punto mirando hacia donde va. | Expo Go. |
+| [x] Si no toco ningún botón durante 30 segundos, Nooby se duerme; al tocar un botón, se despierta. | Expo Go. |
+| [x] «Comer» reproduce `comer` y sube la barra de comida 25 (sin pasar de 100). | Expo Go. |
+| [x] «Acariciar» reproduce `feliz` con el corazón dos veces y sube la barra de cariño 25. | Expo Go. |
+| [x] «Jugar» abre el minijuego. Los botones izquierdo y derecho mueven a Nooby, y el del medio sale. | Expo Go. |
+| [x] En el minijuego caen las 4 frutas. Atrapar una suma 1 y muestra «+1»; dejar caer una quita una vida. | Expo Go. |
+| [x] Al perder las 3 vidas, aparece el resultado y la barra de diversión sube 5 por cada fruta atrapada. | Expo Go. |
+| [x] Si cambio `actualizado` en Firestore a hace 3 horas, al abrir la pestaña las barras bajaron 60 (sin bajar de 0) y Nooby aparece triste si alguna quedó por debajo de 50. | Expo Go. |
+| [x] Si las tres barras llegan a 0, Nooby aparece con `muerto`, los botones se desactivan y «Empezar con un Nooby nuevo» lo reinicia con las barras en 80. | Expo Go. |
+| [x] Con la misma cuenta en otro teléfono, veo el mismo Nooby. | Comprobado con dos teléfonos y la misma cuenta. |
+| [x] El pixel art se ve nítido, sin bordes borrosos, en Android y en iOS. | Comprobado en Expo Go en Android y en iOS. |
+| [x] Los botones miden al menos 48 y un lector de pantalla los lee con su nombre completo, según el modo. | Expo Go. |
 
 ## Fuera de alcance
 

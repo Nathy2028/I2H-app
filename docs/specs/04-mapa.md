@@ -143,19 +143,21 @@ No se usa `drei` salvo que la prueba técnica muestre que una pieza concreta fun
 
 ## Criterios de aceptación
 
-- [x] Se ven los 5 lugares con su número en el plano. *(Comprobado en Expo Go.)*
-- [x] El plano 3D muestra los edificios translúcidos y se puede mover y acercar con los dedos en Expo Go (Android e iOS). *(Comprobado en Expo Go en Android y en iOS.)*
-- [x] Al tocar un punto del plano, ese lugar queda elegido en lima, su edificio con borde `primario`, y debajo aparecen su nombre y el tiempo a pie; el lector de pantalla lee además los pasos. *(Comprobado en Expo Go: punto en lima, borde morado, nombre y minutos. El lector de pantalla no se probó; revisado en el código: la tarjeta tiene `accessibilityLabel` con el nombre, el tiempo y los pasos, en `app/(tabs)/mapa.tsx`.)*
-- [x] Los caminos se ven a su nivel: escaleras con peldaños y ▲/▼ en la ruta, rampas inclinadas y el puente en alto con barandas. *(Comprobado en Expo Go con la ruta al Shakespeare.)*
-- [x] Con permiso de ubicación y estando en el campus, la ruta sale de donde estás y se redibuja al caminar. *(Comprobado en el campus con Expo Go.)*
-- [x] Sin permiso, o fuera del campus, la ruta sale de la entrada principal y se ve el aviso correspondiente. *(Comprobado con la autoprueba de rutas: `origenRuta` sale de la entrada principal sin ubicación y fuera del campus, y `avisoPantalla` elige el aviso según el permiso. No se probó en el teléfono: el equipo lo considera secundario, porque la gente se ubica igual sin GPS.)*
-- [x] La ruta al Shakespeare pasa por el puente y lo dice en los pasos; las gradas dicen «Sube» o «Baja» según el sentido. *(Comprobado con los caminos reales: desde la entrada principal, «Sube la rampa · Cruza el puente · … · Baja la rampa junto a Hayek · Baja las gradas junto a Hayek»; la autoprueba lo revisa desde la Casa Blanca.)*
-- [x] Desde «Cómo llegar» en la agenda, el mapa abre con ese lugar elegido y su ruta. *(Comprobado en Expo Go.)*
-- [x] Cada punto tiene una zona tocable de al menos 48 y `accessibilityLabel` con el nombre del lugar.
-- [x] La autoprueba de rutas pasa.
-- [x] El mapa no pide datos a Firestore.
-- [x] `npx tsc --noEmit` pasa y `npx expo export --platform web` sigue funcionando.
-- [x] Fluido (sin tirones visibles al mover el plano) en un Android de gama media. *(Comprobado en un Android de gama media.)*
+| Criterio | Verificación |
+| --- | --- |
+| [x] Se ven los 5 lugares con su número en el plano. | Comprobado en Expo Go. |
+| [x] El plano 3D muestra los edificios translúcidos y se puede mover y acercar con los dedos en Expo Go (Android e iOS). | Comprobado en Expo Go en Android y en iOS. |
+| [x] Al tocar un punto del plano, ese lugar queda elegido en lima, su edificio con borde `primario`, y debajo aparecen su nombre y el tiempo a pie; el lector de pantalla lee además los pasos. | Comprobado en Expo Go: punto en lima, borde morado, nombre y minutos. El lector de pantalla no se probó; revisado en el código: la tarjeta tiene `accessibilityLabel` con el nombre, el tiempo y los pasos, en `app/(tabs)/mapa.tsx`. |
+| [x] Los caminos se ven a su nivel: escaleras con peldaños y ▲/▼ en la ruta, rampas inclinadas y el puente en alto con barandas. | Comprobado en Expo Go con la ruta al Shakespeare. |
+| [x] Con permiso de ubicación y estando en el campus, la ruta sale de donde estás y se redibuja al caminar. | Comprobado en el campus con Expo Go. |
+| [x] Sin permiso, o fuera del campus, la ruta sale de la entrada principal y se ve el aviso correspondiente. | Comprobado con la autoprueba de rutas: `origenRuta` sale de la entrada principal sin ubicación y fuera del campus, y `avisoPantalla` elige el aviso según el permiso. No se probó en el teléfono: el equipo lo considera secundario, porque la gente se ubica igual sin GPS. |
+| [x] La ruta al Shakespeare pasa por el puente y lo dice en los pasos; las gradas dicen «Sube» o «Baja» según el sentido. | Comprobado con los caminos reales: desde la entrada principal, «Sube la rampa · Cruza el puente · … · Baja la rampa junto a Hayek · Baja las gradas junto a Hayek»; la autoprueba lo revisa desde la Casa Blanca. |
+| [x] Desde «Cómo llegar» en la agenda, el mapa abre con ese lugar elegido y su ruta. | Comprobado en Expo Go. |
+| [x] Cada punto tiene una zona tocable de al menos 48 y `accessibilityLabel` con el nombre del lugar. | Revisado en `src/components/PuntoMapa.tsx`. |
+| [x] La autoprueba de rutas pasa. | Terminal: `npm run prueba:mapa`. |
+| [x] El mapa no pide datos a Firestore. | Revisado: el campus sale de `src/datos/campus-caminos.json` y `campus-edificios.json`. |
+| [x] `npx tsc --noEmit` pasa y `npx expo export --platform web` sigue funcionando. | Terminal. |
+| [x] Fluido (sin tirones visibles al mover el plano) en un Android de gama media. | Comprobado en un Android de gama media. |
 
 ## Orden de trabajo sugerido
 

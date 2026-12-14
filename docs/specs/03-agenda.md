@@ -29,10 +29,12 @@
 
 ## Criterios de aceptación
 
-- [x] Con actividades de prueba en los tres días, cada botón muestra solo las de su día, ordenadas por hora aunque en Firestore estén desordenadas. *(Comprobado en Expo Go.)*
-- [x] Con la fecha de prueba en una hora del evento, la actividad en curso se ve con borde lima y «● AHORA». *(Comprobado en Expo Go con `FECHA_PRUEBA` en el viernes 19 a las 10:30; vuelta a `null`. La marca se actualiza cada minuto con `useAhora`.)*
-- [x] Un día sin actividades muestra el estado vacío. *(Comprobado en Expo Go.)*
-- [x] Los botones de día miden al menos 48 de alto y dicen cuál está elegido a los lectores de pantalla. *(`Boton` tiene `minHeight: toque.minimo` y `accessibilityState.selected` en el día elegido.)*
+| Criterio | Verificación |
+| --- | --- |
+| [x] Con actividades de prueba en los tres días, cada botón muestra solo las de su día, ordenadas por hora aunque en Firestore estén desordenadas. | Comprobado en Expo Go. |
+| [x] Con la fecha de prueba en una hora del evento, la actividad en curso se ve con borde lima y «● AHORA». | Comprobado en Expo Go con `FECHA_PRUEBA` en el viernes 19 a las 10:30; vuelta a `null`. La marca se actualiza cada minuto con `useAhora`. |
+| [x] Un día sin actividades muestra el estado vacío. | Comprobado en Expo Go. |
+| [x] Los botones de día miden al menos 48 de alto y dicen cuál está elegido a los lectores de pantalla. | `Boton` tiene `minHeight: toque.minimo` y `accessibilityState.selected` en el día elegido. |
 
 ## Fuera de alcance
 
