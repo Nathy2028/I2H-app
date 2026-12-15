@@ -37,6 +37,11 @@ export const textos = {
   // Cuenta (spec 12): confirmar datos, verificar el correo y Google.
   cuenta: {
     confirmaDatos: 'Así te verá la organización. Puedes cambiar tu nombre después en tu perfil.',
+    enviamosEnlace: (correo: string) => `Te enviamos un enlace a ${correo}. Tócalo para activar tu cuenta y vuelve aquí.`,
+    noLlega: '¿No te llegó? Revisa la carpeta de spam o pide otro correo.',
+    sinVerificar: 'Todavía no está verificado. Toca el enlace del correo y vuelve a intentarlo.',
+    reenviado: 'Te enviamos otro correo.',
+    muchosIntentos: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
   },
   // Pestaña Mapa (spec 04). Aviso agrega el «!» delante del título.
   mapa: {

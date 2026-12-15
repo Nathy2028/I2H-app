@@ -1,5 +1,5 @@
 // Autoprueba de las reglas de la cuenta (fechas, edad, verificación): npm run prueba:cuenta
-import { aTextoFecha, conBarras, edad, fechaLarga, leerFecha } from './cuenta';
+import { aTextoFecha, conBarras, edad, fechaLarga, leerFecha, necesitaVerificar } from './cuenta';
 
 let casos = 0;
 function afirmar(condicion: boolean, mensaje: string) {
@@ -33,5 +33,13 @@ afirmar(conBarras('19-02-2005') === '19/02/2005', 'otros separadores');
 // De ida y vuelta para el formulario, y larga para el panel.
 afirmar(aTextoFecha('2005-02-19') === '19/02/2005', 'al formulario');
 afirmar(fechaLarga('2005-02-19') === '19 de febrero de 2005', `larga: ${fechaLarga('2005-02-19')}`);
+
+// Verificar el correo: solo cuentas nuevas con contraseña que todavía no lo verificaron.
+const nueva = { emailVerified: false, creado: 'Mon, 14 Dec 2026 15:00:00 GMT', proveedores: ['password'] };
+afirmar(necesitaVerificar(nueva), 'cuenta nueva sin verificar');
+afirmar(!necesitaVerificar({ ...nueva, creado: 'Sun, 13 Dec 2026 15:00:00 GMT' }), 'cuenta de antes entra como siempre');
+afirmar(!necesitaVerificar({ ...nueva, emailVerified: true }), 'ya verificada');
+afirmar(!necesitaVerificar({ ...nueva, proveedores: ['google.com'] }), 'Google ya viene verificado');
+afirmar(!necesitaVerificar({ ...nueva, creado: undefined }), 'sin fecha de creación no se bloquea');
 
 console.log(`✓ cuenta: ${casos} casos`);

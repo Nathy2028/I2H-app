@@ -6,7 +6,7 @@ import { PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p/400Re
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { onIdTokenChanged, signOut, type User } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
@@ -14,6 +14,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { BarraCarga } from '../src/components/EstadoPantalla';
 import { NoobySplash } from '../src/components/NoobySplash';
 import { esAdmin, soloAdmin } from '../src/datos/admin';
+import { necesitaVerificar } from '../src/datos/cuenta';
 import { useRevisandoCuenta } from '../src/datos/usuario';
 import { auth, db } from '../src/servicios/firebase';
 import { colores, espacio, medida } from '../src/tema';
@@ -43,7 +44,17 @@ export default function Raiz() {
   const [cuenta, setCuenta] = useState<{ uid: string; activa: boolean } | null>(null);
   const revisando = useRevisandoCuenta();
 
-  useEffect(() => onAuthStateChanged(auth, setUsuario), []);
+  // onIdTokenChanged (no onAuthStateChanged): «Ya lo verifiqué» refresca el token y así la raíz ve emailVerified.
+  // El objeto User es el mismo, por eso se cuenta cada cambio para volver a dibujar.
+  const [, setCambios] = useState(0);
+  useEffect(
+    () =>
+      onIdTokenChanged(auth, (u) => {
+        setUsuario(u);
+        setCambios((c) => c + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     if (soloAdmin || !usuario) return;
     const uid = usuario.uid;
@@ -84,6 +95,15 @@ export default function Raiz() {
     (soloAdmin
       ? adminRevisado === usuario.uid
       : !revisando && cuenta?.uid === usuario.uid && cuenta.activa);
+  // Spec 12: una cuenta nueva con contraseña solo ve «Revisa tu correo» hasta verificarlo.
+  const verificar =
+    !soloAdmin &&
+    !!usuario &&
+    necesitaVerificar({
+      emailVerified: usuario.emailVerified,
+      creado: usuario.metadata.creationTime,
+      proveedores: usuario.providerData.map((p) => p.providerId),
+    });
   // Con sesión, el splash sigue hasta saber si la cuenta está activa (no se ve el login un instante).
   const esperandoCuenta = !soloAdmin && !!usuario && !revisando && cuenta?.uid !== usuario.uid;
 
@@ -95,13 +115,16 @@ export default function Raiz() {
       ) : (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}>
           {/* Sin sesión no se ve nada (D2). La app es para participantes; la web, solo el panel de admin (D16, D25). */}
-          <Stack.Protected guard={dentro && !soloAdmin}>
+          <Stack.Protected guard={dentro && !soloAdmin && !verificar}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="perfil" />
             <Stack.Screen name="anuncios" />
             <Stack.Screen name="persona/[tipo]/[id]" />
             <Stack.Screen name="completar-perfil" options={{ gestureEnabled: false }} />
             <Stack.Screen name="elegir-reto" options={{ gestureEnabled: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={dentro && verificar}>
+            <Stack.Screen name="verificar-correo" options={{ gestureEnabled: false }} />
           </Stack.Protected>
           <Stack.Protected guard={dentro && soloAdmin}>
             <Stack.Screen name="(admin)" />

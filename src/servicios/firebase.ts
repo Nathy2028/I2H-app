@@ -25,4 +25,7 @@ export const auth =
     ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
     : getAuth(app);
 
+// Los correos de Firebase (verificar, recuperar contraseña) llegan en español (spec 12).
+auth.languageCode = 'es';
+
 export const db = getFirestore(app);

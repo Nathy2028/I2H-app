@@ -38,3 +38,12 @@ export function fechaLarga(iso: string): string {
   const [a, m, d] = partes(iso);
   return `${d} de ${MESES[m - 1]} de ${a}`;
 }
+
+// Desde cuándo una cuenta con contraseña tiene que verificar su correo (spec 12). Las de antes entran como siempre.
+export const VERIFICAR_DESDE = Date.parse('2026-12-14T00:00:00-05:00');
+
+/** Cuenta con contraseña, creada desde VERIFICAR_DESDE y sin verificar. `creado` es user.metadata.creationTime. */
+export function necesitaVerificar(u: { emailVerified: boolean; creado?: string; proveedores: string[] }): boolean {
+  const creado = u.creado ? Date.parse(u.creado) : NaN;
+  return !u.emailVerified && u.proveedores.includes('password') && creado >= VERIFICAR_DESDE;
+}

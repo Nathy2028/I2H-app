@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../src/components/Boton';
@@ -47,6 +47,8 @@ function Formulario() {
     try {
       const { user } = await createUserWithEmailAndPassword(auth, correo.trim(), contrasena);
       await crearUsuario(user.uid, nombre.trim(), correo.trim(), nacimiento);
+      // Spec 12: si este envío falla, «Revisa tu correo» deja pedir otro.
+      await sendEmailVerification(user).catch(console.warn);
     } catch (e) {
       const codigo = (e as { code?: string })?.code ?? '';
       if (codigo === 'auth/email-already-in-use') await volverConElMismoCorreo(nacimiento);
