@@ -75,6 +75,7 @@ export const textos = {
     mentor: 'No pudimos cargar este mentor.',
     sinTelefono: 'La organización todavía no cargó el teléfono de este mentor. Vuelve a revisar en un rato.',
     telefono: 'Escribe un teléfono, por ejemplo +593 99 123 4567.',
+    fecha: 'Escribe una fecha real, como 19/02/2005.',
     url: 'Escribe una dirección que empiece con https://, por ejemplo https://cursor.com.',
     credenciales: 'El correo o la contraseña no coinciden. Inténtalo otra vez o recupera tu contraseña.',
     correoExiste: 'Ya hay una cuenta con este correo. Inicia sesión.',

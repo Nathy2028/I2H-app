@@ -3,10 +3,12 @@ import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } f
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../src/components/Boton';
+import { CampoFecha } from '../../src/components/CampoFecha';
 import { CampoTexto } from '../../src/components/CampoTexto';
 import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
 import { mensajeError } from '../../src/datos/acceso';
+import { leerFecha } from '../../src/datos/cuenta';
 import { soloAdmin } from '../../src/datos/admin';
 import { crearUsuario, estaInactiva, reactivarCuenta, setRevisandoCuenta } from '../../src/datos/usuario';
 import { auth } from '../../src/servicios/firebase';
@@ -22,6 +24,8 @@ export default function CrearCuenta() {
 function Formulario() {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
+  const [fecha, setFecha] = useState('');
+  const [errorFecha, setErrorFecha] = useState<string>();
   const [contrasena, setContrasena] = useState('');
   const [confirmar, setConfirmar] = useState('');
   const [acepta, setAcepta] = useState(false);
@@ -32,6 +36,9 @@ function Formulario() {
   const crear = async () => {
     setError(undefined);
     setErrorConfirmar(undefined);
+    setErrorFecha(undefined);
+    const nacimiento = leerFecha(fecha, new Date());
+    if (!nacimiento) return setErrorFecha(textos.error.fecha);
     if (contrasena.length < 8) return setError(textos.error.contrasenaCorta);
     if (confirmar !== contrasena) return setErrorConfirmar(textos.error.contrasenasDistintas);
     setCargando(true);
@@ -39,10 +46,10 @@ function Formulario() {
     setRevisandoCuenta(true);
     try {
       const { user } = await createUserWithEmailAndPassword(auth, correo.trim(), contrasena);
-      await crearUsuario(user.uid, nombre.trim(), correo.trim());
+      await crearUsuario(user.uid, nombre.trim(), correo.trim(), nacimiento);
     } catch (e) {
       const codigo = (e as { code?: string })?.code ?? '';
-      if (codigo === 'auth/email-already-in-use') await volverConElMismoCorreo();
+      if (codigo === 'auth/email-already-in-use') await volverConElMismoCorreo(nacimiento);
       else {
         setError(mensajeError(e));
         setCargando(false);
@@ -53,10 +60,10 @@ function Formulario() {
 
   // Ese correo ya tiene cuenta (D26, spec 08): con la misma contraseña, una cuenta eliminada vuelve
   // a estar activa con el nombre nuevo; una cuenta activa sigue pidiendo que inicies sesión.
-  const volverConElMismoCorreo = async () => {
+  const volverConElMismoCorreo = async (nacimiento: string) => {
     try {
       const { user } = await signInWithEmailAndPassword(auth, correo.trim(), contrasena);
-      if (await estaInactiva(user.uid)) return await reactivarCuenta(user.uid, nombre.trim());
+      if (await estaInactiva(user.uid)) return await reactivarCuenta(user.uid, nombre.trim(), nacimiento);
       await signOut(auth);
       setError(textos.error.correoExiste);
     } catch (e) {
@@ -78,6 +85,7 @@ function Formulario() {
       <View style={estilos.formulario}>
         <CampoTexto etiqueta="Nombre" valor={nombre} alCambiar={setNombre} />
         <CampoTexto etiqueta="Correo" tipo="correo" valor={correo} alCambiar={setCorreo} />
+        <CampoFecha etiqueta="Fecha de nacimiento" valor={fecha} alCambiar={setFecha} error={errorFecha} />
         <CampoTexto
           etiqueta="Contraseña"
           tipo="contrasena"
@@ -109,7 +117,7 @@ function Formulario() {
           texto="Crear cuenta"
           alPresionar={crear}
           cargando={cargando}
-          deshabilitado={!acepta || !nombre.trim() || !correo.trim() || !confirmar}
+          deshabilitado={!acepta || !nombre.trim() || !correo.trim() || !fecha || !confirmar}
           anchoCompleto
         />
       </View>

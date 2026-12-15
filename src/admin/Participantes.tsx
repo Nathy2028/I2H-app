@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../components/Boton';
 import { EstadoPantalla } from '../components/EstadoPantalla';
 import { useColeccion } from '../datos/admin';
+import { edad, fechaLarga } from '../datos/cuenta';
 import { resolverCambioReto } from '../datos/usuario';
 import { textos } from '../textos';
 import { colores, espacio, medida, radio, texto } from '../tema';
@@ -92,6 +93,7 @@ export function Participantes() {
             <View style={estilos.fila} accessible>
               <Text style={estilos.nombre}>{u.nombre || '(sin nombre)'}</Text>
               <Dato etiqueta="Correo" valor={u.correo} />
+              <Dato etiqueta="Nacimiento" valor={u.nacimiento ? `${fechaLarga(u.nacimiento)} · ${edad(u.nacimiento, new Date())} años` : undefined} />
               <Dato etiqueta="Reto" valor={grupo} />
               {u.retoSolicitado ? <Dato etiqueta="Pide cambiar a" valor={nombreReto(u.retoSolicitado)} /> : null}
               <Dato etiqueta="Cuenta" valor={u.activo === false ? '✕ Desactivada' : '✓ Activa'} />

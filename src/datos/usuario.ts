@@ -9,19 +9,26 @@ export type Usuario = {
   mentoriasHabilitadas: boolean;
   /** Id del reto elegido; no existe hasta que la persona lo elige (paso 2 del registro). */
   reto?: string;
+  /** Fecha de nacimiento, AAAA-MM-DD (spec 12). Las cuentas de antes no la tienen hasta «Confirma tus datos». */
+  nacimiento?: string;
   /** Cambio de reto pedido desde el perfil, a la espera de que el admin lo apruebe. */
   retoSolicitado?: string;
 };
 
 // La app solo escribe en usuarios/{su uid} (spec 00).
-export function crearUsuario(uid: string, nombre: string, correo: string) {
+export function crearUsuario(uid: string, nombre: string, correo: string, nacimiento?: string) {
   return setDoc(doc(db, 'usuarios', uid), {
     nombre,
     correo,
     activo: true,
     mentoriasHabilitadas: false,
+    ...(nacimiento ? { nacimiento } : {}),
     creado: serverTimestamp(),
   });
+}
+
+export function guardarNacimiento(uid: string, nacimiento: string) {
+  return updateDoc(doc(db, 'usuarios', uid), { nacimiento });
 }
 
 export function guardarNombre(uid: string, nombre: string) {
@@ -71,8 +78,13 @@ export function desactivarCuenta(uid: string) {
 }
 
 // Volver con el mismo correo: la misma cuenta, activa otra vez y con el nombre nuevo (D26, A20).
-export function reactivarCuenta(uid: string, nombre: string) {
-  return updateDoc(doc(db, 'usuarios', uid), { activo: true, nombre, reactivada: serverTimestamp() });
+export function reactivarCuenta(uid: string, nombre: string, nacimiento?: string) {
+  return updateDoc(doc(db, 'usuarios', uid), {
+    activo: true,
+    nombre,
+    ...(nacimiento ? { nacimiento } : {}),
+    reactivada: serverTimestamp(),
+  });
 }
 
 export async function estaInactiva(uid: string) {
