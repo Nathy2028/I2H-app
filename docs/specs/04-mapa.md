@@ -126,6 +126,7 @@ No se usa `drei` salvo que la prueba técnica muestre que una pieza concreta fun
 - Parámetro `lugar` en la ruta (desde la agenda): ese lugar empieza elegido y con su ruta.
 - `src/components/Mapa3D.web.tsx`: en la web el mapa no se usa (la web es el panel), así que es un componente vacío para que el build web no importe `expo-gl` ni `@react-three/fiber/native` (mismo patrón que `NoobySplash.web.tsx`).
 - Mientras carga el Canvas: `EstadoPantalla` «cargando». Si WebGL falla: `EstadoPantalla` de error con «Reintentar»; la tarjeta y los avisos siguen funcionando.
+- **14-12-2026 · Mapa en builds release de Android (commit `e2834d52`).** En las builds release de Android, R8 quitaba los constructores de `GLView` (expo-gl) y de `LinearGradientView`, que Expo crea por reflexión, y el método `flush()` que expo-gl llama desde C++: la app se cerraba al abrir el mapa. Se desactivó R8 en release con `expo-build-properties` (`app.json`). Consecuencia: la APK release pesa más, porque el código ya no se reduce.
 
 ## Agenda · «Cómo llegar» (H3.3)
 
@@ -183,6 +184,6 @@ Pisos dentro de los edificios, navegación por voz, ubicación en segundo plano,
 ## Dudas
 
 - Coordenadas exactas de la entrada de cada lugar y de la entrada principal: se toman de la vista satelital y se confirman caminando el campus (paso 7).
-- Si el cliente quiere validar el cambio a 3D con rutas (S12) antes de la entrega final.
+- Si el cliente quiere validar el cambio a 3D con rutas (S12) antes del evento.
 - **13-12-2026:** Mateo corrigió la red en geojson.io y marcó niveles, escaleras y rampas. En su archivo el Calderón de la Barca decía nivel 1; está en el 2 (confirmado por Mateo) y se corrigió al importarlo. Los criterios sin marcar se revisan en Expo Go y caminando el campus.
 - En OpenStreetMap, Da Vinci son dos piezas sin hueco: el patio interno no se ve como hueco en 3D; lo marca su punto 3. El Calderón de la Barca está dentro de Cicerón (no de Eugenio Espejo) y el Shakespeare dentro de Hayek: esos son los edificios que se resaltan.

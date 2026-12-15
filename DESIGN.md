@@ -221,7 +221,7 @@ El panel web de admin queda fuera de este documento: es una página aparte, pero
 - Tuteo, frases cortas, verbo primero: «Busca el Salón Azul en el mapa.»
 - Un error dice qué pasó y qué hacer: «Esa clave no es la del evento. Revísala e inténtalo otra vez.»
 - Los vacíos acompañan: «Todavía no hay anuncios. Te avisamos cuando haya novedades.»
-- Botones con la acción exacta: «Reservar horario», «Ver en el mapa». Nunca «Aceptar».
+- Botones con la acción exacta: «Pedir mentoría», «Ver en el mapa». Nunca «Aceptar».
 - Fechas como «19–21 de febrero»; horas en 24 horas.
 - Sin exageraciones ni afirmaciones sin fuente («el mejor hackatón del país»).
 - Todo en español (PRD, P28).

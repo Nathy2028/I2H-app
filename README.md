@@ -9,6 +9,8 @@ Proyecto final del curso: construido a partir del [PRD](docs/prd/interact2hack.m
 - Mateo Montesdeoca
 - Nathalia Barriga
 
+Los commits con el autor «Alex Romero» son de Mateo Montesdeoca (mismo correo de la USFQ).
+
 ## Cómo correr la app
 
 Requisitos: Node.js 20 o más y la app **Expo Go** en el teléfono (Android o iOS).
@@ -23,6 +25,8 @@ Requisitos: Node.js 20 o más y la app **Expo Go** en el teléfono (Android o iO
    npx expo start
    ```
    Escanea el QR con Expo Go (el teléfono y la computadora en la misma red wifi).
+
+   **Iniciar sesión con Google** solo funciona en la APK de desarrollo de Android, no en Expo Go ni en iPhone (en esos casos el botón no aparece). Para crearla: `npx eas-cli build -p android --profile development`; con la APK instalada, `npx expo start` (y `npx expo start --go` para Expo Go). La configuración está en la [spec 12](docs/specs/12-cuenta-google.md).
 4. **Panel de admin** (solo para la cuenta que está en `admins/{uid}` de Firestore):
    ```bash
    npx expo start --web
@@ -34,6 +38,7 @@ Requisitos: Node.js 20 o más y la app **Expo Go** en el teléfono (Android o iO
    npm run prueba:mapa            # rutas a pie del campus
    npm run prueba:auspiciantes    # banner y sitio web de auspiciantes
    npm run prueba:horarios        # horarios de mentores por día y lugar
+   npm run prueba:cuenta          # fecha de nacimiento, edad y quién debe verificar el correo
    ```
 6. Reglas de seguridad de Firestore (`firestore.rules`):
    ```bash
@@ -58,13 +63,15 @@ Cada parte tiene sus historias en [docs/historias/epicas.md](docs/historias/epic
 | Anuncios en la app (lista y aviso en tiempo real) | [09](docs/specs/09-anuncios.md) | Hecho |
 | Páginas de jurado, mentores y auspiciantes | [10](docs/specs/10-personas.md) | Hecho |
 | Mentorías: clave del evento y contacto directo | [11](docs/specs/11-mentorias.md) | Hecho |
+| Cuenta verificada por correo, fecha de nacimiento y entrar con Google (solo en la APK de Android) | [12](docs/specs/12-cuenta-google.md) | Hecho |
 
 Todas las pantallas que cargan datos tienen estados de carga, vacío (con Nooby) y error con «Reintentar», con los textos de [src/textos.ts](src/textos.ts). Los colores, espacios y textos salen de [src/tema/](src/tema/index.ts), con los nombres de DESIGN.md.
 
 ## Qué falta
 
-- **Notificaciones push de los anuncios** (H5.2, D18): no funcionan en Expo Go; necesitan `expo-notifications` y un *development build*.
-- **Entrar con Google** (E1, entrega final).
+- **Notificaciones push de los anuncios** (H5.2, D18): decisión del equipo (14 de diciembre de 2026), quedan para una versión futura, si la organización decide usar la app en el evento real. Necesitan `expo-notifications`, un *development build* y un servicio de envío, y no son necesarias para la demo. Los anuncios sí llegan dentro de la app (lista y aviso en tiempo real, [spec 09](docs/specs/09-anuncios.md)).
+- **Entrar con Google en iPhone** (H1.4): necesita la cuenta de Apple Developer. En Android ya funciona ([spec 12](docs/specs/12-cuenta-google.md)).
+- **Fecha de nacimiento** (D3, O22): falta que el cliente valide pedirla y si hace falta una edad mínima o permiso para menores de edad.
 - **`.env` en el historial de git:** se subió por error en el commit `689c571d` y se sacó del repositorio después. Las versiones anteriores siguen en el historial; no lo reescribimos para no romper los clones del equipo. La configuración web de Firebase no es una contraseña (los datos los protegen las reglas de Firestore).
 - **Borrado definitivo de datos y su plazo** (O7, O10): puntos abiertos con el cliente.
 - Reservar un horario con un mentor (H7.2) se reemplazó por el contacto directo (PRD D15 actualizado).

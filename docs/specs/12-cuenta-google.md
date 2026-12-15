@@ -75,13 +75,13 @@ Esa cuenta solo ve «Revisa tu correo» hasta verificarlo. Las cuentas de antes 
 | --- | --- |
 | [x] Las fechas imposibles, futuras o de antes de 1900 se rechazan; la edad se calcula bien, también para los nacidos un 29 de febrero. | `npm run prueba:cuenta` |
 | [x] Solo las cuentas nuevas con contraseña y sin verificar deben verificar. | `npm run prueba:cuenta` |
-| [ ] Crear una cuenta con correo pide la fecha, manda el correo de verificación en español y muestra «Revisa tu correo». | Expo Go |
-| [ ] Tocar el enlace y volver a la app entra sin tocar nada más. «Reenviar correo» espera 60 s. | Expo Go + correo |
-| [ ] Una cuenta creada antes del 14 de diciembre entra sin verificar y ve «Confirma tus datos» una vez. | Expo Go con una cuenta de antes |
-| [ ] En el perfil se ve y se corrige la fecha de nacimiento. | Expo Go |
-| [ ] El panel muestra la fecha y la edad de cada participante, o «—». | Panel web |
-| [ ] En Expo Go no aparece «Continuar con Google» y la app no se rompe. | Expo Go |
-| [ ] En la APK, «Continuar con Google» entra; la primera vez pide «Confirma tus datos» (nombre de Google ya escrito) y después el reto. | APK de desarrollo |
+| [x] Crear una cuenta con correo pide la fecha, manda el correo de verificación en español y muestra «Revisa tu correo». | Expo Go, probado por el equipo el 14 de diciembre de 2026. |
+| [x] Tocar el enlace y volver a la app entra sin tocar nada más. «Reenviar correo» espera 60 s. | Expo Go y correo, probado por el equipo el 14 de diciembre de 2026. |
+| [x] Una cuenta creada antes del 14 de diciembre entra sin verificar y ve «Confirma tus datos» una vez. | Expo Go con una cuenta de antes, probado por el equipo el 14 de diciembre de 2026. |
+| [x] En el perfil se ve y se corrige la fecha de nacimiento. | Expo Go, probado por el equipo el 14 de diciembre de 2026. |
+| [x] El panel muestra la fecha y la edad de cada participante, o «—». | Panel web, probado por el equipo el 14 de diciembre de 2026. |
+| [x] En Expo Go no aparece «Continuar con Google» y la app no se rompe. | Expo Go, probado por el equipo el 14 de diciembre de 2026. |
+| [x] En la APK, «Continuar con Google» entra; la primera vez pide «Confirma tus datos» (nombre de Google ya escrito) y después el reto. | APK de desarrollo, probado por el equipo el 14 de diciembre de 2026. |
 | [x] `npx tsc --noEmit` pasa; las exportaciones de Android y web pasan. | Terminal |
 
 ## Fuera de alcance

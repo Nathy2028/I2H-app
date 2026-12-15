@@ -34,7 +34,7 @@
 | [x] Sin conexión, la sección muestra el error con «Reintentar». | Expo Go en modo avión (comprobado el 13 de diciembre de 2026). |
 
 ## Fuera de alcance
-Notificaciones push con la app cerrada (H5.2, D18): necesitan `expo-notifications` y no funcionan en Expo Go desde el SDK 53; se prueban en un *development build*. Queda en «Qué falta» del README.
+Notificaciones push con la app cerrada (H5.2, D18): necesitan `expo-notifications` y no funcionan en Expo Go desde el SDK 53; se prueban en un *development build*. Decisión del equipo (14 de diciembre de 2026): quedan para una versión futura (PRD D18); están en «Qué falta» del README.
 
 ## Dudas
 1. «Visto» es por teléfono, no por cuenta: en otro teléfono los anuncios vuelven a salir como nuevos. Es la opción más simple y no escribe datos de la persona en Firestore.

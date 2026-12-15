@@ -1,7 +1,7 @@
 # Spec 01 · Acceso
 
 - **Épica:** E1 · Acceso (H1.1, H1.2, H1.3, H1.5)
-- **Entrega:** Avance 3 (correo y contraseña). Google Sign-In (H1.4) queda para la entrega final.
+- **Entrega:** Avance 3 (correo y contraseña). Google Sign-In (H1.4) se hizo en la [spec 12](12-cuenta-google.md).
 - **Lee antes:** PRD D1–D4, D27; DESIGN.md, pantalla «Registro e inicio de sesión»; spec 00.
 
 ## Pantallas
@@ -64,7 +64,7 @@
 
 ## Fuera de alcance
 
-Google Sign-In (H1.4), edición de perfil y eliminación de cuenta (E8).
+Google Sign-In (H1.4), que se hizo en la [spec 12](12-cuenta-google.md); edición de perfil y eliminación de cuenta (E8).
 
 ## Dudas
 

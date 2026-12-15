@@ -13,7 +13,7 @@
 | E2 · Retos | Lista de retos, detalle y activación de detalles | A3 | [02](../specs/02-retos.md) |
 | E3 · Agenda | Actividades por día | A3 | [03](../specs/03-agenda.md) |
 | E4 · Mapa | Plano 3D con los 5 lugares, tu ubicación y la ruta a pie | Final (A26) | [04](../specs/04-mapa.md) |
-| E5 · Anuncios | Lista de anuncios y notificaciones | Final | [09](../specs/09-anuncios.md) (las notificaciones push, H5.2, quedan pendientes) |
+| E5 · Anuncios | Lista de anuncios y notificaciones | Final | [09](../specs/09-anuncios.md) (las notificaciones push, H5.2, quedan para una versión futura) |
 | E6 · Personas | Páginas de jueces, mentores y auspiciantes | Final | [10](../specs/10-personas.md) |
 | E7 · Mentorías | Clave del evento y contacto directo con el mentor | Final | [11](../specs/11-mentorias.md) |
 | E8 · Perfil y cuenta | Editar datos y desactivar la cuenta | Final | [08](../specs/08-perfil-cuenta.md) (H8.1 se construyó con la [01](../specs/01-acceso.md)) |
@@ -55,7 +55,7 @@ Para el 3 de diciembre, el contenido se carga y se edita desde el panel de admin
 - [ ] Al escribir mi correo, recibo un correo para cambiar la contraseña y la app me confirma con «✓».
 
 **H1.4** Como usuario, quiero iniciar sesión con mi cuenta de Google, para no crear otra contraseña. (D4) · *Final*
-- [ ] Hay un botón «Continuar con Google» que crea la cuenta o inicia sesión.
+- [x] Hay un botón «Continuar con Google» que crea la cuenta o inicia sesión. — *Hecha con la [spec 12](../specs/12-cuenta-google.md), solo en la APK de Android (no en Expo Go ni en iPhone).*
 
 **H1.5** Como usuario, quiero cerrar sesión, para salir de la app en un teléfono compartido.
 - [ ] Desde el perfil puedo cerrar sesión y vuelvo a iniciar sesión.
@@ -99,7 +99,7 @@ Para el 3 de diciembre, el contenido se carga y se edita desde el panel de admin
 ## E5 · Anuncios · *Final*
 
 **H5.1** Como usuario, quiero ver los anuncios de la organización, del más nuevo al más viejo. (D16, D17)
-**H5.2** Como usuario, quiero recibir los anuncios como notificación aunque tenga la app cerrada. (D18)
+**H5.2** Como usuario, quiero recibir los anuncios como notificación aunque tenga la app cerrada. (D18) — *Versión futura (decisión del equipo, 14 de diciembre de 2026), si la organización decide usar la app en el evento real: necesita `expo-notifications`, un development build y un servicio de envío, y no es necesaria para la demo. Los anuncios sí llegan dentro de la app ([spec 09](../specs/09-anuncios.md)).*
 
 ## E6 · Personas · *Final*
 

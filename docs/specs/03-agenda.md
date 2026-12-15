@@ -12,7 +12,7 @@
 - Texto: «La agenda es la misma para todos.»
 - Lista de `TarjetaActividad` del día elegido, leída de `agenda` y **ordenada por hora** (S11).
 - Cada tarjeta: hora (`texto.dato`), actividad y lugar.
-- «Cómo llegar» (abrir el mapa con el lugar marcado) se agrega con la spec 04, en la entrega final (A26).
+- «Cómo llegar» (abrir el mapa con el lugar marcado) se agregó con la spec 04 (A26).
 - Estados con `EstadoPantalla`: cargando, vacío («Todavía no hay actividades para este día.») y error con «Reintentar».
 
 ## Actividad en curso (H3.2)
