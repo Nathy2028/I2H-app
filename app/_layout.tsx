@@ -100,6 +100,7 @@ export default function Raiz() {
             <Stack.Screen name="perfil" />
             <Stack.Screen name="anuncios" />
             <Stack.Screen name="persona/[tipo]/[id]" />
+            <Stack.Screen name="completar-perfil" options={{ gestureEnabled: false }} />
             <Stack.Screen name="elegir-reto" options={{ gestureEnabled: false }} />
           </Stack.Protected>
           <Stack.Protected guard={dentro && soloAdmin}>

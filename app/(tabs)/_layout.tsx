@@ -10,6 +10,8 @@ export default function LayoutPestanas() {
   const usuario = useUsuario();
   const { retos } = useRetos();
 
+  // Spec 12: sin fecha de nacimiento (Google por primera vez, o cuenta de antes), primero «Confirma tus datos».
+  if (usuario && !usuario.nacimiento) return <Redirect href="/completar-perfil" />;
   // Paso 2 del registro: quien todavía no eligió reto lo elige antes de entrar (si ya hay retos cargados).
   if (usuario && !usuario.reto && retos.length > 0) return <Redirect href="/elegir-reto" />;
 

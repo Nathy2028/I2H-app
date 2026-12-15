@@ -9,18 +9,21 @@ import {
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../src/components/Boton';
+import { CampoFecha } from '../src/components/CampoFecha';
 import { CampoTexto } from '../src/components/CampoTexto';
 import { DialogoConfirmar } from '../src/components/DialogoConfirmar';
 import { EncabezadoPantalla } from '../src/components/EncabezadoPantalla';
 import { NoobySplash } from '../src/components/NoobySplash';
 import { Pantalla } from '../src/components/Pantalla';
 import { mensajeError } from '../src/datos/acceso';
+import { aTextoFecha, leerFecha } from '../src/datos/cuenta';
 import { SelectorTarjetas } from '../src/components/SelectorTarjetas';
 import { useRetos } from '../src/datos/retos';
 import { Aviso } from '../src/components/Aviso';
 import {
   cancelarCambioReto,
   desactivarCuenta,
+  guardarNacimiento,
   guardarNombre,
   guardarReto,
   solicitarCambioReto,
@@ -30,7 +33,7 @@ import { auth } from '../src/servicios/firebase';
 import { textos } from '../src/textos';
 import { colores, espacio, medida, radio, texto } from '../src/tema';
 
-type Errores = Partial<Record<'nombre' | 'correo' | 'nueva' | 'confirmar' | 'actual' | 'general', string>>;
+type Errores = Partial<Record<'nombre' | 'fecha' | 'correo' | 'nueva' | 'confirmar' | 'actual' | 'general', string>>;
 
 export default function Perfil() {
   const usuario = useUsuario();
@@ -39,6 +42,7 @@ export default function Perfil() {
   const { retos } = useRetos();
   const [nombre, setNombre] = useState('');
   const [reto, setReto] = useState('');
+  const [fecha, setFecha] = useState('');
   const [correo, setCorreo] = useState(correoActual);
   const [nueva, setNueva] = useState('');
   const [confirmar, setConfirmar] = useState('');
@@ -76,6 +80,9 @@ export default function Perfil() {
   useEffect(() => {
     if (usuario?.nombre) setNombre(usuario.nombre);
   }, [usuario?.nombre]);
+  useEffect(() => {
+    if (usuario?.nacimiento) setFecha(aTextoFecha(usuario.nacimiento));
+  }, [usuario?.nacimiento]);
   // El selector muestra el reto pedido (si hay una solicitud) o el actual.
   const retoElegido = usuario?.retoSolicitado ?? usuario?.reto ?? '';
   useEffect(() => {
@@ -83,6 +90,8 @@ export default function Perfil() {
   }, [retoElegido]);
 
   const cambiaNombre = nombre.trim() !== (usuario?.nombre ?? '');
+  const cambiaFecha = fecha !== (usuario?.nacimiento ? aTextoFecha(usuario.nacimiento) : '');
+  const nacimiento = leerFecha(fecha, new Date());
   const cambiaReto = !!reto && reto !== retoElegido;
   // Con un reto ya asignado, cambiarlo es una solicitud que aprueba el admin.
   const pideAprobacion = cambiaReto && !!usuario?.reto && reto !== usuario.reto;
@@ -97,6 +106,7 @@ export default function Perfil() {
     setExito(undefined);
     const nuevosErrores: Errores = {};
     if (!nombre.trim()) nuevosErrores.nombre = textos.error.nombreVacio;
+    if (cambiaFecha && !nacimiento) nuevosErrores.fecha = textos.error.fecha;
     if (cambiaContrasena && nueva.length < 8) nuevosErrores.nueva = textos.error.contrasenaCorta;
     else if (cambiaContrasena && confirmar !== nueva) nuevosErrores.confirmar = textos.error.contrasenasDistintas;
     if (pideActual && !actual) nuevosErrores.actual = textos.error.contrasenaActual;
@@ -111,6 +121,7 @@ export default function Perfil() {
       // El correo cambia cuando la persona abre el enlace que le llega al correo nuevo.
       if (cambiaCorreo) await verifyBeforeUpdateEmail(user, correo.trim());
       if (cambiaNombre) await guardarNombre(user.uid, nombre.trim());
+      if (cambiaFecha && nacimiento) await guardarNacimiento(user.uid, nacimiento);
       if (cambiaReto)
         await (usuario?.reto ? solicitarCambioReto(user.uid, reto, usuario.reto) : guardarReto(user.uid, reto));
       setExito(
@@ -145,6 +156,7 @@ export default function Perfil() {
 
       <View style={estilos.formulario}>
         <CampoTexto etiqueta="Nombre" valor={nombre} alCambiar={setNombre} error={errores.nombre} />
+        <CampoFecha etiqueta="Fecha de nacimiento" valor={fecha} alCambiar={setFecha} error={errores.fecha} />
         {usuario?.retoSolicitado && (
           <Aviso
             titulo="Cambio de reto por aprobar"
@@ -210,7 +222,7 @@ export default function Perfil() {
           texto="Guardar cambios"
           alPresionar={guardar}
           cargando={cargando}
-          deshabilitado={!cambiaNombre && !cambiaReto && !cambiaCorreo && !cambiaContrasena}
+          deshabilitado={!cambiaNombre && !cambiaFecha && !cambiaReto && !cambiaCorreo && !cambiaContrasena}
           anchoCompleto
         />
       </View>

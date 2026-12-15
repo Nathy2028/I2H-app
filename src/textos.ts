@@ -34,6 +34,10 @@ export const textos = {
     muerto: '✕ Nooby se fue. Cuídalo mejor la próxima vez.',
     nuevo: 'Empezar con un Nooby nuevo',
   },
+  // Cuenta (spec 12): confirmar datos, verificar el correo y Google.
+  cuenta: {
+    confirmaDatos: 'Así te verá la organización. Puedes cambiar tu nombre después en tu perfil.',
+  },
   // Pestaña Mapa (spec 04). Aviso agrega el «!» delante del título.
   mapa: {
     tuUbicacion: 'Tu ubicación',
