@@ -3,6 +3,7 @@ import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../src/components/Boton';
+import { BotonGoogle } from '../../src/components/BotonGoogle';
 import { CampoTexto } from '../../src/components/CampoTexto';
 import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
 import { Pantalla } from '../../src/components/Pantalla';
@@ -87,6 +88,7 @@ export default function IniciarSesion() {
         />
         <Boton variante="texto" texto="¿Olvidaste tu contraseña?" alPresionar={() => router.push('/recuperar')} />
         <Boton texto={soloAdmin ? 'Entrar al panel' : 'Entrar'} alPresionar={entrar} cargando={cargando} anchoCompleto />
+        <BotonGoogle />
       </View>
 
       {/* En la web no se crean cuentas: solo existe la cuenta de admin (D25). */}

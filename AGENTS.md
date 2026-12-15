@@ -19,9 +19,9 @@ Si algo no está en estos documentos, **no lo inventes**: pregunta, o usa la opc
 ## 3. Stack (restricción del curso)
 
 - React Native con **Expo** (Expo Router para la navegación) y TypeScript.
-- **Firebase**: Authentication (correo y contraseña; Google después) y Cloud Firestore.
+- **Firebase**: Authentication (correo y contraseña con verificación del correo; Google con `@react-native-google-signin/google-signin`, spec 12) y Cloud Firestore.
 - Fuentes con `expo-font` y los paquetes `@expo-google-fonts/bungee`, `@expo-google-fonts/dm-sans` y `@expo-google-fonts/press-start-2p`.
-- Se prueba con Expo Go en Android e iOS.
+- Se prueba con Expo Go en Android e iOS. Iniciar sesión con Google solo funciona en la APK de Android (`npx eas-cli build -p android --profile development`); en Expo Go su botón no aparece.
 - Mapa (spec 04): `three` con `@react-three/fiber/native` sobre `expo-gl`, y `expo-location` para el GPS. En la web el mapa no se carga (`Mapa3D.web.tsx`).
 - Nada de librerías de UI (ni de componentes ni de íconos con estilos propios). Los íconos son SVG de línea (`react-native-svg`) o caracteres de texto.
 
@@ -73,7 +73,7 @@ firestore.rules              Reglas de seguridad de Firestore (app y panel)
 ## 6. Reglas de producto (no romper)
 
 - Sin sesión no se ve nada: la app muestra login o registro (D2).
-- El registro pide solo nombre, correo y contraseña (D3).
+- El registro pide nombre, correo, contraseña y fecha de nacimiento (D3, spec 12).
 - Los usuarios no ven perfiles de otros usuarios (D6).
 - Los detalles de un reto no se pueden leer hasta que el admin los activa (D24). Esto se protege con las reglas de seguridad de Firestore, no solo ocultándolo en pantalla.
 - Eliminar la cuenta la desactiva (`activo: false`), no la borra (D26).
@@ -93,7 +93,8 @@ firestore.rules              Reglas de seguridad de Firestore (app y panel)
 
 ```bash
 npm install
-npx expo start          # abre el QR para Expo Go
+npx expo start --go     # abre el QR para Expo Go (sin --go abre el modo de la APK de desarrollo)
+npx expo start          # con la APK de desarrollo instalada (Google, spec 12)
 npx tsc --noEmit        # revisa tipos antes de cada commit
 
 npx expo start --web    # panel de admin en el navegador (o tecla w en expo start)

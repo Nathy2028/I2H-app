@@ -3,6 +3,7 @@ import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailA
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../src/components/Boton';
+import { BotonGoogle } from '../../src/components/BotonGoogle';
 import { CampoFecha } from '../../src/components/CampoFecha';
 import { CampoTexto } from '../../src/components/CampoTexto';
 import { EncabezadoPantalla } from '../../src/components/EncabezadoPantalla';
@@ -122,6 +123,7 @@ function Formulario() {
           deshabilitado={!acepta || !nombre.trim() || !correo.trim() || !fecha || !confirmar}
           anchoCompleto
         />
+        <BotonGoogle />
       </View>
     </Pantalla>
   );

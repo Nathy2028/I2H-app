@@ -37,6 +37,7 @@ export const textos = {
   // Cuenta (spec 12): confirmar datos, verificar el correo y Google.
   cuenta: {
     confirmaDatos: 'Así te verá la organización. Puedes cambiar tu nombre después en tu perfil.',
+    aceptasTerminos: 'Al continuar aceptas los términos de uso y la política de privacidad.',
     enviamosEnlace: (correo: string) => `Te enviamos un enlace a ${correo}. Tócalo para activar tu cuenta y vuelve aquí.`,
     noLlega: '¿No te llegó? Revisa la carpeta de spam o pide otro correo.',
     sinVerificar: 'Todavía no está verificado. Toca el enlace del correo y vuelve a intentarlo.',
@@ -85,6 +86,9 @@ export const textos = {
     sinTelefono: 'La organización todavía no cargó el teléfono de este mentor. Vuelve a revisar en un rato.',
     telefono: 'Escribe un teléfono, por ejemplo +593 99 123 4567.',
     fecha: 'Escribe una fecha real, como 19/02/2005.',
+    sinPlayServices: 'Para entrar con Google necesitas Google Play actualizado. También puedes entrar con tu correo.',
+    googleEnCurso: 'Ya estamos abriendo Google. Espera un momento.',
+    correoConContrasena: 'Este correo ya tiene cuenta con contraseña. Entra con tu correo y tu contraseña.',
     url: 'Escribe una dirección que empiece con https://, por ejemplo https://cursor.com.',
     credenciales: 'El correo o la contraseña no coinciden. Inténtalo otra vez o recupera tu contraseña.',
     correoExiste: 'Ya hay una cuenta con este correo. Inicia sesión.',

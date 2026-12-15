@@ -59,8 +59,8 @@ Los **jueces** y los **auspiciantes** no tienen un rol dentro de la app: solo ap
 | --- | --- | --- |
 | D1 | Cualquier persona puede crear una cuenta, sin estar inscrita en el evento y sin demostrar un pago | P2, P5, T4, A1 |
 | D2 | Para ver cualquier contenido hay que tener sesión iniciada: al abrir la app sin sesión, se muestran el registro y el inicio de sesión | A2 (aclara T4: ver C1) |
-| D3 | El registro pide solo nombre, correo y contraseña | P3, T5, A2 |
-| D4 | Se puede iniciar sesión con correo y contraseña, o con una cuenta de Google (Gmail) | N6, A2 |
+| D3 | El registro pide nombre, correo, contraseña y fecha de nacimiento (la fecha, pedido del equipo del 14 de diciembre de 2026, para saber la edad de los participantes; spec 12) | P3, T5, A2 |
+| D4 | Se puede iniciar sesión con correo y contraseña, o con una cuenta de Google (Gmail). Google funciona en la APK de Android (development build), no en Expo Go ni en iPhone (spec 12) | N6, A2 |
 | D5 | Con sesión iniciada, el usuario ve la agenda, los retos, el mapa, los anuncios y las páginas de jueces, mentores y auspiciantes, sin ningún paso adicional. Todos los usuarios ven la misma información | P2, A2, A8 |
 | D6 | La app no muestra los perfiles de otros usuarios | A8 |
 | D7 | La agenda muestra las mismas actividades a todos los usuarios; no se filtra por reto | P6, A9 |

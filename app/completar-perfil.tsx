@@ -62,6 +62,7 @@ export default function CompletarPerfil() {
             ✕ {error}
           </Text>
         )}
+        <Text style={estilos.nota}>{textos.cuenta.aceptasTerminos}</Text>
         <Boton texto="Continuar" alPresionar={continuar} cargando={guardando} anchoCompleto />
         <Boton variante="texto" texto="Cerrar sesión" alPresionar={() => signOut(auth)} />
       </View>

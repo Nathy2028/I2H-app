@@ -17,6 +17,13 @@ export function mensajeError(e: unknown): string {
       return textos.error.contrasenaCorta;
     case 'auth/network-request-failed':
       return textos.error.sinConexion;
+    // Google (spec 12): sin Google Play, o el correo ya tiene otra forma de entrar.
+    case 'PLAY_SERVICES_NOT_AVAILABLE':
+      return textos.error.sinPlayServices;
+    case 'ASYNC_OP_IN_PROGRESS':
+      return textos.error.googleEnCurso;
+    case 'auth/account-exists-with-different-credential':
+      return textos.error.correoConContrasena;
     default:
       console.warn(e);
       return textos.error.general;
