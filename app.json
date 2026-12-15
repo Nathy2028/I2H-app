@@ -36,6 +36,14 @@
         {
           "locationWhenInUsePermission": "Usamos tu ubicación solo para trazar la ruta hasta el lugar."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
       ]
     ],
     "extra": {
